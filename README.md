@@ -1,0 +1,169 @@
+# climate-risk-tracker
+
+Dieses Projekt ist ein Showcase für meine Bewerbung. Es soll meine strukturierte Arbeitsweise, mein Code-Verständnis und meinen Umgang mit generativer KI zeigen.
+
+Das Projekt liest öffentliche Daten der Deutschen Bundesbank und der Europäischen Zentralbank ein und berechnet Risikokennzahlen für eine grüne Bundesanleihe, ihren konventionellen Zwilling und eine Bund-Referenz. Es vergleicht einfache Risikomodelle mit einer Baseline und prüft sie per Walk-forward-Backtest. Ziel ist eine nachvollziehbare, reproduzierbare Analyse des Markt- und Zinsrisikos einer grünen Anleihe im Vergleich zu einer konventionellen. Alle Daten sind öffentlich; Ergebnisse stehen mit Quellenangabe im Repo (siehe Abschnitt "Daten" und [docs/datenbeschaffung.md](docs/datenbeschaffung.md)).
+
+## Fragestellung
+
+* **Zielreihe:** Grüne Bundesanleihe 0 % 2030 (DE0001030708), Börsenkurs, täglich.
+* **Vergleichsreihe:** ihr konventioneller Zwilling mit gleichem Kupon und gleicher Fälligkeit (DE0001102507).
+* **Zinsreferenz mit langer Historie:** Nullkuponanleihe mit konstanter Restlaufzeit von 5 Jahren, berechnet aus der Bundesbank-Zinsstruktur (ab 1997). Sie ist konstruiert, kein handelbares Papier.
+* **Risikogrößen:** Volatilität, Value-at-Risk (95 % und 99 %), Expected Shortfall, maximaler Drawdown, Zinssensitivität.
+* **Modelle:** Baseline (historische Volatilität), EWMA und GARCH(1,1).
+* **Gütemaß:** Walk-forward-Backtest nach [ADR-0009](docs/adr/0009-backtesting-methodik.md): Die Prognose für Tag t nutzt nur Daten bis t−1; VaR und ES werden auf Überschreitungen getestet, Volatilitätsprognosen mit QLIKE und MSE gegen die Baseline verglichen.
+* **Grüne Prämie:** Renditedifferenz zwischen grüner Anleihe und Zwilling in Basispunkten, deskriptiv ausgewertet.
+* **Zinssensitivität:** Regression der Monatsrenditen der grünen Anleihe auf Zinsänderungen der EZB-Zinsstrukturkurve (5 Jahre, AAA). Sie ist eine Erklärungsanalyse, keine Prognose.
+
+Die Datenbasis folgt [ADR-0010](docs/adr/0010-oeffentliche-datenquellen.md). Sie ersetzt die iShares-ETFs aus [ADR-0003](docs/adr/0003-auswahl-der-zeitreihen.md) und [ADR-0005](docs/adr/0005-monatsfrequenz-und-reihenauswahl.md), deren Nutzungsbedingungen keine Veröffentlichung abgeleiteter Ergebnisse erlauben.
+
+## Nicht-Ziele
+
+Dashboard, Datenbank, Deployment, Anlageempfehlungen, Machine-Learning-Modelle über GARCH hinaus. Dies ist kein Handelssystem und keine Anlageberatung.
+
+## Datenbasis
+
+| Rolle | Reihe | Quelle | Tageswerte ab |
+|---|---|---|---|
+| Zielreihe | Grüne Bundesanleihe 0 %, fällig 15.08.2030 (DE0001030708) | Deutsche Bundesbank, Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ | 07.09.2020 |
+| Vergleichsreihe | Konventioneller Zwilling 0 %, fällig 15.08.2030 (DE0001102507) | wie oben | 01.09.2020 |
+| Zinsreferenz | Spot-Rate 5 Jahre der Zinsstruktur börsennotierter Bundeswertpapiere (`BBSIS`) | Deutsche Bundesbank, SDMX Web Service | 07.08.1997 |
+| Zinsfaktor der Regression | Zinsstrukturkurve AAA-Staatsanleihen Euroraum, Spot-Rate 5 Jahre (`YC`) | EZB Data Portal | 06.09.2004 (geladen ab September 2020) |
+| Kontext | Bestand grüner Schuldverschreibungen (`CSEC`), grüne Schuldtitel bei Investmentfonds (`SHSS`) | EZB Data Portal | monatlich bzw. quartalsweise |
+
+Quellenangaben: „Quelle: Deutsche Bundesbank“ und „Quelle: EZB-Statistiken“. Risikokennzahlen und Backtests nutzen die Tagesdaten; nur für die Zinsregression werden sie auf Monatsende aggregiert ([ADR-0005](docs/adr/0005-monatsfrequenz-und-reihenauswahl.md), [ADR-0006](docs/adr/0006-zeitstempel-und-kalendersync.md)).
+
+Die Reihen wurden im Spike zur Veröffentlichung (Issue #92) nach vorab festgelegten Kriterien ausgewählt: Vorgehen und Bewertung in [docs/spike-veroeffentlichung/](docs/spike-veroeffentlichung/), Ergebnis in ADR-0010. Global Infrastructure, die frühere Erweiterung, entfällt ohne Ersatz. Der erste Spike zur Zeitreihenauswahl (Issue #6, [docs/spike-zeitreihenauswahl/](docs/spike-zeitreihenauswahl/)) bleibt als Historie erhalten.
+
+**Was die Kontextgrößen messen**
+
+CSEC und SHSS messen das Volumen grüner Anleihen im Euroraum, kein Klimarisiko. Sie sollen den Risikokennzahlen nur deskriptiv gegenübergestellt werden und gehen nicht als Faktor in ein Modell ein (Issue #51, für v0.1 nicht vorgesehen). Mit 74 Monatsrenditen (Oktober 2020 bis November 2026) trägt die Regression nur einen Faktor.
+
+**Grüne Prämie statt Greenium-Faktor**
+
+Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber vergleichbaren konventionellen Anleihen) beruhen auf Einzelanleihedaten eines kostenpflichtigen Anbieters. Das Zwillingspaar macht eine freie Messung für ein einzelnes Paar möglich: Die Bundesbank veröffentlicht für beide Anleihen täglich die Rendite. Die Differenz wird als Zeitreihe beschrieben (Issue #104), nicht als Faktor modelliert. Über Ursachen sagt sie nichts.
+
+## Grenzen
+
+* Die Zielreihe ist eine einzelne Anleihe. Ihre Restlaufzeit sinkt von rund zehn auf unter vier Jahre; damit sinken Zinsrisiko und Volatilität über die Zeit (ADR-0010, E1).
+* Die Historie ist kurz (rund 1.590 Tagesrenditen ab September 2020). Auf dem 99-%-Niveau hat der VaR-Backtest für die grüne Anleihe nur geringe Teststärke (ADR-0010).
+* Die Bund-Referenz ist konstruiert, kein handelbares Papier. Die Bundesbank veröffentlicht die Spot-Rate mit zwei Nachkommastellen; die Tagesrenditen liegen deshalb auf einem Raster.
+* Die EZB-Kurve in der Regression bildet einen anderen Anleihekorb ab als die Zielanleihe und wird später am Tag gemessen als die Bundesbank-Daten.
+
+## Stand
+
+**Läuft**
+
+* Projektgerüst mit Tests, Linting und CI (Ruff, pytest, Prüfung auf Rohdaten im Repo)
+* Clients für die SDMX-Schnittstellen der EZB (`src/climate_risk_tracker/data/ecb_client.py`) und der Bundesbank (`src/climate_risk_tracker/data/bbk_client.py`), mit Unit-Tests und Integrationstests auf Wunsch
+* Konfiguration der Zinsreihen an einer Stelle (`src/climate_risk_tracker/data/series.py`): EZB-Kurve AAA 5 Jahre mit Meldung vorläufiger Werte, Bundesbank-Spot-Rate 5 Jahre
+* Bundesbank-Monatsdateien: Adressliste mit Prüfsummen (`quellen/bundesbank_kurse.toml`), Download und Einleser für das Anleihepaar, beide Dateiaufbauten (`src/climate_risk_tracker/data/bundesbank_download.py`, `src/climate_risk_tracker/data/bundesbank_kurse.py`)
+* Laden aller Quellen mit gemeinsamem Stichtag (`src/climate_risk_tracker/data/sources.py`)
+* Kennzahlen (`src/climate_risk_tracker/analysis/metrics.py`): Log-Renditen, Renditen der Nullkuponanleihe mit konstanter Restlaufzeit, annualisierte Volatilität (gesamt und rollierend) und maximaler Drawdown, mit von Hand gerechneten Tests
+* Monatsendwerte nach der Sieben-Tage-Regel, Monatsrenditen, monatliche Zinsänderungen und gemeinsame Monate für die Regression (`src/climate_risk_tracker/analysis/monthly.py`, ADR-0006)
+* Dataset-Builder (`src/climate_risk_tracker/analysis/dataset.py`, `scripts/analysis/build_dataset.py`): Regressionsdatensatz und tägliche Log-Renditen der drei Reihen, mit Datenstand (ADR-0008)
+* Prüfung täglicher Reihen (`src/climate_risk_tracker/data/validation.py`): Strukturfehler, Lücken, Sprünge und unveränderte Werte als Bericht, ohne die Daten zu ändern
+* Baseline-Report (`scripts/reporting/baseline_report.py`): Volatilität und maximaler Drawdown der drei Reihen, je über die volle Historie und den gemeinsamen Zeitraum, als Tabelle und Plot unter `docs/ergebnisse/baseline/`
+* Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
+* Architekturentscheidungen ADR-0001 bis ADR-0010 und drei Spikes (Zeitreihenauswahl, Klimaindikatoren, Veröffentlichung)
+
+**Geplant**
+
+* M2 Baseline: VaR und Expected Shortfall (#12), Walk-forward-Rahmen (#13), VaR-Backtest (#14), Backtest-Report für VaR und ES (#94); Abschluss der Datenumstellung (#103)
+* M3 Modelle: EWMA (#47), GARCH(1,1) mit eigenem Schätzfenster (#95, #48), Verlustfunktionen QLIKE und MSE (#96), Modellvergleich (#49), Zinssensitivität (#50), grüne Prämie (#104)
+* Release v0.1: Ergebnisse und Grenzen im README (#52), Methodik-Dokument (#53), Release (#97), Prüfung vor dem Teilen (#54)
+
+## Projektstruktur
+
+```text
+src/climate_risk_tracker/
+  data/       Datenabruf, Einlesen, Datenstand, Prüfung
+  analysis/   Renditen, Kennzahlen, Datensätze
+  reporting/  Reports und Plots
+scripts/      dünne Einstiegsskripte, gleich gegliedert (data/, analysis/, reporting/)
+  checks/     Prüfung auf gesperrte Dateien (CI und Pre-commit-Hook)
+tests/        Tests mit pytest, gleich gegliedert wie src/
+quellen/      Adressliste der Bundesbank-Monatsdateien
+docs/       Dokumentation, Architekturentscheidungen (docs/adr/) und veröffentlichte Ergebnisse (docs/ergebnisse/)
+notebooks/  Exploration, keine Logik
+```
+
+## Installation
+
+Python 3.14 (in der CI getestet).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+git config core.hooksPath .githooks   # Schutz gegen versehentliche Daten-Commits
+```
+
+Tests: `pytest`. Tests gegen die echten Schnittstellen von EZB und Bundesbank laufen nur auf Wunsch mit `pytest -m integration`.
+
+## Baseline-Report
+
+Ein Befehl lädt die öffentlichen Bundesbank-Daten und erzeugt den Report (braucht Netz; bereits geladene Monatsdateien unter `daten/bundesbank/` werden nur gegen ihre Prüfsumme geprüft):
+
+```bash
+python scripts/reporting/baseline_report.py
+```
+
+Das Skript prüft die Reihen (Issue #9) und berechnet Volatilität und maximalen Drawdown der grünen Bundesanleihe 2030, ihres konventionellen Zwillings und der Bund-Referenz (5 Jahre, konstruierte Nullkuponanleihe), je über die volle Historie und über den gemeinsamen Zeitraum ab dem 07.09.2020. Alle Reihen enden am Stichtag, dem letzten Tag des letzten Monats der Adressliste `quellen/bundesbank_kurse.toml`. Es schreibt `baseline_report.md`, `baseline_kennzahlen.png` und `validierung.txt` nach `docs/ergebnisse/baseline/`. Die Daten sind öffentlich; die Ergebnisse stehen mit Quellenangabe im Repo (ADR-0010).
+
+[docs/ergebnisse/baseline/baseline_report.md](docs/ergebnisse/baseline/baseline_report.md)
+
+![Baseline-Kennzahlen: grüne Bundesanleihe 2030, Zwilling und Bund 5 Jahre](docs/ergebnisse/baseline/baseline_kennzahlen.png)
+
+## Datensätze erzeugen
+
+Ein Befehl erzeugt beide Datensätze aus denselben Quellen, dazu die EZB-Zinsstrukturkurve AAA 5 Jahre für die Regression:
+
+```bash
+python scripts/analysis/build_dataset.py
+```
+
+Das Skript schreibt nach `ergebnis/datensatz/`:
+
+* `regression_monatlich.csv`: je gemeinsamem Monat Log-Rendite der grünen Bundesanleihe und Zinsänderung in Prozentpunkten, nach Monat zugeordnet (ADR-0008, ADR-0010)
+* `tagesrenditen_gruen_2030.csv`, `tagesrenditen_zwilling_2030.csv` und `tagesrenditen_bund_5j.csv`: tägliche Log-Renditen nach Beobachtungsdatum; die Regel „Prognose für t nur mit Daten bis t−1“ setzt der Backtest um
+* `datenstand.json`: Stichtag, Datenstand und Quelle je Reihe, Zeiträume, Anzahl und fehlende Handelstage
+
+Die Dateien sind Zwischenergebnisse, die das Skript jederzeit neu erzeugt; sie bleiben lokal.
+
+## Daten
+
+Rohdaten werden nicht committet. Die Skripte laden sie reproduzierbar aus öffentlichen Quellen ([ADR-0010](docs/adr/0010-oeffentliche-datenquellen.md)):
+
+* Bundesbank-Monatsdateien über die committete Adressliste `quellen/bundesbank_kurse.toml`, mit einer Prüfsumme je Monat
+* Bundesbank-Zinsstruktur über den SDMX Web Service der Bundesbank
+* EZB-Reihen über die SDMX-Schnittstelle des ECB Data Portal ([ADR-0004](docs/adr/0004-datenzugriff-auf-die-ezb-api.md))
+
+Ergebnisse mit Quellenangabe dürfen veröffentlicht werden und liegen unter `docs/ergebnisse/`. Wie die Daten geladen werden, wie man die Adressliste um neue Monate ergänzt und wo die Daten lokal liegen, beschreibt [docs/datenbeschaffung.md](docs/datenbeschaffung.md).
+
+**Datenhaltung**
+
+Im Repo liegen die Adressliste und die Kandidatenliste des ersten Spikes (`kandidaten.csv`), aber keine Rohdaten und keine Zwischendateien (`daten/`, `snapshots/`, `ergebnis/`). Ein Pre-commit-Hook in `.githooks/` bricht Commits ab, die solche Dateien enthalten. Dieselbe Prüfung läuft in der CI (`scripts/checks/pruefe_verbotene_dateien.sh`).
+
+## Arbeitsweise
+
+Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfungen (Linting und Tests). Regeln und der Umgang mit KI-Unterstützung stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Wichtige Entscheidungen stehen als ADRs in [docs/adr/](docs/adr/).
+
+## Architekturentscheidungen
+
+* [ADR-0001: Fachliche Ausrichtung und Projektumfang](docs/adr/0001-projektziel-und-scope.md)
+* [ADR-0002: Datenfrequenz und Auswahl der Untersuchungsobjekte](docs/adr/0002-frequenz-und-etf-stellvertreter.md) (teilweise ersetzt durch ADR-0005 und ADR-0010)
+* [ADR-0003: Auswahl der Zeitreihen](docs/adr/0003-auswahl-der-zeitreihen.md) (ersetzt durch ADR-0010)
+* [ADR-0004: Datenzugriff auf die EZB-API](docs/adr/0004-datenzugriff-auf-die-ezb-api.md)
+* [ADR-0005: Monatsfrequenz und reduzierte Reihenauswahl](docs/adr/0005-monatsfrequenz-und-reihenauswahl.md) (teilweise ersetzt durch ADR-0010)
+* [ADR-0006: Zeitstempel, Handelskalender und Periodenaggregation](docs/adr/0006-zeitstempel-und-kalendersync.md) (teilweise ersetzt durch ADR-0010)
+* [ADR-0007: Berechnungswährung und Behandlung des Wechselkursrisikos](docs/adr/0007-berechnungswaehrung-und-wechselkursrisiko.md) (gegenstandslos durch ADR-0010)
+* [ADR-0008: Veröffentlichungszeitpunkte, Revisionen und historische Datenstände](docs/adr/0008-veroeffentlichungszeitpunkte-revisionen-datenstaende.md)
+* [ADR-0009: Backtesting von VaR-, ES- und Volatilitätsprognosen](docs/adr/0009-backtesting-methodik.md)
+* [ADR-0010: Öffentliche Datenquellen statt iShares-Exporten](docs/adr/0010-oeffentliche-datenquellen.md)
+
+## Lizenz
+
+Der Code in diesem Repository steht unter der [MIT-Lizenz](LICENSE). Sie ist kurz und weit verbreitet und erlaubt die Wiederverwendung ohne Hürden.
+
+Die Lizenz gilt nur für den eigenen Code. Daten Dritter (Deutsche Bundesbank, EZB) sind nicht Teil des Repos und bleiben unter den Nutzungsbedingungen ihrer Anbieter. Veröffentlichte Ergebnisse nennen die Quelle (ADR-0010).

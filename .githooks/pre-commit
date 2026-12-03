@@ -1,0 +1,3 @@
+#!/bin/sh
+# Aktivieren (einmal pro Klon):  git config core.hooksPath .githooks
+exec sh scripts/checks/pruefe_verbotene_dateien.sh --staged

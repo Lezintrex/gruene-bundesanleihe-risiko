@@ -1,0 +1,6 @@
+pandas
+requests
+matplotlib
+yfinance
+# Optional, nur fuer Kandidaten mit typ=yahoo in kandidaten.csv (aktuell keiner):
+# yfinance

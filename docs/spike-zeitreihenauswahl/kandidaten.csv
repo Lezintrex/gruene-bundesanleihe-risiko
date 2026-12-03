@@ -1,0 +1,16 @@
+id,rolle,typ,quelle,kommentar
+zins_10y_aaa,zins,ecb,YC/YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y,belegt; AAA-Staatsanleihen; taeglich
+zins_5y_aaa,zins,ecb,YC/YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y,gewaehlt (ADR-0003): Duration GRON passt zu 5 Jahren
+zins_10y_alle,zins,ecb,YC/YC.B.U2.EUR.4F.G_N_C.SV_C_YM.SR_10Y,Variante alle Emittenten/Ratings; Key analog zu 10Y-AAA aus Portal; pruefen
+zins_spread_10y_3m,zins,ecb,YC/YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SRS_10Y_3M,belegt; Steilheit der Kurve
+umwelt_csec_netto,kontext,ecb,CSEC/CSEC.M.N.U2.W0.S1.S1.N.L.F.F3.T._Z.EUR._T.F.V.N.G_XX,gruene Schuldverschreibungen Nettoemissionen (S1); 71 Monate ab 2020-12; Mio. EUR; geprueft aber nicht gewaehlt (Bestand ist die Kontextgroesse)
+umwelt_csec_brutto,kontext,ecb,CSEC/CSEC.M.N.U2.W0.S1.S1.N.LI.F.F3.T._Z.EUR._T.F.V.N.G_XX,gruene Schuldverschreibungen Bruttoemissionen (S1); 71 Monate ab 2020-12; fast identisch zu netto (r=0.91); geprueft aber nicht gewaehlt
+umwelt_csec_bestand,kontext,ecb,CSEC/CSEC.M.N.U2.W0.S11.S1.N.L.LE.F3.T._Z.EUR._T.F.V.N.G_XX,gewaehlt als Kontextgroesse; Gesamtbestand gruene Schuldverschreibungen nichtfinanzieller Unternehmen (S11); 71 Monate 2020-12 bis 2026-10; Mio. EUR; API-Abruf 2026-11-19
+umwelt_csec_bestand_spo,kontext,ecb,CSEC/CSEC.M.N.U2.W0.S11.S1.N.L.LE.F3.T._Z.EUR._T.F.V.N.G_SX,Bestand mit Second Party Opinion; 71 Monate 2020-12 bis 2026-10; Anteil am Gesamtbestand fast konstant (89.8 bis 95.0 Prozent); nicht als eigene Groesse verwendet
+umwelt_shss_gruen,kontext,ecb,SHSS/SHSS.Q.N.U2.W0.S124.S1.N.A.LE.F3.T._Z.XDC._T.F.V.N.G_XX,Bestaende gruene Schuldtitel bei Investmentfonds (S124); quartalsweise; 22 Quartale 2021-Q1 bis 2026-Q2; API-Abruf 2026-11-19; letztes Quartal laut Spike vorlaeufig
+ziel_gron_gesamtertrag,zielreihe,csv,daten/gron_gesamtertrag.csv,iShares Euro Green Bond ETF Wertentwicklung Basis 10000 mit reinvestiertem Ertrag; taeglich 2021-03-25 bis 2026-11-12; aus iShares-Export; Lizenz klaeren
+ziel_index_sri,zielreihe,csv,daten/index_bbg_msci_euro_green_sri.csv,BBG MSCI Euro Green Bond SRI incl. Nuclear Power Index Wertentwicklung Basis 10000; selber Export; Lizenz klaeren
+ziel_gron_nav_dist,zielreihe,csv,daten/gron_nav_dist.csv,NAV ausschuettende Klasse ohne Ausschuettungen und auf 2 Nachkommastellen; nur zum Vergleich; voraussichtlich verworfen
+ziel_infra_ishares,zielreihe,csv,daten/infra_gesamtertrag.csv,iShares Global Infrastructure USD Dist Wertentwicklung Basis 10000 mit reinvestiertem Ertrag; taeglich seit 2006-10-20; USD; Lizenz wie GRON
+ziel_infra_index,zielreihe,csv,daten/infra_index.csv,FTSE Global Core Infrastructure Index (USD) Basis 10000; selber Export; USD; Lizenz wie GRON
+greenium,greenium,csv,,gestrichen (ADR-0003; Rueckfallregel 4); nicht frei abbildbar (siehe QUELLEN.md Abschnitt 4)

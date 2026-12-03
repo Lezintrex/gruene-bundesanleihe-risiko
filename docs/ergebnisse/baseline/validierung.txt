@@ -1,0 +1,321 @@
+Validation report: Grüne Bundesanleihe 2030
+Findings: 0 errors, 0 warnings, 24 info
+
+[info] gap
+  2020-12-24  2 missing weekdays (2020-12-24 to 2020-12-25)
+  2020-12-31  2 missing weekdays (2020-12-31 to 2021-01-01)
+  2021-04-02  2 missing weekdays (2021-04-02 to 2021-04-05)
+  2021-05-24  1 missing weekday
+  2021-12-24  1 missing weekday
+  2021-12-31  1 missing weekday
+  2022-04-15  2 missing weekdays (2022-04-15 to 2022-04-18)
+  2022-12-26  1 missing weekday
+  2023-04-07  2 missing weekdays (2023-04-07 to 2023-04-10)
+  2023-05-01  1 missing weekday
+  2023-12-25  2 missing weekdays (2023-12-25 to 2023-12-26)
+  2024-01-01  1 missing weekday
+  2024-03-29  2 missing weekdays (2024-03-29 to 2024-04-01)
+  2024-05-01  1 missing weekday
+  2024-12-24  3 missing weekdays (2024-12-24 to 2024-12-26)
+  2024-12-31  2 missing weekdays (2024-12-31 to 2025-01-01)
+  2025-04-18  2 missing weekdays (2025-04-18 to 2025-04-21)
+  2025-05-01  1 missing weekday
+  2025-12-24  3 missing weekdays (2025-12-24 to 2025-12-26)
+  2025-12-31  2 missing weekdays (2025-12-31 to 2026-01-01)
+  2026-04-03  2 missing weekdays (2026-04-03 to 2026-04-06)
+  2026-05-01  1 missing weekday
+
+[info] jump
+  (series)    first 250 changes (up to 2021-09-01) not checked: no full window
+
+[info] stale
+  (series)    22 single unchanged value(s) not reported individually
+
+Validation report: Zwilling 2030
+Findings: 0 errors, 0 warnings, 24 info
+
+[info] gap
+  2020-12-24  2 missing weekdays (2020-12-24 to 2020-12-25)
+  2020-12-31  2 missing weekdays (2020-12-31 to 2021-01-01)
+  2021-04-02  2 missing weekdays (2021-04-02 to 2021-04-05)
+  2021-05-24  1 missing weekday
+  2021-12-24  1 missing weekday
+  2021-12-31  1 missing weekday
+  2022-04-15  2 missing weekdays (2022-04-15 to 2022-04-18)
+  2022-12-26  1 missing weekday
+  2023-04-07  2 missing weekdays (2023-04-07 to 2023-04-10)
+  2023-05-01  1 missing weekday
+  2023-12-25  2 missing weekdays (2023-12-25 to 2023-12-26)
+  2024-01-01  1 missing weekday
+  2024-03-29  2 missing weekdays (2024-03-29 to 2024-04-01)
+  2024-05-01  1 missing weekday
+  2024-12-24  3 missing weekdays (2024-12-24 to 2024-12-26)
+  2024-12-31  2 missing weekdays (2024-12-31 to 2025-01-01)
+  2025-04-18  2 missing weekdays (2025-04-18 to 2025-04-21)
+  2025-05-01  1 missing weekday
+  2025-12-24  3 missing weekdays (2025-12-24 to 2025-12-26)
+  2025-12-31  2 missing weekdays (2025-12-31 to 2026-01-01)
+  2026-04-03  2 missing weekdays (2026-04-03 to 2026-04-06)
+  2026-05-01  1 missing weekday
+
+[info] jump
+  (series)    first 250 changes (up to 2021-08-26) not checked: no full window
+
+[info] stale
+  (series)    26 single unchanged value(s) not reported individually
+
+Validation report: Bund 5 Jahre (Spot-Rate)
+Findings: 0 errors, 0 warnings, 247 info
+
+[info] gap
+  1997-10-03  1 missing weekday
+  1997-12-24  3 missing weekdays (1997-12-24 to 1997-12-26)
+  1997-12-31  2 missing weekdays (1997-12-31 to 1998-01-01)
+  1998-04-10  2 missing weekdays (1998-04-10 to 1998-04-13)
+  1998-05-01  1 missing weekday
+  1998-05-21  1 missing weekday
+  1998-06-01  1 missing weekday
+  1998-06-11  1 missing weekday
+  1998-12-24  2 missing weekdays (1998-12-24 to 1998-12-25)
+  1998-12-31  2 missing weekdays (1998-12-31 to 1999-01-01)
+  1999-04-02  2 missing weekdays (1999-04-02 to 1999-04-05)
+  1999-05-13  1 missing weekday
+  1999-05-24  1 missing weekday
+  1999-06-03  1 missing weekday
+  1999-12-24  1 missing weekday
+  1999-12-31  1 missing weekday
+  2000-04-21  2 missing weekdays (2000-04-21 to 2000-04-24)
+  2000-05-01  1 missing weekday
+  2000-10-03  1 missing weekday
+  2000-12-25  2 missing weekdays (2000-12-25 to 2000-12-26)
+  2001-01-01  1 missing weekday
+  2001-04-13  2 missing weekdays (2001-04-13 to 2001-04-16)
+  2001-05-01  1 missing weekday
+  2001-12-24  3 missing weekdays (2001-12-24 to 2001-12-26)
+  2001-12-31  2 missing weekdays (2001-12-31 to 2002-01-01)
+  2002-03-29  2 missing weekdays (2002-03-29 to 2002-04-01)
+  2002-05-01  1 missing weekday
+  2002-12-24  3 missing weekdays (2002-12-24 to 2002-12-26)
+  2002-12-31  2 missing weekdays (2002-12-31 to 2003-01-01)
+  2003-04-18  2 missing weekdays (2003-04-18 to 2003-04-21)
+  2003-05-01  1 missing weekday
+  2003-12-24  3 missing weekdays (2003-12-24 to 2003-12-26)
+  2003-12-31  2 missing weekdays (2003-12-31 to 2004-01-01)
+  2004-04-09  2 missing weekdays (2004-04-09 to 2004-04-12)
+  2004-12-24  1 missing weekday
+  2004-12-31  1 missing weekday
+  2005-03-25  2 missing weekdays (2005-03-25 to 2005-03-28)
+  2005-12-26  1 missing weekday
+  2006-04-14  2 missing weekdays (2006-04-14 to 2006-04-17)
+  2006-05-01  1 missing weekday
+  2006-12-25  2 missing weekdays (2006-12-25 to 2006-12-26)
+  2007-01-01  1 missing weekday
+  2007-04-06  2 missing weekdays (2007-04-06 to 2007-04-09)
+  2007-05-01  1 missing weekday
+  2007-05-28  1 missing weekday
+  2007-12-24  3 missing weekdays (2007-12-24 to 2007-12-26)
+  2007-12-31  2 missing weekdays (2007-12-31 to 2008-01-01)
+  2008-03-21  2 missing weekdays (2008-03-21 to 2008-03-24)
+  2008-05-01  1 missing weekday
+  2008-12-24  3 missing weekdays (2008-12-24 to 2008-12-26)
+  2008-12-31  2 missing weekdays (2008-12-31 to 2009-01-01)
+  2009-04-10  2 missing weekdays (2009-04-10 to 2009-04-13)
+  2009-05-01  1 missing weekday
+  2009-12-24  2 missing weekdays (2009-12-24 to 2009-12-25)
+  2009-12-31  2 missing weekdays (2009-12-31 to 2010-01-01)
+  2010-04-02  2 missing weekdays (2010-04-02 to 2010-04-05)
+  2010-12-24  1 missing weekday
+  2010-12-31  1 missing weekday
+  2011-04-22  2 missing weekdays (2011-04-22 to 2011-04-25)
+  2011-12-26  1 missing weekday
+  2012-04-06  2 missing weekdays (2012-04-06 to 2012-04-09)
+  2012-05-01  1 missing weekday
+  2012-12-24  3 missing weekdays (2012-12-24 to 2012-12-26)
+  2012-12-31  2 missing weekdays (2012-12-31 to 2013-01-01)
+  2013-03-29  2 missing weekdays (2013-03-29 to 2013-04-01)
+  2013-05-01  1 missing weekday
+  2013-12-24  3 missing weekdays (2013-12-24 to 2013-12-26)
+  2013-12-31  2 missing weekdays (2013-12-31 to 2014-01-01)
+  2014-04-18  2 missing weekdays (2014-04-18 to 2014-04-21)
+  2014-05-01  1 missing weekday
+  2014-10-03  1 missing weekday
+  2014-12-24  3 missing weekdays (2014-12-24 to 2014-12-26)
+  2014-12-31  2 missing weekdays (2014-12-31 to 2015-01-01)
+  2015-04-03  2 missing weekdays (2015-04-03 to 2015-04-06)
+  2015-05-01  1 missing weekday
+  2015-05-25  1 missing weekday
+  2015-12-24  2 missing weekdays (2015-12-24 to 2015-12-25)
+  2015-12-31  2 missing weekdays (2015-12-31 to 2016-01-01)
+  2016-03-25  2 missing weekdays (2016-03-25 to 2016-03-28)
+  2016-05-16  1 missing weekday
+  2016-10-03  1 missing weekday
+  2016-12-26  1 missing weekday
+  2017-04-14  2 missing weekdays (2017-04-14 to 2017-04-17)
+  2017-05-01  1 missing weekday
+  2017-06-05  1 missing weekday
+  2017-10-03  1 missing weekday
+  2017-10-31  1 missing weekday
+  2017-12-25  2 missing weekdays (2017-12-25 to 2017-12-26)
+  2018-01-01  1 missing weekday
+  2018-03-30  2 missing weekdays (2018-03-30 to 2018-04-02)
+  2018-05-01  1 missing weekday
+  2018-05-21  1 missing weekday
+  2018-10-03  1 missing weekday
+  2018-12-24  3 missing weekdays (2018-12-24 to 2018-12-26)
+  2018-12-31  2 missing weekdays (2018-12-31 to 2019-01-01)
+  2019-04-19  2 missing weekdays (2019-04-19 to 2019-04-22)
+  2019-05-01  1 missing weekday
+  2019-06-10  1 missing weekday
+  2019-10-03  1 missing weekday
+  2019-12-24  3 missing weekdays (2019-12-24 to 2019-12-26)
+  2019-12-31  2 missing weekdays (2019-12-31 to 2020-01-01)
+  2020-04-10  2 missing weekdays (2020-04-10 to 2020-04-13)
+  2020-05-01  1 missing weekday
+  2020-06-01  1 missing weekday
+  2020-12-24  2 missing weekdays (2020-12-24 to 2020-12-25)
+  2020-12-31  2 missing weekdays (2020-12-31 to 2021-01-01)
+  2021-04-02  2 missing weekdays (2021-04-02 to 2021-04-05)
+  2021-05-24  1 missing weekday
+  2021-12-24  1 missing weekday
+  2021-12-31  1 missing weekday
+  2022-04-15  2 missing weekdays (2022-04-15 to 2022-04-18)
+  2022-12-26  1 missing weekday
+  2023-04-07  2 missing weekdays (2023-04-07 to 2023-04-10)
+  2023-05-01  1 missing weekday
+  2023-12-25  2 missing weekdays (2023-12-25 to 2023-12-26)
+  2024-01-01  1 missing weekday
+  2024-03-29  2 missing weekdays (2024-03-29 to 2024-04-01)
+  2024-05-01  1 missing weekday
+  2024-12-24  3 missing weekdays (2024-12-24 to 2024-12-26)
+  2024-12-31  2 missing weekdays (2024-12-31 to 2025-01-01)
+  2025-04-18  2 missing weekdays (2025-04-18 to 2025-04-21)
+  2025-05-01  1 missing weekday
+  2025-12-24  3 missing weekdays (2025-12-24 to 2025-12-26)
+  2025-12-31  2 missing weekdays (2025-12-31 to 2026-01-01)
+  2026-04-03  2 missing weekdays (2026-04-03 to 2026-04-06)
+  2026-05-01  1 missing weekday
+
+[info] jump
+  (series)    first 250 changes (up to 1998-08-10) not checked: no full window
+  2015-06-04  change +0.1400 is 6.3 x the trailing std 0.0223
+  2015-12-04  change +0.2000 is 7.4 x the trailing std 0.0270
+  2018-05-29  change -0.1800 is 7.5 x the trailing std 0.0240
+  2022-02-04  change +0.1900 is 8.5 x the trailing std 0.0223
+  2022-03-01  change -0.2200 is 8.1 x the trailing std 0.0273
+
+[info] stale
+  (series)    685 single unchanged value(s) not reported individually
+  1998-04-06  3 equal values 4.56 from 1998-04-06 to 1998-04-08
+  1998-12-04  3 equal values 3.52 from 1998-12-04 to 1998-12-08
+  2001-12-19  3 equal values 4.36 from 2001-12-19 to 2001-12-21
+  2002-06-28  3 equal values 4.6 from 2002-06-28 to 2002-07-02
+  2002-09-26  3 equal values 3.8 from 2002-09-26 to 2002-09-30
+  2003-10-30  3 equal values 3.7 from 2003-10-30 to 2003-11-03
+  2004-11-24  4 equal values 3.08 from 2004-11-24 to 2004-11-29
+  2005-06-24  3 equal values 2.55 from 2005-06-24 to 2005-06-28
+  2006-04-10  3 equal values 3.65 from 2006-04-10 to 2006-04-12
+  2006-04-28  4 equal values 3.79 from 2006-04-28 to 2006-05-04
+  2006-08-22  3 equal values 3.66 from 2006-08-22 to 2006-08-24
+  2006-10-18  3 equal values 3.73 from 2006-10-18 to 2006-10-20
+  2007-03-07  3 equal values 3.87 from 2007-03-07 to 2007-03-09
+  2008-05-05  3 equal values 3.98 from 2008-05-05 to 2008-05-07
+  2010-02-15  3 equal values 2.27 from 2010-02-15 to 2010-02-17
+  2010-09-23  3 equal values 1.48 from 2010-09-23 to 2010-09-27
+  2010-10-06  4 equal values 1.49 from 2010-10-06 to 2010-10-11
+  2010-12-15  3 equal values 2.17 from 2010-12-15 to 2010-12-17
+  2011-01-28  3 equal values 2.44 from 2011-01-28 to 2011-02-01
+  2011-04-29  3 equal values 2.67 from 2011-04-29 to 2011-05-03
+  2012-02-29  3 equal values 0.85 from 2012-02-29 to 2012-03-02
+  2012-05-15  3 equal values 0.55 from 2012-05-15 to 2012-05-17
+  2012-10-08  3 equal values 0.54 from 2012-10-08 to 2012-10-10
+  2012-10-19  3 equal values 0.66 from 2012-10-19 to 2012-10-23
+  2012-11-15  3 equal values 0.41 from 2012-11-15 to 2012-11-19
+  2012-11-23  4 equal values 0.47 from 2012-11-23 to 2012-11-28
+  2012-11-29  3 equal values 0.45 from 2012-11-29 to 2012-12-03
+  2013-05-13  4 equal values 0.44 from 2013-05-13 to 2013-05-16
+  2013-12-10  3 equal values 0.81 from 2013-12-10 to 2013-12-12
+  2013-12-13  3 equal values 0.83 from 2013-12-13 to 2013-12-17
+  2014-01-20  4 equal values 0.77 from 2014-01-20 to 2014-01-23
+  2014-05-16  3 equal values 0.45 from 2014-05-16 to 2014-05-20
+  2014-05-21  4 equal values 0.46 from 2014-05-21 to 2014-05-26
+  2014-06-27  3 equal values 0.38 from 2014-06-27 to 2014-07-01
+  2014-07-24  3 equal values 0.35 from 2014-07-24 to 2014-07-28
+  2014-08-15  5 equal values 0.26 from 2014-08-15 to 2014-08-21
+  2014-11-21  3 equal values 0.12 from 2014-11-21 to 2014-11-25
+  2015-01-06  3 equal values -0.01 from 2015-01-06 to 2015-01-08
+  2015-02-04  3 equal values -0.09 from 2015-02-04 to 2015-02-06
+  2015-02-10  4 equal values -0.09 from 2015-02-10 to 2015-02-13
+  2015-02-19  4 equal values -0.1 from 2015-02-19 to 2015-02-24
+  2015-04-17  3 equal values -0.18 from 2015-04-17 to 2015-04-21
+  2015-05-27  3 equal values 0.01 from 2015-05-27 to 2015-05-29
+  2015-08-12  3 equal values -0.03 from 2015-08-12 to 2015-08-14
+  2015-09-07  4 equal values 0.04 from 2015-09-07 to 2015-09-10
+  2015-11-03  3 equal values -0.07 from 2015-11-03 to 2015-11-05
+  2016-02-01  5 equal values -0.28 from 2016-02-01 to 2016-02-05
+  2016-02-08  3 equal values -0.32 from 2016-02-08 to 2016-02-10
+  2016-02-16  3 equal values -0.33 from 2016-02-16 to 2016-02-18
+  2016-02-19  3 equal values -0.36 from 2016-02-19 to 2016-02-23
+  2016-04-13  3 equal values -0.39 from 2016-04-13 to 2016-04-15
+  2016-06-24  3 equal values -0.55 from 2016-06-24 to 2016-06-28
+  2016-07-15  3 equal values -0.57 from 2016-07-15 to 2016-07-19
+  2016-07-21  3 equal values -0.53 from 2016-07-21 to 2016-07-25
+  2016-09-19  3 equal values -0.54 from 2016-09-19 to 2016-09-21
+  2016-10-07  3 equal values -0.52 from 2016-10-07 to 2016-10-11
+  2016-11-03  3 equal values -0.43 from 2016-11-03 to 2016-11-07
+  2016-12-01  3 equal values -0.39 from 2016-12-01 to 2016-12-05
+  2017-01-06  3 equal values -0.44 from 2017-01-06 to 2017-01-10
+  2017-02-10  3 equal values -0.46 from 2017-02-10 to 2017-02-14
+  2017-04-24  3 equal values -0.34 from 2017-04-24 to 2017-04-26
+  2017-08-18  3 equal values -0.33 from 2017-08-18 to 2017-08-22
+  2018-01-05  3 equal values -0.18 from 2018-01-05 to 2018-01-09
+  2018-01-15  3 equal values -0.1 from 2018-01-15 to 2018-01-17
+  2018-04-27  3 equal values -0.06 from 2018-04-27 to 2018-05-02
+  2018-05-04  3 equal values -0.09 from 2018-05-04 to 2018-05-08
+  2018-06-22  3 equal values -0.28 from 2018-06-22 to 2018-06-26
+  2018-09-11  3 equal values -0.18 from 2018-09-11 to 2018-09-13
+  2018-11-22  4 equal values -0.22 from 2018-11-22 to 2018-11-27
+  2019-02-12  4 equal values -0.37 from 2019-02-12 to 2019-02-15
+  2019-03-01  3 equal values -0.3 from 2019-03-01 to 2019-03-05
+  2019-03-15  3 equal values -0.36 from 2019-03-15 to 2019-03-19
+  2019-04-05  4 equal values -0.43 from 2019-04-05 to 2019-04-10
+  2019-05-28  3 equal values -0.56 from 2019-05-28 to 2019-05-30
+  2019-06-11  3 equal values -0.6 from 2019-06-11 to 2019-06-13
+  2019-06-20  5 equal values -0.65 from 2019-06-20 to 2019-06-26
+  2019-07-03  3 equal values -0.71 from 2019-07-03 to 2019-07-05
+  2019-11-27  3 equal values -0.61 from 2019-11-27 to 2019-11-29
+  2019-12-16  3 equal values -0.55 from 2019-12-16 to 2019-12-18
+  2020-01-16  4 equal values -0.51 from 2020-01-16 to 2020-01-21
+  2020-06-26  3 equal values -0.72 from 2020-06-26 to 2020-06-30
+  2020-07-06  3 equal values -0.69 from 2020-07-06 to 2020-07-08
+  2020-08-28  3 equal values -0.65 from 2020-08-28 to 2020-09-01
+  2020-10-09  3 equal values -0.76 from 2020-10-09 to 2020-10-13
+  2020-10-23  3 equal values -0.8 from 2020-10-23 to 2020-10-27
+  2020-11-02  3 equal values -0.84 from 2020-11-02 to 2020-11-04
+  2020-11-16  5 equal values -0.76 from 2020-11-16 to 2020-11-20
+  2020-11-23  6 equal values -0.78 from 2020-11-23 to 2020-11-30
+  2020-12-07  3 equal values -0.79 from 2020-12-07 to 2020-12-09
+  2020-12-10  4 equal values -0.82 from 2020-12-10 to 2020-12-15
+  2021-01-07  3 equal values -0.75 from 2021-01-07 to 2021-01-11
+  2021-01-19  4 equal values -0.74 from 2021-01-19 to 2021-01-22
+  2021-02-22  3 equal values -0.63 from 2021-02-22 to 2021-02-24
+  2021-03-04  4 equal values -0.63 from 2021-03-04 to 2021-03-09
+  2021-03-24  3 equal values -0.7 from 2021-03-24 to 2021-03-26
+  2021-04-15  3 equal values -0.63 from 2021-04-15 to 2021-04-19
+  2021-04-28  3 equal values -0.59 from 2021-04-28 to 2021-04-30
+  2021-05-05  3 equal values -0.61 from 2021-05-05 to 2021-05-07
+  2021-05-14  3 equal values -0.53 from 2021-05-14 to 2021-05-18
+  2021-06-01  3 equal values -0.58 from 2021-06-01 to 2021-06-03
+  2021-06-23  3 equal values -0.57 from 2021-06-23 to 2021-06-25
+  2021-07-02  3 equal values -0.61 from 2021-07-02 to 2021-07-06
+  2021-08-12  3 equal values -0.76 from 2021-08-12 to 2021-08-16
+  2021-09-01  3 equal values -0.71 from 2021-09-01 to 2021-09-03
+  2021-09-07  3 equal values -0.67 from 2021-09-07 to 2021-09-09
+  2021-09-20  3 equal values -0.66 from 2021-09-20 to 2021-09-22
+  2022-01-24  3 equal values -0.43 from 2022-01-24 to 2022-01-26
+  2024-02-19  3 equal values 2.32 from 2024-02-19 to 2024-02-21
+  2025-05-13  3 equal values 2.23 from 2025-05-13 to 2025-05-15
+  2025-08-27  3 equal values 2.21 from 2025-08-27 to 2025-08-29
+  2025-09-19  4 equal values 2.29 from 2025-09-19 to 2025-09-24
+  2025-10-02  3 equal values 2.28 from 2025-10-02 to 2025-10-06
+  2025-10-08  3 equal values 2.26 from 2025-10-08 to 2025-10-10
+  2025-11-06  4 equal values 2.25 from 2025-11-06 to 2025-11-11

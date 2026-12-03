@@ -1,0 +1,361 @@
+# ADR-0010: Öffentliche Datenquellen statt iShares-Exporten
+
+- **Status:** vorgeschlagen
+- **Datum:** 2026-12-01
+- **Bezug:** Issue #92
+- **Ersetzt:** ADR-0003
+- **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
+- **Macht gegenstandslos:** ADR-0007
+- **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben)
+## Kontext
+
+Das Projekt soll seine Daten, Methoden und Ergebnisse öffentlich nachvollziehbar und reproduzierbar veröffentlichen können. Die bisher verwendeten iShares-Daten erfüllen diese Voraussetzung nicht.
+
+Die iShares-Nutzungsbedingungen erlauben die Verwendung der Daten ausdrücklich nur für den persönlichen und internen Gebrauch. Sie untersagen darüber hinaus auch die Erstellung von Sekundärwerken. Eine Veröffentlichung der daraus abgeleiteten Daten und Ergebnisse im Projekt-Repository ist damit nicht vereinbar.
+
+Die Anforderungen aus Issue #49 und #52 machen eine Veröffentlichung der Ergebnisse erforderlich. Deshalb wurde in Issue #92 untersucht, welche öffentlich zugänglichen Datenquellen die bisherigen Reihen ersetzen können.
+
+Der Spike zur Veröffentlichung ([`docs/spike-veroeffentlichung/README.md`](../spike-veroeffentlichung/README.md), PR #98) hat dafür vorab festgelegte Auswahlkriterien verwendet. Diese umfassen Ausschlusskriterien, eine Bewertung der Kandidaten, die Zusammensetzung der Reihen und eine Rückfallregel.
+
+Die Reihenfolge der Entscheidungen wird dabei ausdrücklich festgehalten: Die grundsätzliche Entscheidung, keine iShares-Daten mehr zu verwenden, stand bereits vor der Festlegung der Auswahlregeln fest. Die Regeln wurden am 30.11.2026 entworfen und anschließend nicht verändert. Die Auswahl der Ersatzreihen erfolgte anhand dieser Regeln.
+
+## Entscheidung
+
+### Keine weitere Verwendung von iShares-Daten
+
+iShares-Daten werden im Projekt nicht mehr verwendet. Das gilt ausdrücklich auch für lokal gespeicherte Datenbestände. Die Einschränkung betrifft sowohl die Rohdaten als auch daraus abgeleitete Werte und Sekundärwerke.
+
+Die bisherigen iShares-Daten werden schrittweise aus Datensatz, Report und Implementierung entfernt. Die Umstellung erfolgt so, dass `main` während der Migration lauffähig bleibt.
+
+### Ausgewählte Datenreihen
+
+Die Ersatzreihen werden anhand der im Spike vorab festgelegten Auswahlkriterien ausgewählt.
+
+| Rolle | Datenreihe | Quelle und Kennung |
+|---|---|---|
+| Zielreihe | Grüne Bundesanleihe, 0 %, fällig am 15.08.2030 | Deutsche Bundesbank, „Kurse und Renditen börsennotierter Bundeswertpapiere“ (Monatsdateien); ISIN DE0001030708 |
+| Vergleichsreihe | Konventioneller Zwilling, 0 %, fällig am 15.08.2030 | wie oben; ISIN DE0001102507 |
+| Zinsreferenz | Bundesbank-Zinsstruktur, Spot-Rate mit fünf Jahren Laufzeit | Bundesbank SDMX Web Service, Datenfluss `BBSIS`, Schlüssel `D.I.ZST.ZI.EUR.S1311.B.A604.R05XX.R.A.A._Z._Z.A` |
+| Global Infrastructure | Entfällt ersatzlos | Kein veröffentlichbarer Ersatz gefunden |
+
+Die grüne Bundesanleihe und ihr konventioneller Zwilling bilden das neue Vergleichspaar. Beide Anleihen haben einen Kupon von 0 % und dasselbe Fälligkeitsdatum. Die Renditedifferenz zwischen ihnen kann deshalb als direkte Grundlage für die Untersuchung einer grünen Prämie verwendet werden.
+
+Die Bundesbank-Zinsstruktur mit fünf Jahren Laufzeit dient als Referenz für eine konstruierte Nullkuponanleihe mit konstanter Restlaufzeit. Sie ist kein handelbares Wertpapier.
+
+Für die Zinsreferenz wurde die Bundesbank-Reihe (Bewertung 11 Punkte) den EZB-Kurven (je 12 Punkte) vorgezogen. Die Zusammensetzungsregel verlangt für diesen Platz nur eine Reihe mit Historie vor 2010. Ausschlaggebend ist die Versatzprüfung im Spike: Die Bundesbank-Reihe hat denselben Emittenten und denselben Messzeitpunkt (Bundesbank-Referenzpreise um die Mittagszeit) wie das Anleihepaar. Tagesrenditen der EZB-Kurve werden später am Tag gemessen; ihre Korrelation mit der Bundesbank-Reihe liegt am selben Tag bei 0,60, am Folgetag bei 0,36 und auf Wochenbasis bei 0,87.
+
+Global Infrastructure entfällt ersatzlos. Für diese Reihe wurde kein Ersatz gefunden, der die Anforderungen an Veröffentlichung und Reproduzierbarkeit erfüllt.
+
+### Auswahlkriterium für reproduzierbare Downloads
+
+Für K.o.-Kriterium 2 wird Lesart B verwendet: Eine committete Liste dauerhafter Download-Adressen gilt als reproduzierbarer Download.
+
+Die dauerhaften Adressen werden versioniert im Repository abgelegt. Damit ist nachvollziehbar, welche Quelle für die jeweilige Datenreihe verwendet wird und wie die Daten erneut abgerufen werden können.
+
+Die Daten selbst werden nicht ins Repository committet. Sie werden bei der Datenbeschaffung reproduzierbar von den öffentlichen Quellen abgerufen.
+
+### Ergänzung vom 02.12.2026 (Issue #101): Rundung, Stichtag und tatsächliche Stichproben
+
+**Rundung der Spot-Rate.** Die Bundesbank veröffentlicht die Spot-Rate mit zwei Nachkommastellen. Bis zum 30.11.2026 ändert sie sich an 943 von 7.441 Tagen nicht (12,67 %); die Datenprüfung meldet 114 Folgen von drei und mehr gleichen Werten. Die kleinste Änderung von 0,01 Prozentpunkten ergibt bei T = 5 eine Tagesrendite von rund 0,05 %, bei einer Tagesvolatilität von rund 0,23 % (3,71 % p. a.). Die Tagesrenditen der Bund-Referenz liegen damit auf einem Raster; an den Tagen ohne Änderung besteht die Rendite nur aus dem Carry. Für Volatilität und Drawdown ist das unerheblich. Bei der historischen Simulation (#12) und beim Backtest werden die Quantile der Bund-Referenz dadurch stufig. Die Rundung wird nicht korrigiert, aber im Baseline-Report und in den Grenzen (#52) genannt.
+
+Alternative: Die Kapitalmarktstatistik veröffentlicht die Svensson-Parameter je Tag mit fünf Nachkommastellen. Daraus ließe sich die Spot-Rate ohne Rundung berechnen. Das ist eine weitere Quelle mit eigenem Format und bleibt ein offener Punkt nach v0.1.
+
+**Stichtag.** Alle Reihen enden am letzten Tag des letzten Monats der Adressliste (`sources.py`). Die Monatsdateien enthalten nur abgeschlossene Monate mit Prüfsumme; die Spot-Rate der Bundesbank und die EZB-Zinsreihe wachsen täglich weiter. Mit dem gemeinsamen Stichtag sind Datensatz und Report bis zur nächsten Ergänzung der Adressliste reproduzierbar. Datenstand (ADR-0008, E4): für die Anleihekurse der Stichtag, für die Zinsreihen der Abrufzeitpunkt. Nachträgliche Änderungen vergangener Bundesbank-Werte werden nicht erkannt (offener Punkt Snapshots).
+
+**Tatsächliche Stichproben (Stichtag 30.11.2026).** Grüne Anleihe 1.588 Tagesrenditen ab 08.09.2020, Zwilling 1.592 ab 02.09.2020, Bund-Referenz 7.441 ab 08.08.1997; Regression 74 Monate von Oktober 2020 bis November 2026. Kupiec-Test für die grüne Anleihe, gleiche Methode wie in der Tabelle oben:
+
+| Reihe | Backtest-Tage | Niveau | Erwartete Überschreitungen | Annahmebereich | Power bei 1,5-facher Rate | Power bei 2-facher Rate |
+|---|---:|---:|---:|---:|---:|---:|
+| Grüne Anleihe | 1.338 | 95 % | 66,9 | 52–83 | 0,96 | 1,00 |
+| Grüne Anleihe | 1.338 | 99 % | 13,4 | 7–21 | 0,36 | 0,85 |
+| Grüne Anleihe, GARCH-Vergleich ab Tag 501 | 1.088 | 99 % | 10,9 | 6–17 | 0,37 | 0,82 |
+
+Die Einordnung bleibt: Auf dem 99-%-Niveau ist die Teststärke für die grüne Anleihe gering. Die Werte für die Bund-Referenz (7.191 und 6.941 Tage) gelten unverändert.
+
+## Quellenkennzeichnung und Veröffentlichung
+
+Ergebnisse, die auf Daten der Deutschen Bundesbank beruhen, dürfen mit der Quellenangabe „Quelle: Deutsche Bundesbank“ im Repository veröffentlicht werden. Für EZB-Daten wird die Quellenangabe „Quelle: EZB-Statistiken“ verwendet.
+
+Die Veröffentlichung der Ergebnisse setzt voraus, dass die jeweils geltenden Nutzungsbedingungen und Quellenhinweise eingehalten werden. Rohdaten werden weiterhin nicht committet, sondern über die dokumentierten Quellen abgerufen.
+
+### E1 – Renditen der grünen Anleihe und des konventionellen Zwillings
+
+Die Renditen beider Anleihen werden aus den Bundesbank-Referenzpreisen berechnet. Da beide Anleihen einen Kupon von 0 % haben, erfolgt keine Kuponbehandlung.
+
+Verwendet wird die Log-Rendite aus der Bundesbank-Spalte „Kurs“. Eine gesonderte Behandlung von Kuponzahlungen ist nicht erforderlich.
+
+Die Restlaufzeit der Anleihen sinkt im Beobachtungszeitraum von ungefähr zehn Jahren auf unter vier Jahre. Bei einer Nullkuponanleihe entspricht die Duration näherungsweise der Restlaufzeit. Das Zinsrisiko und damit auch die Volatilität der Renditen sinken deshalb im Zeitverlauf.
+
+Für Version 0.1 werden die Renditen unverändert verwendet. Die sinkende Duration wird als Einschränkung bei der Interpretation der Ergebnisse dokumentiert. Das rollierende Schätzfenster von 250 Handelstagen passt sich der veränderten Duration im Zeitverlauf an.
+
+Eine zusätzliche durationsbereinigte Auswertung wird zunächst nicht umgesetzt.
+
+### E2 – Rendite der Bundesbank-Referenzreihe
+
+Die Bundesbank-Spot-Rate mit fünf Jahren Laufzeit wird als Nullkuponanleihe mit konstanter Restlaufzeit interpretiert.
+
+Die Rendite wird aus der Veränderung des theoretischen Preises dieser Anleihe abgeleitet. Die konkrete Berechnung hängt von der Verzinsungskonvention der Bundesbank-Zinsstruktur ab.
+
+Bei stetiger Verzinsung gilt mit $T=5$ Jahren und $\Delta=1/252$:
+
+$$
+r_t \approx y_{t-1}\cdot\Delta - T\cdot(y_t-y_{t-1})
+$$
+
+Dabei wird der Roll-down-Effekt vernachlässigt.
+
+Bei jährlicher Verzinsung wird stattdessen der logarithmierte Preis
+
+$$
+\ln P_t=-T\cdot\ln(1+y_t)
+$$
+
+verwendet. Daraus folgt:
+
+$$
+r_t \approx \ln(1+y_{t-1})\cdot\Delta - T\cdot\left(\ln(1+y_t)-\ln(1+y_{t-1})\right)
+$$
+
+Die Bundesbank-Spot-Raten sind jährlich verzinst; es gilt die zweite Formel. Die Prüfung steht in der Ergänzung vom 01.12.2026 (Issue #99).
+
+Die daraus abgeleitete Reihe ist eine konstruierte Anleihe mit konstanter Restlaufzeit und kein tatsächlich handelbares Wertpapier. Diese Einschränkung wird bei der Interpretation der Ergebnisse berücksichtigt.
+
+### E3 – Faktor der Zinsregression
+
+Die Zielreihe der Zinsregression sind die Monatsrenditen der grünen Bundesanleihe.
+
+Als erklärende Zinsreihe wird für Version 0.1 die EZB-Kurve für AAA-geratete Emittenten mit fünf Jahren Laufzeit beibehalten. Die bereits umgesetzten Änderungen aus #41 und #45 bleiben damit bestehen.
+
+Die EZB-Kurve bildet einen anderen Anleihekorb ab als die einzelne deutsche Zielanleihe. Dieser Unterschied wird als Einschränkung dokumentiert. Auf Monatsbasis wird der Versatz im Messzeitpunkt als weniger relevant eingeschätzt.
+
+Die Bundesbank-Zinskurve mit fünf Jahren Laufzeit bleibt eine mögliche Alternative. Sie hätte den Vorteil desselben Emittenten und eines vergleichbaren Messzeitpunkts, würde aber einen Umbau der bestehenden Umsetzung aus #45 und #10 erfordern.
+
+Die geschätzte Steigung der Regression kann ergänzend mit der Duration der Nullkuponanleihe verglichen werden. Dabei ist zu berücksichtigen, dass sich die Duration der grünen Anleihe im Zeitverlauf verändert.
+
+### E4 – Grüne Prämie als eigene Auswertung
+
+Die Renditedifferenz zwischen der grünen Bundesanleihe und ihrem konventionellen Zwilling wird in Version 0.1 als eigene deskriptive Auswertung aufgenommen.
+
+Die grüne Prämie wird als Zeitreihe in Basispunkten dargestellt. Ergänzend werden deskriptive Kennzahlen berechnet und ein Plot erstellt.
+
+Diese Auswertung macht den Klimabezug des Projekts unmittelbar anhand des Vergleichs zweier ansonsten möglichst ähnlicher Anleihen sichtbar. Sie wird als kleines eigenes Feature umgesetzt.
+
+### E5 – Verbleibende Rolle der EZB-Daten
+
+Durch den Wechsel der Ziel- und Vergleichsreihen ändert sich die Rolle der bisher verwendeten EZB-Daten.
+
+Folgende EZB-Daten bleiben Bestandteil des Projekts:
+
+- **CSEC und SHSS:** Makroökonomischer und klimabezogener Kontext gemäß Issue #51.
+- **EZB-Kurve AAA mit fünf Jahren Laufzeit:** Bleibt als erklärende Zinsreihe der Regression erhalten (E3).
+- **Snapshots:** Die Snapshot-Strategie aus Issue #43 bleibt für die weiterhin verwendeten EZB-Reihen relevant.
+
+Die EZB-Wechselkursreihe EXR entfällt. Mit dem Wegfall der iShares-Reihen und von Global Infrastructure wird die bisherige Währungsumrechnung nicht mehr benötigt.
+
+### E6 – Umgang mit dem bestehenden iShares-Bestand
+
+Die Entfernung des bisherigen iShares-Bestands erfolgt schrittweise, damit das Repository während der Umstellung lauffähig bleibt.
+
+Die Reihenfolge lautet:
+
+1. Neue Einleser für die öffentlichen Bundesbank-Daten implementieren.
+2. Datensatz und Report auf die neuen Datenreihen umstellen.
+3. Nicht mehr benötigten iShares- und Währungscode entfernen.
+4. Dokumentation und Verweise bereinigen.
+
+Bestehende ADRs werden nicht rückwirkend inhaltlich umgeschrieben. Stattdessen erhalten sie Statusvermerke, die ihre Ablösung durch diese Entscheidung dokumentieren.
+
+Die vorgesehenen Statusvermerke sind:
+
+- **ADR-0003:** ersetzt durch ADR-0010.
+- **ADR-0007:** durch den Wegfall der bisherigen Währungsumrechnung gegenstandslos.
+- **ADR-0005 und ADR-0006:** teilweise durch ADR-0010 ersetzt.
+- **ADR-0001 und ADR-0002:** erhalten Verweise auf die neue Datenbasis.
+
+Abgeleitete Werte aus dem iShares-Bestand (Kategorie K2 nach Regel 3 des Spikes) werden ohne konkrete Zahlen umformuliert. Issue #11 und PR #76 werden entsprechend bereinigt.
+
+Die Behandlung der bisherigen Git-Historie wird nicht durch dieses ADR abschließend festgelegt. Die möglichen Vorgehensweisen – Veröffentlichung mit bereinigter Historie, neues Repository oder Weitergabe nur an eingeladene Personen – werden in Issue #54 entschieden.
+
+### E7 – Zeitplan
+
+Die Umstellung der Datenbasis erfordert zusätzliche Arbeit vor den bisher geplanten Issues #12 bis #14.
+
+Voraussichtlich erforderlich sind:
+
+- Bundesbank-Client
+- Einleser für die Bundesbank-Monatsdateien
+- Umstellung von Datensatz und Report
+- Entfernung des iShares-Codes
+- Bereinigung der Dokumentation
+- Umsetzung der grünen Prämie als eigenes Feature (E4)
+
+Dafür sind voraussichtlich vier bis fünf zusätzliche Issues erforderlich, zuzüglich des Feature-Issues für die grüne Prämie.
+
+Der bisherige M2-Termin am 09.12.2026 ist damit nicht zu halten.
+
+Als Planungsgrundlage wird vorgeschlagen, den Release auf Mitte Januar 2027 zu verschieben und vor Beginn der Klausurenphase einen festen Arbeitsstopp einzuplanen. Diese Variante berücksichtigt den verfügbaren Arbeitsumfang von ungefähr ein bis zwei Stunden pro Tag.
+
+Die endgültige Anpassung der Meilensteine wird nach Aufteilung der zusätzlichen Arbeit in Issues vorgenommen.
+
+## Betrachtete Alternativen
+
+| Alternative | Bewertung |
+|---|---|
+| iShares-Daten weiterhin verwenden | Abgelehnt. Die Nutzungsbedingungen erlauben nur persönlichen und internen Gebrauch und untersagen auch die Erstellung von Sekundärwerken. Eine öffentliche Veröffentlichung der Ergebnisse ist damit nicht vereinbar. |
+| Optionen (a) aggregierte iShares-Ergebnisse veröffentlichen, (c) nur synthetische Beispiele, (d) Zustimmung von BlackRock anfragen | Nicht ausgewählt. (a) ist ohne Zustimmung nicht gedeckt, (c) zeigt keine echten Ergebnisse, (d) ist im Ausgang und in der Dauer unsicher. Details in der Spike-Notiz. |
+| EZB-Kurve AAA mit fünf Jahren Laufzeit als Ziel- oder Referenzreihe | Als Zielreihe nicht ausgewählt, weil eine grüne Reihe die K.o.-Kriterien erfüllt. Als Referenz nicht ausgewählt wegen des abweichenden Messzeitpunkts. Sie bleibt als erklärende Zinsreihe der Regression erhalten. |
+| EZB-Kurve für alle Emittenten | Nicht ausgewählt. Abweichender Messzeitpunkt; die Bundesbank-Referenz bietet für die gewählte deutsche Bundesanleihe einen engeren Bezug. |
+| Lesart A von K.o.-Kriterium 2 mit Rückfallregel | Nicht ausgewählt. Stattdessen gilt Lesart B: Eine committete Liste dauerhafter Adressen wird als reproduzierbarer Download akzeptiert. |
+| PDF-Auslese | Nicht ausgewählt. Die Datenbeschaffung soll über die XLSX-Monatsdateien erfolgen, nicht über fehleranfällige PDF-Auslese. |
+| Durationsbereinigte Renditen für die grüne Anleihe | Für Version 0.1 nicht umgesetzt. Die tatsächlichen Anleiherenditen werden verwendet; die sinkende Duration wird als Einschränkung dokumentiert. |
+| Bundesbank-Zinskurve als Faktor der Zinsregression | Für Version 0.1 nicht umgesetzt. Die EZB-Kurve AAA bleibt zunächst erhalten, um den bereits umgesetzten Stand nicht erneut umzubauen. |
+| Grüne Prämie erst nach Version 0.1 | Nicht ausgewählt. Die deskriptive Auswertung wird bereits in Version 0.1 aufgenommen. |
+
+## Konsequenzen
+
+### Positive Konsequenzen
+
+- Die verwendeten Daten und die daraus berechneten Ergebnisse können unter Beachtung der Quellenangaben öffentlich im Repository veröffentlicht werden.
+- Die Datenbeschaffung ist durch die versionierten dauerhaften Download-Adressen nachvollziehbar und reproduzierbar.
+- Die grüne Prämie kann direkt anhand der Renditedifferenz zwischen der grünen Anleihe und ihrem konventionellen Zwilling untersucht werden.
+- Die Bundesbank-Zinsstruktur liefert eine lange Referenzhistorie mit hoher statistischer Teststärke.
+- Die neue Datenbasis reduziert die Abhängigkeit von proprietären Datenquellen.
+- Die methodische Grundlage des Backtestings aus ADR-0009 bleibt erhalten und kann auf die neuen Reihen angewendet werden.
+
+### Einschränkungen und negative Konsequenzen
+
+- Die Umstellung erfordert zusätzliche Implementierungs- und Dokumentationsarbeit vor dem bisherigen M2-Termin.
+- Global Infrastructure entfällt ersatzlos. Die bisherige Vergleichsreihe steht damit nicht mehr zur Verfügung.
+- Die grüne Zielreihe ist eine einzelne Anleihe. Ihre Duration sinkt im Zeitverlauf, wodurch die Renditevolatilität ebenfalls zeitabhängig ist.
+- Die Bundesbank-Referenzreihe ist eine konstruierte Nullkuponanleihe und kein handelbares Wertpapier.
+- Die Liste dauerhafter Download-Adressen muss bei neu veröffentlichten Monatsdaten gepflegt werden.
+- Die Teststärke bei 99 % Konfidenz ist für die grüne Anleihe trotz der etwas längeren Historie als bei GRON gering.
+
+**Stichprobengrößen und Teststärke**
+
+Die folgende Tabelle zeigt die neu berechneten Kennzahlen für den Kupiec-Test bei 5 % Signifikanz. Die Annahmebereiche und Teststärken wurden exakt anhand der Binomialverteilung berechnet.
+
+| Reihe | Backtest-Tage | Niveau | Erwartete Überschreitungen | Annahmebereich | Power bei 1,5-facher Rate | Power bei 2-facher Rate |
+|---|---:|---:|---:|---:|---:|---:|
+| Grüne Anleihe (Schätzung) | ≈ 1.320 | 95 % | 66 | 52–82 | 0,96 | 1,00 |
+| Grüne Anleihe (Schätzung) | ≈ 1.320 | 99 % | 13 | 7–20 | 0,42 | 0,88 |
+| Grüne Anleihe, GARCH-Vergleich ab Tag 501 | ≈ 1.070 | 99 % | 11 | 5–17 | 0,35 | 0,80 |
+| Bund 5 Jahre (Bundesbank) | 7.191 | 95 % | 360 | 324–396 | 1,00 | 1,00 |
+| Bund 5 Jahre (Bundesbank) | 7.191 | 99 % | 72 | 57–89 | 0,97 | 1,00 |
+| Bund 5 Jahre, GARCH-Vergleich ab Tag 501 | 6.941 | 99 % | 69 | 54–86 | 0,96 | 1,00 |
+
+Die Zahl der Backtest-Tage für das grüne Anleihepaar ist eine Schätzung. Sie beruht auf ungefähr 1.629 Werktagen seit dem 02.09.2020 abzüglich Börsenfeiertagen. Die tatsächlichen Zahlen stehen in der Ergänzung vom 02.12.2026 (Issue #101).
+
+Bei der grünen Anleihe ist die Teststärke auf dem 99-%-Niveau weiterhin gering. Bei einer tatsächlichen Überschreitungsrate von 1,5 % beträgt sie für die vollständige geschätzte Stichprobe nur 0,42 und für den GARCH-Vergleichszeitraum nur 0,35. Ein nicht signifikanter Testausgang darf deshalb nicht als Nachweis einer guten Modellkalibrierung interpretiert werden.
+
+Die Bundesbank-Reihe ersetzt Global Infrastructure als Reihe mit hoher Teststärke. Sie umfasst 7.191 Backtest-Tage; insgesamt stehen seit August 1997 7.441 Renditen zur Verfügung. Auch nach dem Ausschluss der ersten 500 Tage für den GARCH-Vergleich bleibt die Teststärke hoch.
+
+Die Methodik aus ADR-0009 wird durch diese neuen Stichprobenkennzahlen nicht geändert. ADR-0009 wird lediglich um die aktualisierten Stichprobengrößen und die daraus folgende Einordnung der Teststärke ergänzt.
+
+### Zeitliche Konsequenzen
+
+Der bisherige M2-Termin am 09.12.2026 kann aufgrund der zusätzlichen Arbeiten nicht gehalten werden.
+
+Als bevorzugte Planung wird ein Release Mitte Januar 2027 vorgeschlagen. Damit bleibt ausreichend Zeit für die Datenbeschaffung, die Umstellung des Reports, die Entfernung des bisherigen Codes und die Dokumentationsbereinigung. Vor Beginn der Klausurenphase wird ein fester Stopp für die Projektarbeit eingeplant.
+
+## Offene Punkte
+
+- **Verzinsungskonvention der Bundesbank-Spot-Raten (Issue #99):** Erledigt, jährliche Verzinsung, siehe Ergänzung vom 01.12.2026 (Issue #99).
+- **Beginn der XLSX-Monatsdateien (Issue #100):** Erledigt, siehe Ergänzung vom 01.12.2026.
+- **Durationsbereinigte Auswertung (nach v0.1, kein Issue):** Es kann geprüft werden, ob eine zusätzliche durationsbereinigte Auswertung die Vergleichbarkeit der grünen Anleiherenditen über die Zeit verbessert.
+- **Git-Historie (Issue #54):** Es ist zu entscheiden, ob die Historie bereinigt veröffentlicht, ein neues Repository erstellt oder das Repository nur mit eingeladenen Personen geteilt wird.
+- **Spot-Rate ohne Rundung (nach v0.1, kein Issue):** Es kann geprüft werden, ob die Bund-Referenz aus den täglich veröffentlichten Svensson-Parametern statt aus der gerundeten Spot-Rate berechnet werden soll (Ergänzung vom 02.12.2026).
+- **Snapshots für Bundesbank-Reihen (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Snapshot-Strategie aus ADR-0008 auch auf die Bundesbank-Reihen angewendet werden soll.
+
+## Folgeänderungen in diesem Pull Request
+
+- **ADR-0003:** Statusvermerk „ersetzt durch ADR-0010“.
+- **ADR-0005:** Statusvermerk zur teilweisen Ersetzung der Reihenauswahl durch ADR-0010.
+- **ADR-0007:** Statusvermerk „gegenstandslos“ aufgrund des Wegfalls der bisherigen Währungsumrechnung.
+- **ADR-0001 und ADR-0002:** Verweise auf die neue Datenbasis.
+- **ADR-0006:** Anpassung im Kopf und Ergänzung eines Verweises auf ADR-0010.
+- **ADR-0009:** Ergänzung der neuen Stichprobenzahlen und der daraus folgenden Einordnung der Teststärke.
+- **`docs/datenbeschaffung.md`:** Der Vermerk „Originaltext noch zu prüfen“ wird durch einen Verweis auf die Spike-Notiz und ADR-0010 ersetzt. Die vollständige Umstellung der Datenbeschaffung erfolgt in einem separaten Dokumentations-Issue.
+- **Spike-Notiz:** Schritt 6 des Ablaufs wird als erledigt markiert.
+
+Der Pull Request #98 schließt Issue #92.
+
+## Ergänzung vom 01.12.2026 (Issue #100): Adressen der Monatsdateien
+
+Vor der Umsetzung des Einlesers wurden die Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ mit einem lokalen Prüfskript untersucht (Abruf am 01.12.2026).
+
+**Verfügbarkeit.** XLSX-Dateien liegen lückenlos für die Monate 2018-01 bis 2026-12 vor. Damit ist der gesamte Zeitraum des Anleihepaars ab September 2020 abgedeckt. Eine Auslese von PDF-Dateien ist nicht nötig; der offene Punkt zum Beginn der XLSX-Dateien ist erledigt.
+
+**Adressen.** Die Adressen haben die Form `/resource/blob/{Blob-ID}/{Hash}/…/{JJJJ-MM}-excel-data.xlsx`. Der Hash in der Adresse ändert sich, wenn eine Datei neu veröffentlicht wird. Geprüft wurde:
+
+| Abruf | Ergebnis |
+|---|---|
+| ältere Adresse mit anderem Hash | Datei wird geliefert, gleicher Inhalt wie unter der aktuellen Adresse |
+| Hash durch Nullen ersetzt | Datei wird geliefert, gleicher Inhalt |
+| Adresse ohne Hash-Segment | HTTP 404 |
+
+Die Adressen bleiben also gültig; Lesart B trägt. Unter derselben Adresse liefert die Bundesbank aber immer den aktuellen Inhalt und keine feste Fassung. Der laufende Monat wird börsentäglich ergänzt, sein Inhalt ändert sich deshalb.
+
+**Entscheidung.**
+
+- Die Adressliste `quellen/bundesbank_kurse.toml` enthält je Monat die Adresse aus der Listenseite und eine sha256-Prüfsumme der Datei.
+- Die Liste enthält nur abgeschlossene Monate. Neue Monate werden nach Monatsende ergänzt.
+- Beim Download wird die Prüfsumme verglichen. Weicht sie ab, bricht der Download mit einem Hinweis ab, dass die Quelle die Datei geändert hat. So bleiben Datenstände nachvollziehbar (ADR-0008).
+- Die Liste wird mit `scripts/bundesbank_adressliste.py` erzeugt; die Dateien selbst werden nicht committet.
+
+**Aufbau der Dateien.** Der Abgleich über alle 75 Monate der Adressliste (2020-09 bis 2026-11) hat gezeigt, dass die Bundesbank den Aufbau der Arbeitsblätter mit der Datei für Juli 2026 umgestellt hat:
+
+| | bis Juni 2026 (70 Monate) | ab Juli 2026 (5 Monate) |
+|---|---|---|
+| Titel | Zelle B1, Datum mit zweistelligem Jahr | Zelle A1, Datum mit vierstelligem Jahr |
+| Kopf | über drei Zeilen, „ISIN“ in Spalte B, Datum der Kurse in der dritten Kopfzeile der Kursspalte | eine Zeile ab Spalte A |
+| ISIN | auf drei Zellen verteilt („DE000“, sechsstellige frühere Wertpapier-Kenn-Nr., Prüfziffer); die Kenn-Nr. teils als Zahl gespeichert | eine Zelle |
+| Kupon | Spalte D ohne Überschrift | eigene Spalte „Kupon“ |
+
+Innerhalb des alten Aufbaus unterscheiden sich die Blätter nur in Fußnotenzeichen. Der Einleser erkennt den Aufbau an der Lage der Kopfzelle „ISIN“ und liest beide. Im alten Aufbau setzt er die ISIN aus den drei Zellen zusammen und ergänzt führende Nullen der Kenn-Nr. Die Lage von ISIN und Kupon prüft er über die Spalte „Bezeichnung“ in Spalte E. Das Datum prüft er doppelt, im Titel und im Kopf der Kursspalte. Jede andere Abweichung bricht mit einem Formatfehler ab.
+
+**Fehler in den Dateien.** Eine Prüfung aller 1.593 Arbeitsblätter auf Wochenenden, fremde Monate, doppelte Daten und Abweichungen zwischen Blattname, Titel und Kursspalte ergab zwei fehlerhafte Blattnamen:
+
+| Datei | Blattname | Titel und Kursspalte | Befund |
+|---|---|---|---|
+| 2021-03 | 24.04.2021 (ein Samstag) | 24.03.2021 | Monat im Blattnamen vertippt; Blatt steht zwischen 23.03. und 25.03., ein Blatt 24.03.2021 fehlt sonst |
+| 2026-01 | 23.01.2023 | 23.01.2026 | Jahr im Blattnamen vertippt; Blatt steht zwischen 22.01. und 26.01., ein Blatt 23.01.2026 fehlt sonst |
+
+Beide Blätter enthalten echte Handelstage und werden nicht übersprungen. Der Einleser führt sie in der Liste `SHEET_NAME_CORRECTIONS` (`bundesbank_kurse.py`) mit dem richtigen Datum. Er korrigiert nur ein dort aufgeführtes Paar aus Blattname und Datum, und auch das nur, wenn Titel und Kursspalte genau dieses Datum nennen. Ein neuer Fehler dieser Art bricht weiter ab und wird nach Prüfung in die Liste aufgenommen. In einzelnen Blättern steht außerdem ein Restwert in Zelle A1 (eine Excel-Datumszahl oder ein Komma); das betrifft nur den alten Aufbau, dessen Titel in B1 steht, und wird nicht gelesen.
+
+## Ergänzung vom 01.12.2026 (Issue #99): Verzinsungskonvention der Spot-Raten
+
+Die Formel für die Tagesrenditen der Zinsreferenz (E2) hängt davon ab, ob die Spot-Raten der Bundesbank stetig oder jährlich verzinst sind. Die Erläuterungen zur Fachreihe Kapitalmarktkennzahlen (Abschnitt Zinsstrukturdaten) und der Monatsbericht Oktober 1997 nennen die Svensson-Funktion, aber keine Verzinsungskonvention. Geprüft wurde deshalb auf zwei anderen Wegen.
+
+**Methodenpapier.** Das Diskussionspapier 4/97 (Schich 1997) beschreibt das Schätzverfahren, das die Bundesbank 1997 eingeführt hat. Es verwendet ausdrücklich diskrete Verzinsung, weil sie in der Praxis gebräuchlich ist (Fußnote 3, S. 4). Der Diskontfaktor ist δ = (1 + z)^(−m) (Gleichung 6), der Zinssatz folgt aus dem Diskontfaktor als z = δ^(−1/m) − 1 (Gleichung 10, für die Schätzwerte Gleichung 24). Gleichung 23 setzt die Svensson-Funktion als z in die Form (1 + z) ein, nicht in exp(−z · m).
+
+**Nachrechnung.** Die Kapitalmarktstatistik „Tägliche Zinsstruktur am Rentenmarkt“ veröffentlicht neben den Zinssätzen die Svensson-Parameter je Tag. Für die Börsentage 23. bis 27.11.2026 trifft die Svensson-Funktion mit diesen Parametern die veröffentlichten Zinssätze für 1 bis 10 Jahre auf ±0,01 Prozentpunkte, also auf die Rundung. Rechnet man den Funktionswert als stetigen Satz in einen jährlichen um, liegen alle Werte rund 0,05 Prozentpunkte zu hoch. Die Bundesbank veröffentlicht also den Funktionswert selbst, und nach Gleichung 6 und 24 ist das der jährlich verzinste Satz.
+
+**Entscheidung.** Die Spot-Raten werden als jährlich verzinst behandelt. Die Tagesrendite der Nullkuponanleihe mit konstanter Restlaufzeit ist
+
+$$
+r_t \approx \ln(1+y_{t-1})\cdot\Delta - T\cdot\left(\ln(1+y_t)-\ln(1+y_{t-1})\right), \quad T = 5,\ \Delta = 1/252
+$$
+
+umgesetzt in `metrics.zero_coupon_returns`. Gegenüber der stetigen Formel sind die Tagesrenditen um den Faktor von etwa 1/(1 + y) kleiner, bei 2 % Zins also um rund 2 %. Die EZB-Zinsstrukturkurven sind dagegen stetig verzinst (technische Notiz der EZB). Für die Zinsregression (E3), die mit Zinsänderungen der EZB-Kurve auf Monatsbasis rechnet, hat der Unterschied keine Bedeutung.
+
+**Grenze.** Das Methodenpapier stammt von 1997; eine spätere Änderung der Konvention ist nicht dokumentiert. Die Nachrechnung belegt die Konvention für den aktuellen Rand. Sie wird nicht automatisch wiederholt.
+
+## Quellen
+
+Abgerufen am 01.12.2026. Fundstellen mit Abschnitten stehen in der Spike-Notiz.
+
+- iShares: Impressum / Rechtliche Hinweise (Fassung für Privatanleger), Abschnitte „Inhalt und Benutzung dieser Website“ und „Rechte an geistigem Eigentum“, https://www.ishares.com/de/privatanleger/de/nutzungsbedingungen
+- EZB: Policy regarding the reuse of ESCB statistics, https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html
+- EZB: Disclaimer & copyright, https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+- EZB: Euro area yield curves, technical notes, https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/shared/pdf/technical_notes.pdf
+- Deutsche Bundesbank: Nutzungsbedingungen für den allgemeinen Gebrauch der Website, Abschnitt 4.1, https://www.bundesbank.de/de/startseite/benutzerhinweise/nutzungsbedingungen-fuer-den-allgemeinen-gebrauch-der-website-763554
+- Deutsche Bundesbank: Kurse und Renditen börsennotierter Bundeswertpapiere, https://www.bundesbank.de/dynamic/action/de/service/bundeswertpapiere/kurse-und-renditen/810554/kurse-und-renditen-boersennotierter-bundeswertpapiere
+- Deutsche Bundesbank: SDMX Web Service, https://www.bundesbank.de/de/statistiken/zeitreihen-datenbanken/hilfe-zu-sdmx-webservice/webservice-schnittstelle-daten
+- Deutsche Bundesbank: Tägliche Zinsstruktur für börsennotierte Bundeswertpapiere, https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen/taegliche-zinsstruktur-fuer-boersennotierte-bundeswertpapiere-650724
+- Deutsche Bundesbank: Monatsbericht Oktober 1997, „Schätzung von Zinsstrukturkurven“, S. 61 ff.
+- Schich, S. T. (1997): Schätzung der deutschen Zinsstrukturkurve. Diskussionspapier 4/97, Volkswirtschaftliche Forschungsgruppe der Deutschen Bundesbank, https://bundesbank.de/resource/blob/615948/88f90681aa67f3c9b036cd0ba0e0ec66/472B63F073F071307366337C94F8C870/1997-10-01-dkp-04-data.pdf
+- Deutsche Bundesbank: Kapitalmarktstatistik, „Tägliche Zinsstruktur am Rentenmarkt – Schätzwerte“, Stand 27.11.2026 (Zinssätze und Svensson-Parameter für den 23. bis 27.11.2026), abgerufen am 01.12.2026, https://www.bundesbank.de/resource/blob/650724/8bb28032f9edbfc466f5b531c10488f0/472B63F073F071307366337C94F8C870/zsbwp-data.pdf
+- Deutsche Bundesbank: Erläuterungen zur Statistischen Fachreihe Kapitalmarktkennzahlen, Abschnitt Zinsstrukturdaten, https://www.bundesbank.de/resource/blob/804068/612c8500981eb11f9d2c04acb3da4f4a/mL/erlaeuterungen-data.pdf
+- Projektintern: [`docs/spike-veroeffentlichung/README.md`](../spike-veroeffentlichung/README.md), PR #98

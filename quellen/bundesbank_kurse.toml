@@ -1,0 +1,379 @@
+# Quelle: Deutsche Bundesbank, „Kurse und Renditen börsennotierter Bundeswertpapiere“
+# Listenseite: https://www.bundesbank.de/dynamic/action/de/service/bundeswertpapiere/kurse-und-renditen/810554/kurse-und-renditen-boersennotierter-bundeswertpapiere
+# Erzeugt mit scripts/bundesbank_adressliste.py am 2026-12-01
+# Nur abgeschlossene Monate; sha256 macht Änderungen der Quelle sichtbar (ADR-0010, Ergänzung vom 2026-12-01).
+
+[[monat]]
+monat = "2020-09"
+url = "https://www.bundesbank.de/resource/blob/842954/04f1f81f966a8817cad8bfd27a107733/472B63F073F071307366337C94F8C870/2020-09-excel-data.xlsx"
+sha256 = "6b26180c0338660398429daee59a68af9888d053a2bc21e97fe648a828663636"
+
+[[monat]]
+monat = "2020-10"
+url = "https://www.bundesbank.de/resource/blob/846074/4e0d0d87fab9d824bf8a6d07efce54de/472B63F073F071307366337C94F8C870/2020-10-excel-data.xlsx"
+sha256 = "b80ffa3e92d9ce7779ee20c772ab7ba3449d3c2f5e3ecd1910fd81b84a44375e"
+
+[[monat]]
+monat = "2020-11"
+url = "https://www.bundesbank.de/resource/blob/849420/fc35158081eb4f3ec27b1b53ad196782/472B63F073F071307366337C94F8C870/2020-11-excel-data.xlsx"
+sha256 = "74e5dbc99ca48a2f049f95465e05561e8b4767b0db18d2f9452eed1d8a4d1304"
+
+[[monat]]
+monat = "2020-12"
+url = "https://www.bundesbank.de/resource/blob/852096/d7ef86314b825a6b9e0fe32c9896c83a/472B63F073F071307366337C94F8C870/2020-12-excel-data.xlsx"
+sha256 = "d1b5f19f01496f681e1088e2d74853e3bafc89d6035a5d989ddc49737f204900"
+
+[[monat]]
+monat = "2021-01"
+url = "https://www.bundesbank.de/resource/blob/855460/43e237780faffa702e6b1f47023231ba/472B63F073F071307366337C94F8C870/2021-01-excel-data.xlsx"
+sha256 = "a419eef22d05dd9a2fc5170e1427e29c79a18d84d52e6450513679a997ce6cc9"
+
+[[monat]]
+monat = "2021-02"
+url = "https://www.bundesbank.de/resource/blob/858196/4118ccb5ca704d8e60ffc740be10f6ad/472B63F073F071307366337C94F8C870/2021-02-excel-data.xlsx"
+sha256 = "102c50a4a7ec79df271b8b6be56b686fdbd3d7313edce88cb0eeb21a28155369"
+
+[[monat]]
+monat = "2021-03"
+url = "https://www.bundesbank.de/resource/blob/858658/cada5ee499a1e5566075220c42459580/472B63F073F071307366337C94F8C870/2021-03-excel-data.xlsx"
+sha256 = "19d3cc9c9d194cf4632c8b1bc9e1e4fcb76f64c469925c8db4d6b007aaff4b7e"
+
+[[monat]]
+monat = "2021-04"
+url = "https://www.bundesbank.de/resource/blob/862946/83907de691860d26ca6dd2f3978be8c8/472B63F073F071307366337C94F8C870/2021-04-excel-data.xlsx"
+sha256 = "544d95fbc5eb4073503b78032876fc051c6c223a2f610ea3257d9cc2358a5f71"
+
+[[monat]]
+monat = "2021-05"
+url = "https://www.bundesbank.de/resource/blob/864914/a70e5452e80f8bc5d0bc49406437bf11/472B63F073F071307366337C94F8C870/2021-05-excel-data.xlsx"
+sha256 = "221eb5863c349d0c12f6b9024005ea775bdd71c5c4c24c74b72b07bf8659c333"
+
+[[monat]]
+monat = "2021-06"
+url = "https://www.bundesbank.de/resource/blob/866904/bb6ca8863b7098355e86744fbe290e8a/472B63F073F071307366337C94F8C870/2021-06-excel-data.xlsx"
+sha256 = "e5c0d0cb4540d4d3e965b5487a8b6fd96e198aad388ae60af29f9e067c347596"
+
+[[monat]]
+monat = "2021-07"
+url = "https://www.bundesbank.de/resource/blob/867642/15aa8a34d719f6af85057bc137ac8ed6/472B63F073F071307366337C94F8C870/2021-07-excel-data.xlsx"
+sha256 = "0be66bd54c0e9b7b77d1e28abfd530b3f926af8155ff1976af1896c96b9bd9ef"
+
+[[monat]]
+monat = "2021-08"
+url = "https://www.bundesbank.de/resource/blob/869452/800847f1bd4783ab5fafc4f1b4d4f53b/472B63F073F071307366337C94F8C870/2021-08-excel-data.xlsx"
+sha256 = "d3c6a8201ab4dbe7a5572f913217738db47fa5187f6fd07296ed2a329d538582"
+
+[[monat]]
+monat = "2021-09"
+url = "https://www.bundesbank.de/resource/blob/873928/e1927987804cf4305d201c36c218e98d/472B63F073F071307366337C94F8C870/2021-09-excel-data.xlsx"
+sha256 = "4c7b508e36dc205bbae46c338e45b243a8222ab09298f695b79c2f95777aaa94"
+
+[[monat]]
+monat = "2021-10"
+url = "https://www.bundesbank.de/resource/blob/875478/2246b761f0d0eb6f541d5aa9fdf3e377/472B63F073F071307366337C94F8C870/2021-10-excel-data.xlsx"
+sha256 = "daf97cbe3b6674a1e31c22f9b7c47ebf328cc60da44302ff24583efc2ee263b8"
+
+[[monat]]
+monat = "2021-11"
+url = "https://www.bundesbank.de/resource/blob/878968/111ad3a06d5d7565b3a4de443ab50a57/472B63F073F071307366337C94F8C870/2021-11-excel-data.xlsx"
+sha256 = "17dc04786048a4dbc9fb782fd42b714151234a0267d0c6b40f375cb143ec1b02"
+
+[[monat]]
+monat = "2021-12"
+url = "https://www.bundesbank.de/resource/blob/880784/27f54b5563dbf91ed84a69a31846d7ee/472B63F073F071307366337C94F8C870/2021-12-excel-data.xlsx"
+sha256 = "5476f7e2821b9dcc6c0e12e49268c4119a220abd451dd15365fc9b3d1801a080"
+
+[[monat]]
+monat = "2022-01"
+url = "https://www.bundesbank.de/resource/blob/881870/0e78153274063011ea90fa6920db61d1/472B63F073F071307366337C94F8C870/2022-01-excel-data.xlsx"
+sha256 = "47bb59a02a6262cafcc10871eb6473f7bc6bbc8b7a5c9d18b34b4bc9fbc53f44"
+
+[[monat]]
+monat = "2022-02"
+url = "https://www.bundesbank.de/resource/blob/883702/74244d180c10f8e03bc57dbf4cfae6c5/472B63F073F071307366337C94F8C870/2022-02-excel-data.xlsx"
+sha256 = "6276ff53c015cbf241d443bced882c86e039074de6e79e16051c119a0216ec5f"
+
+[[monat]]
+monat = "2022-03"
+url = "https://www.bundesbank.de/resource/blob/885752/0894d7cd28549d7896cec8ddfe740802/472B63F073F071307366337C94F8C870/2022-03-excel-data.xlsx"
+sha256 = "632b0257727aae33b1d51a88c44953034b0b9a1516e8e51aa893e403f2b3e845"
+
+[[monat]]
+monat = "2022-04"
+url = "https://www.bundesbank.de/resource/blob/888288/e7818e5277518dd968e02152a841bd29/472B63F073F071307366337C94F8C870/2022-04-excel-data.xlsx"
+sha256 = "f9933e5c4178c72163155ce0f1df6e45f0c6280fd9a59b47d6491cb5027adddc"
+
+[[monat]]
+monat = "2022-05"
+url = "https://www.bundesbank.de/resource/blob/889794/295d15deb8efe5e6c5fd0a1600f6d126/472B63F073F071307366337C94F8C870/2022-05-excel-data.xlsx"
+sha256 = "c1167705803eb3115436515a3fb14df552669c30d927279f8e5e02c9cc92839b"
+
+[[monat]]
+monat = "2022-06"
+url = "https://www.bundesbank.de/resource/blob/891858/feedb3515de68688c9f339495ac95d11/472B63F073F071307366337C94F8C870/2022-06-excel-data.xlsx"
+sha256 = "874817b969fb511e9e776720babbcbef770477dc2b612c5cd685c7a5648f539a"
+
+[[monat]]
+monat = "2022-07"
+url = "https://www.bundesbank.de/resource/blob/893416/7848ef4f28457fd13d5f57abafd74e1b/472B63F073F071307366337C94F8C870/2022-07-excel-data.xlsx"
+sha256 = "158bb2bdfb93378293b78a83565da8e56e413caf23be53b68b696a1f6504ca9d"
+
+[[monat]]
+monat = "2022-08"
+url = "https://www.bundesbank.de/resource/blob/895036/11d3776c4cb6c6c8be0ceb264cb3db19/472B63F073F071307366337C94F8C870/2022-08-excel-data.xlsx"
+sha256 = "e856786d96d788c0e2eb54e2695d1999930a770ee5c572cc76bb66d20f59cbe4"
+
+[[monat]]
+monat = "2022-09"
+url = "https://www.bundesbank.de/resource/blob/896076/8328c25c7a6d4b0a6f0d380d3a5abca1/472B63F073F071307366337C94F8C870/2022-09-excel-data.xlsx"
+sha256 = "cb0b89488cf5535931495ee97953e8fe6335ed22a8dd1d5854554a842a8d52ae"
+
+[[monat]]
+monat = "2022-10"
+url = "https://www.bundesbank.de/resource/blob/897336/f45408a7a3af2b4df89205cd9295edba/472B63F073F071307366337C94F8C870/2022-10-excel-data.xlsx"
+sha256 = "181aaef8bcf614e621879e3eae4677a698fb3dac26fbe7e6a7c0b50daa0326fe"
+
+[[monat]]
+monat = "2022-11"
+url = "https://www.bundesbank.de/resource/blob/899160/6a484e3b39a3992d80aea54449990a22/472B63F073F071307366337C94F8C870/2022-11-excel-data.xlsx"
+sha256 = "0f08ac9a04c0a5b5f0e7b48bb9c3766c4c311286c94f1869a36851e1394131a2"
+
+[[monat]]
+monat = "2022-12"
+url = "https://www.bundesbank.de/resource/blob/901120/34489d418cdef4f08f4e91c37a3b8c25/472B63F073F071307366337C94F8C870/2022-12-excel-data.xlsx"
+sha256 = "c1b76ae97c086cead468240d05eca427ee1e3825610a2f51a4b98682071b3a0e"
+
+[[monat]]
+monat = "2023-01"
+url = "https://www.bundesbank.de/resource/blob/837584/552193d1f99219bc4c77038836d66b66/472B63F073F071307366337C94F8C870/2023-01-excel-data.xlsx"
+sha256 = "f73def745a8f6277008c6beee8cdbcf4e40e14d6f72ade6cc9e5c8ae087acbf9"
+
+[[monat]]
+monat = "2023-02"
+url = "https://www.bundesbank.de/resource/blob/895208/67ade0548cd2154c19565b3dea32627d/472B63F073F071307366337C94F8C870/2023-02-excel-data.xlsx"
+sha256 = "67886403f510be52902b6fcfbab1186829d9c51c7bd2ca80dcc26c89f999365f"
+
+[[monat]]
+monat = "2023-03"
+url = "https://www.bundesbank.de/resource/blob/608460/8a9ba88f5ae00de6364646230a7f3291/472B63F073F071307366337C94F8C870/2023-03-excel-data.xlsx"
+sha256 = "26e50ff63831070eca3f9334b24a886429d43fae127e39345a1dffb1212334bc"
+
+[[monat]]
+monat = "2023-04"
+url = "https://www.bundesbank.de/resource/blob/806938/0c172a7825f399468d78ccf807696c3c/472B63F073F071307366337C94F8C870/2023-04-excel-data.xlsx"
+sha256 = "8ebb8f9df463781d3d1631c3326cd6f050f81687fa686b3a61e91b8368728693"
+
+[[monat]]
+monat = "2023-05"
+url = "https://www.bundesbank.de/resource/blob/806936/ce0120cc8fd46337293938371eb95907/472B63F073F071307366337C94F8C870/2023-05-excel-data.xlsx"
+sha256 = "ba6f7e97a143bafa3f26b00b7645ea67c1618bee0c9fc6596a042d3b15ca24de"
+
+[[monat]]
+monat = "2023-06"
+url = "https://www.bundesbank.de/resource/blob/689134/8d661a04400579a5e6e6af5beb0ee7cb/472B63F073F071307366337C94F8C870/2023-06-excel-data.xlsx"
+sha256 = "44f34876451868742bb80fc3ab1bc58c08d96228cad61673a0d5e62622f5c765"
+
+[[monat]]
+monat = "2023-07"
+url = "https://www.bundesbank.de/resource/blob/689138/fcd923aaa30ec951a3000d4380f8a53c/472B63F073F071307366337C94F8C870/2023-07-excel-data.xlsx"
+sha256 = "bf44d3ce32ccd4231075fe0e42ffb52fef8f96b357bc44cb94bef76483803036"
+
+[[monat]]
+monat = "2023-08"
+url = "https://www.bundesbank.de/resource/blob/689148/00577815387d8b5f1907dd2b1dedf56c/472B63F073F071307366337C94F8C870/2023-08-excel-data.xlsx"
+sha256 = "7fc938ddb8c2e2aa38a1893ae6ce2c83f2abf6cdaa9b2fab7a0fc41d5d3a1d1d"
+
+[[monat]]
+monat = "2023-09"
+url = "https://www.bundesbank.de/resource/blob/757762/5924236dcaa1c694a9688869cdba6fb8/472B63F073F071307366337C94F8C870/2023-09-excel-data.xlsx"
+sha256 = "0f23d67d9ccc90cbe8bca757c26ab853684bda2293bbadc854324e4d0fd7d72d"
+
+[[monat]]
+monat = "2023-10"
+url = "https://www.bundesbank.de/resource/blob/689158/1ec2d9c1c50c82fdcbefb7e446bd2e32/472B63F073F071307366337C94F8C870/2023-10-excel-data.xlsx"
+sha256 = "19349e7441ecdd5256c14324afde88707232dec0279430a0a4268d3735ddbaa1"
+
+[[monat]]
+monat = "2023-11"
+url = "https://www.bundesbank.de/resource/blob/757766/ff8ba704eeea1e9ea051606f189a0f75/472B63F073F071307366337C94F8C870/2023-11-excel-data.xlsx"
+sha256 = "76fb640df1f38c6ec90f57e718189551df2ceca3fdff873b245e1478b84ab7a8"
+
+[[monat]]
+monat = "2023-12"
+url = "https://www.bundesbank.de/resource/blob/762396/eda6fe3adbd51fac426f35ee27cf9981/472B63F073F071307366337C94F8C870/2023-12-excel-data.xlsx"
+sha256 = "00dc5c0282f7fadf2bcf637820f09fe0a63f3fcf72756ff6d8b2e7c87ff799b5"
+
+[[monat]]
+monat = "2024-01"
+url = "https://www.bundesbank.de/resource/blob/919966/a0b70bf7defa5cb4dacdad2ebd8487bc/472B63F073F071307366337C94F8C870/2024-01-excel-data.xlsx"
+sha256 = "df9dcc5c22e14b94319e6e27c4f2d8e16174cc81bc425ff6290ccb225e51333d"
+
+[[monat]]
+monat = "2024-02"
+url = "https://www.bundesbank.de/resource/blob/919992/bcf3a37683a591bb5faef2622d9ec6c1/472B63F073F071307366337C94F8C870/2024-02-excel-data.xlsx"
+sha256 = "1c738bf2e2e232ddddac7bb7cea553757f8960c2949bfc9c45c1c8a3ac86efb0"
+
+[[monat]]
+monat = "2024-03"
+url = "https://www.bundesbank.de/resource/blob/919954/1bc93d31b22eddfe60695746b8d9be33/472B63F073F071307366337C94F8C870/2024-03-excel-data.xlsx"
+sha256 = "b567de55d79c91b48ab04c53d02a1e4655d4ff684e3fdc31809a983215493cfb"
+
+[[monat]]
+monat = "2024-04"
+url = "https://www.bundesbank.de/resource/blob/919956/18b2c3a630838a285b9dcd8e123ae162/472B63F073F071307366337C94F8C870/2024-04-excel-data.xlsx"
+sha256 = "034db51d0db774fc626421c86dc6d4f779efef4f4d76fe0c9955485e6c31db5d"
+
+[[monat]]
+monat = "2024-05"
+url = "https://www.bundesbank.de/resource/blob/919950/f54a2509bdf0b15e6370dde6f4297733/472B63F073F071307366337C94F8C870/2024-05-excel-data.xlsx"
+sha256 = "c408a34bbfbc51733c1beff2b9aaf96390ce217fb16ee921ccfff092290f4b3b"
+
+[[monat]]
+monat = "2024-06"
+url = "https://www.bundesbank.de/resource/blob/919984/88ee8f5a6e4731e54b8545aa0e5fce9a/472B63F073F071307366337C94F8C870/2024-06-excel-data.xlsx"
+sha256 = "4c0427d8fcd7ec829d5cf6775d47029b608db838099b511d3b8cd31e64e86c5e"
+
+[[monat]]
+monat = "2024-07"
+url = "https://www.bundesbank.de/resource/blob/919968/448e1d76dc8044903f4fd7a0b76b71f7/472B63F073F071307366337C94F8C870/2024-07-excel-data.xlsx"
+sha256 = "869ed4e54f642b5e2ffe6663f7d6cf1c6842ed6922ed6bd526cd2a1c10625dd0"
+
+[[monat]]
+monat = "2024-08"
+url = "https://www.bundesbank.de/resource/blob/919958/0aba36ac94d941f7af796bac30fb51fc/472B63F073F071307366337C94F8C870/2024-08-excel-data.xlsx"
+sha256 = "a1c5c63e6a2d9af577fd62e0cff38f87ef654061b662fdb991cacec6664bbaee"
+
+[[monat]]
+monat = "2024-09"
+url = "https://www.bundesbank.de/resource/blob/919988/e99036629789a3f3b2d9eacdcddb9e2a/472B63F073F071307366337C94F8C870/2024-09-excel-data.xlsx"
+sha256 = "30d21e4161be78e15375adfbe302c9fb60bc770520e5c42f67aac3d18812bb20"
+
+[[monat]]
+monat = "2024-10"
+url = "https://www.bundesbank.de/resource/blob/919978/ec53ced991f53623a3ac8207a5ed5009/472B63F073F071307366337C94F8C870/2024-10-excel-data.xlsx"
+sha256 = "401e9b0ca9b7ad908e681683a6468710367b640ea3245f213868ec005d0f8ae8"
+
+[[monat]]
+monat = "2024-11"
+url = "https://www.bundesbank.de/resource/blob/919974/55e784fd77f6c31b3fbd46192782cfdc/472B63F073F071307366337C94F8C870/2024-11-excel-data.xlsx"
+sha256 = "7961c35fa496b3312db89de19fa6ce317561e91f31082582d69dbb23ddd03117"
+
+[[monat]]
+monat = "2024-12"
+url = "https://www.bundesbank.de/resource/blob/919964/4df9699cb2b9aeea5d1fa9a7d76d2039/472B63F073F071307366337C94F8C870/2024-12-excel-data.xlsx"
+sha256 = "f368a7d1f584eaa9b4253d96900cb5e059abf200e334df3f51ebc2b1ec4dc4c3"
+
+[[monat]]
+monat = "2025-01"
+url = "https://www.bundesbank.de/resource/blob/947190/d4c366338845843cb899d0c7cadb58fb/472B63F073F071307366337C94F8C870/2025-01-excel-data.xlsx"
+sha256 = "d11819d0e2e4c166a9562f91daad7d0fcca27b38335dad8ae05ddbf993269e6b"
+
+[[monat]]
+monat = "2025-02"
+url = "https://www.bundesbank.de/resource/blob/947206/017506cebf65c9baaee4430945dd97a7/472B63F073F071307366337C94F8C870/2025-02-excel-data.xlsx"
+sha256 = "86d9bb9c41e3f432b7c2974ba976e05e5f44e1b224a83e418c54f6a81dfa0d1a"
+
+[[monat]]
+monat = "2025-03"
+url = "https://www.bundesbank.de/resource/blob/947182/29f586a6d50ade74094eea512044a2a0/472B63F073F071307366337C94F8C870/2025-03-excel-data.xlsx"
+sha256 = "42b96211d2e8831649d7f6ad3c7c9198df558d1642fc935f9abede31517621be"
+
+[[monat]]
+monat = "2025-04"
+url = "https://www.bundesbank.de/resource/blob/947186/bf1f72469a613746e10861b2b792703d/472B63F073F071307366337C94F8C870/2025-04-excel-data.xlsx"
+sha256 = "dc00a48610f60250b4dd4ebcbbe59fe955a127e147519d6948b72a9d30528650"
+
+[[monat]]
+monat = "2025-05"
+url = "https://www.bundesbank.de/resource/blob/947214/71d189d6a84513a6bb8b1b93872f648f/472B63F073F071307366337C94F8C870/2025-05-excel-data.xlsx"
+sha256 = "909f80a8c383a1d183d221b5a1728937d2a5ead60dbe2e62d1fef5e12edafee1"
+
+[[monat]]
+monat = "2025-06"
+url = "https://www.bundesbank.de/resource/blob/947192/00a7e8dd3d08a61b983564642562ba0c/472B63F073F071307366337C94F8C870/2025-06-excel-data.xlsx"
+sha256 = "4914eba32517202c905a6041caebdf88ae5fce005e118f7367798c33d677b032"
+
+[[monat]]
+monat = "2025-07"
+url = "https://www.bundesbank.de/resource/blob/947218/dffb49f3be621f0e6d9cb97f8ece3fa4/472B63F073F071307366337C94F8C870/2025-07-excel-data.xlsx"
+sha256 = "a25401b7703928e868ede96c144e3b95e7723f0fcf07ad69ae6eb8d1641ab8a2"
+
+[[monat]]
+monat = "2025-08"
+url = "https://www.bundesbank.de/resource/blob/947226/8622904db4ec57514b2650861f18869a/472B63F073F071307366337C94F8C870/2025-08-excel-data.xlsx"
+sha256 = "36f81c6744e42996055c6157055a6ed74c914b0f587738cb7a88ecac02dc99a6"
+
+[[monat]]
+monat = "2025-09"
+url = "https://www.bundesbank.de/resource/blob/947188/93654cdde68c5286e30024dc32712b47/472B63F073F071307366337C94F8C870/2025-09-excel-data.xlsx"
+sha256 = "7c44a2e9d6eea619a26ca0da250d1671124dced956b37f022416c6468a9c7c7f"
+
+[[monat]]
+monat = "2025-10"
+url = "https://www.bundesbank.de/resource/blob/947220/f9a04196ee38b9e5a678b7bf758a3e02/472B63F073F071307366337C94F8C870/2025-10-excel-data.xlsx"
+sha256 = "ce3b86b3f0595166314f02ccbcb7dd55069e7bafd8fa23990117dbf46ee7f556"
+
+[[monat]]
+monat = "2025-11"
+url = "https://www.bundesbank.de/resource/blob/947204/5fcaa589e1849a0f3e5cdb6968c6163e/472B63F073F071307366337C94F8C870/2025-11-excel-data.xlsx"
+sha256 = "b824037f9de311934aef3ad64fe4782ab3f0592bb56dcedc04c6d0302f866e08"
+
+[[monat]]
+monat = "2025-12"
+url = "https://www.bundesbank.de/resource/blob/947202/db8c1613fa3dca1f5c4d6b747caec450/472B63F073F071307366337C94F8C870/2025-12-excel-data.xlsx"
+sha256 = "1626bce1180c405f20d79738c83080437b566f54f3fe1638fa1c3a718298791a"
+
+[[monat]]
+monat = "2026-01"
+url = "https://www.bundesbank.de/resource/blob/972712/4685112779fa88846286c62d05a150c7/472B63F073F071307366337C94F8C870/2026-01-excel-data.xlsx"
+sha256 = "14c26be95f8749814689508a51f21ce8d23d60bb3a2f14d1bc6cfec1698bf135"
+
+[[monat]]
+monat = "2026-02"
+url = "https://www.bundesbank.de/resource/blob/972690/1809a6246fcf7f69d10bcc9713c8f87e/472B63F073F071307366337C94F8C870/2026-02-excel-data.xlsx"
+sha256 = "478bc021bd51e3291a1110a12e370add3fb8eb4e729bc0054ef815d9a3ff0022"
+
+[[monat]]
+monat = "2026-03"
+url = "https://www.bundesbank.de/resource/blob/972724/4aee57ec3d623cf205856233d301b931/472B63F073F071307366337C94F8C870/2026-03-excel-data.xlsx"
+sha256 = "9ba376a6c27d893f39a95446ead5b216c5cefa3c10276d0b71415c0cd822b3c9"
+
+[[monat]]
+monat = "2026-04"
+url = "https://www.bundesbank.de/resource/blob/972694/db80dc47722866de583e6f9cc882f7ab/472B63F073F071307366337C94F8C870/2026-04-excel-data.xlsx"
+sha256 = "005a94c87edd9cc0f9c45049ed52b56b07af770e2ccac604aa454643226804c3"
+
+[[monat]]
+monat = "2026-05"
+url = "https://www.bundesbank.de/resource/blob/972726/044ec6fd4670a9013ecc7be0e09424ff/472B63F073F071307366337C94F8C870/2026-05-excel-data.xlsx"
+sha256 = "db6ab5ffc26cfabe61947429826c97936a41236947d0dd18372763b3ee9ac7eb"
+
+[[monat]]
+monat = "2026-06"
+url = "https://www.bundesbank.de/resource/blob/972718/f06e4fb49defb415f07b8fdac734206c/472B63F073F071307366337C94F8C870/2026-06-excel-data.xlsx"
+sha256 = "162b938f270ab7c6e77f42ca433708f1e9a7e92e96d1669b4d0a7b7671266198"
+
+[[monat]]
+monat = "2026-07"
+url = "https://www.bundesbank.de/resource/blob/972696/fa2265e074728c4df0462c83d26f1abf/472B63F073F071307366337C94F8C870/2026-07-excel-data.xlsx"
+sha256 = "9769574594b6b6a3ff90f1f2c8f241d3a52cb590e2f1ba3a0339b8581241d0f8"
+
+[[monat]]
+monat = "2026-08"
+url = "https://www.bundesbank.de/resource/blob/972684/a954e76794d5b90441c1186f25d154dc/472B63F073F071307366337C94F8C870/2026-08-excel-data.xlsx"
+sha256 = "cffc6a8454d87175682aa2e8b6392394e4115f3ab263bee0503ab4ec19d3d467"
+
+[[monat]]
+monat = "2026-09"
+url = "https://www.bundesbank.de/resource/blob/972698/bff2820dff241b2b9be092bda2725224/472B63F073F071307366337C94F8C870/2026-09-excel-data.xlsx"
+sha256 = "feb84a428ee9999a9138af65af2c18171ef3034632574697e6e6d456d95310bc"
+
+[[monat]]
+monat = "2026-10"
+url = "https://www.bundesbank.de/resource/blob/972700/414785491dbb07dc7d400364de768448/472B63F073F071307366337C94F8C870/2026-10-excel-data.xlsx"
+sha256 = "9a42ae26ddd8ffd498677aa47923ce513330c8dab80d56ca9cdd2093fdcf699e"
+
+[[monat]]
+monat = "2026-11"
+url = "https://www.bundesbank.de/resource/blob/972722/47b40f7b8c34eb2bffcaedccd298dd33/472B63F073F071307366337C94F8C870/2026-11-excel-data.xlsx"
+sha256 = "c72f1b465181bd5932f33facb71c70e6bae825e72572c4fce4fff60efb1f75f2"
