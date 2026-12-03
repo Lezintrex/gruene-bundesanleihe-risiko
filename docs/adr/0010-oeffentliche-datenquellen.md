@@ -1,13 +1,14 @@
 # ADR-0010: Öffentliche Datenquellen statt iShares-Exporten
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 2026-12-01
 - **Bezug:** Issue #92
 - **Ersetzt:** ADR-0003
 - **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
 - **Macht gegenstandslos:** ADR-0007
 - **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
-- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen)
+
 ## Kontext
 
 Das Projekt soll seine Daten, Methoden und Ergebnisse öffentlich nachvollziehbar und reproduzierbar veröffentlichen können. Die bisher verwendeten iShares-Daten erfüllen diese Voraussetzung nicht.

@@ -1,15 +1,13 @@
 # ADR-0009: Backtesting von VaR-, ES- und Volatilitätsprognosen
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 2026-11-30
 - **Bezug:** Issue #46
-- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010)
+- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen)
 
 ## Kontext
 
 Die im Projekt verwendeten Risikomodelle sollen anhand historischer Daten systematisch bewertet werden. Dafür müssen sowohl die Güte der Verlustprognosen als auch die Qualität der Volatilitätsprognosen untersucht werden.
-
-Dieses ADR legt fest, welche Verfahren in Version 0.1 für das Backtesting verwendet werden, wie die Ergebnisse zu interpretieren sind und welche Einschränkungen bei der Aussagekraft berücksichtigt werden müssen.
 
 Dieses ADR legt fest, welche Verfahren in Version 0.1 für das Backtesting verwendet werden, wie die Ergebnisse zu interpretieren sind und welche Einschränkungen bei der Aussagekraft berücksichtigt werden müssen. Es beantwortet die offenen Punkte zu Verteilungsannahmen, Backtesting-Verfahren und Verlustfunktionen aus ADR-0001 und wird in den Issues #12, #13 und #14 umgesetzt.
 
