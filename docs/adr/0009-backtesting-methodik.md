@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-30
 - **Bezug:** Issue #46
-- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen)
+- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1))
 
 ## Kontext
 
@@ -97,6 +97,8 @@ Die Verwendung von $r_t^2$ als Proxy für die Varianz setzt einen bedingten Rend
 
 Verglichen werden die historische Volatilität und das EWMA-Modell. Die Bewertung erfolgt mit QLIKE als Hauptkriterium und MSE als ergänzendem Kriterium. Beide Kennzahlen werden auf Basis der prognostizierten Varianz und der quadrierten Tagesrendite berechnet. Die Bewertung erfolgt relativ zwischen den beiden Modellen. Aus den Kennzahlen wird kein absoluter Nachweis der tatsächlichen Varianz abgeleitet.
 
+GARCH(1,1) wird ergänzend in den Vergleich aufgenommen (Ergänzung vom 03.12.2026).
+
 ### E5 – Vorzeichenkonvention für VaR und ES
 
 VaR und ES werden in den Backtesting-Ergebnissen als positive Verlustbeträge ausgewiesen.
@@ -124,6 +126,8 @@ Die Ergebnisse für Global Infrastructure werden somit sowohl für die vollstän
 Alle Prognosen werden rollierend aus den letzten 250 Handelstagen geschätzt. Die Prognose für Tag $t$ verwendet nur Beobachtungen bis einschließlich $t-1$ (ADR-0008). Das Schätzfenster aus ADR-0002 bleibt unverändert.
 
 Die ersten 250 Renditen jeder Reihe dienen nur der Schätzung; ausgewertet werden die darauffolgenden Tage. Beim auf den GRON-Zeitraum beschränkten Vergleich darf das Schätzfenster von Global Infrastructure vor diesem Zeitraum liegen.
+
+Für GARCH(1,1) gilt abweichend die Ergänzung vom 03.12.2026.
 
 ## Betrachtete Alternativen
 
@@ -195,6 +199,157 @@ Nach ADR-0010 ersetzen die grüne Bundesanleihe 0 % 2030 (mit konventionellem Zw
 
 Die Einordnung aus E2 gilt für die grüne Anleihe weiter: Ein nicht signifikanter Testausgang bei 99 % ist kein Beleg für eine gute Kalibrierung. Die Rolle der Reihe mit hoher Teststärke übernimmt die Bundesbank-Reihe. Die Basel-Ampel wird weiterhin nur für die letzten 250 Backtest-Tage jeder Reihe ausgewiesen. Der in E6 vorgesehene Vergleich auf dem GRON-Zeitraum entfällt; vergleichbare Zeiträume ergeben sich aus dem Beginn des Anleihepaars (September 2020). Die tatsächliche Zahl der Tage des Anleihepaars wird beim Einlesen ermittelt.
 
+## Ergänzung vom 03.12.2026 (Issue #95): Schätzfenster und Schätzrhythmus für GARCH(1,1)
+
+### Kontext
+
+Das in ADR-0009 festgelegte rollierende 250-Tage-Fenster bleibt für Baseline und EWMA unverändert. Für GARCH(1,1) ist dieses Fenster zu kurz: Bei kleinen Stichproben treten häufiger unbrauchbare Parameterschätzungen und Randlösungen auf. Hwang/Valls Pereira (2006) empfehlen mindestens 500 Beobachtungen. Die folgenden Festlegungen ergänzen daher die Schätzmethodik für GARCH, ohne die bisherige Methodik für Baseline und EWMA zu verändern.
+
+### Entscheidung
+
+**G1 – Schätzfenster**
+
+Für GARCH(1,1) wird ein wachsendes Schätzfenster mit mindestens 500 Renditebeobachtungen verwendet. Die erste Schätzung erfolgt nach den ersten 500 Renditen; die erste Prognose wird damit für Tag 501 erstellt. Bei späteren Neuschätzungen werden alle bis zum jeweiligen Prognosezeitpunkt verfügbaren Renditen bis einschließlich Tag $t-1$ einbezogen.
+
+Das wachsende Fenster nutzt die gesamte verfügbare Historie und vermeidet eine zusätzliche, nicht durch die Literatur begründete Fensterlänge. Die dadurch mögliche Verzerrung der geschätzten Persistenz bei Veränderungen des Varianzniveaus wird als Einschränkung dokumentiert.
+
+**G2 – Rhythmus der Neuschätzung**
+
+Die Parameter werden am ersten Handelstag jedes Kalendermonats neu geschätzt. Die erste Schätzung findet unabhängig davon bereits an Tag 501 statt. Danach erfolgt die Neuschätzung jeweils am ersten Handelstag eines Monats.
+
+Jede Schätzung verwendet ausschließlich Beobachtungen bis zum Vortag der Prognose. Zwischen zwei Neuschätzungen bleiben die Parameter fest. Die bedingte Varianz wird täglich fortgeschrieben:
+
+$$
+h_t = \omega + \alpha \cdot r_{t-1}^2 + \beta \cdot h_{t-1}
+$$
+
+Als Startwert nach einer Neuschätzung dient die bedingte Varianz des letzten Tages im jeweiligen Schätzfenster.
+
+Der monatliche Rhythmus ist nachvollziehbar und passt zum monatlichen Rhythmus der Datenbereitstellung. Eine tägliche Neuschätzung würde den Rechenaufwand vervielfachen; ein wesentlicher Vorteil ist bei monatlich fortgeschriebener Varianz nicht zu erwarten.
+
+**G3 – Mittelwertmodell**
+
+Das GARCH-Modell verwendet einen Mittelwert von null (`mean="Zero"`). Das ist konsistent mit dem EWMA-Modell (#47) und dem Varianzproxy $r_t^2$ (E4). Die parametrische VaR- und ES-Berechnung (#12) verwendet aus demselben Grund ebenfalls einen Mittelwert von null.
+
+Die Einstellung wird ausdrücklich gesetzt, da `arch` andernfalls standardmäßig einen konstanten Mittelwert schätzt.
+
+**G4 – Nicht konvergierte Schätzungen und Randlösungen**
+
+Für die Behandlung problematischer Schätzungen gelten folgende Definitionen:
+
+- **Nicht konvergiert:** `convergence_flag != 0`.
+- **Randlösung:** $\alpha < 0{,}001$ oder $\alpha + \beta > 0{,}999$.
+
+Eine nicht konvergierte Schätzung wird nicht verwendet. Liegt bereits eine frühere konvergierte Schätzung vor, werden deren Parameter bis zur nächsten konvergierten Neuschätzung weiterverwendet. Nicht konvergierte Schätzungen werden gezählt und ausgewiesen.
+
+Scheitert bereits die erste Schätzung, werden bis zur nächsten konvergierten Schätzung keine GARCH-Prognosen erstellt. Diese Tage werden gezählt und aus dem gemeinsamen Auswertungszeitraum aller Modelle ausgeschlossen.
+
+Eine Randlösung wird dagegen als gültiges Schätzergebnis verwendet. Sie wird gezählt und ausgewiesen, aber nicht durch eine frühere Schätzung ersetzt. Das Ersetzen einer formal konvergierten Schätzung würde ohne zusätzliche Modellbegründung in das Schätzergebnis eingreifen.
+
+Es erfolgt kein zusätzlicher Schätzversuch mit veränderten Startwerten.
+
+**G5 – Auswertungstage**
+
+Für die Auswertung werden zwei Zeiträume unterschieden:
+
+- **VaR-Backtest von Baseline und EWMA:** Beginn ab Tag 251. Die ersten 250 Renditen dienen jeweils der Schätzung gemäß ADR-0009.
+- **Modellvergleich einschließlich GARCH:** Beginn ab Tag 501. Damit stehen für alle Modelle gemeinsame Auswertungstage zur Verfügung, nachdem die Mindeststichprobe für GARCH erreicht ist.
+
+Fehlen aufgrund einer anfänglich nicht konvergierten GARCH-Schätzung Prognosen, werden die betreffenden Tage für den Modellvergleich aus allen Modellen ausgeschlossen. Jede Ergebnistabelle weist den tatsächlichen Zeitraum und die Zahl der Beobachtungen aus.
+
+Für den Vergleich der Bundesbank-Referenz mit dem Zeitraum des Anleihepaars wird die Bundesbank-Auswertung auf die Kalendertage des GARCH-Vergleichs der grünen Anleihe beschränkt. Das Schätzfenster der Bundesbank-Reihe darf aufgrund ihrer längeren Historie bereits vor diesem Vergleichszeitraum beginnen.
+
+**G6 – Abhängigkeit `arch`**
+
+Die Bibliothek `arch` wird ab Version 9.0 als reguläre Projektabhängigkeit verwendet (`arch>=9.0`). Eine optionale Zusatzinstallation oder eine eigene GARCH-Likelihood wird nicht umgesetzt.
+
+Die Bibliothek bringt neben NumPy und pandas auch SciPy und statsmodels als Abhängigkeiten mit.
+
+Für die parametrische Berechnung von VaR und ES (#12) und die Tests (#14) bleiben `statistics.NormalDist` und `math.erfc` vorgesehen. Ein Umbau dieser Berechnungen ist nicht erforderlich.
+
+**G7 – Skalierung**
+
+Die an `arch` übergebenen Renditen werden mit dem Faktor 100 in Prozent skaliert. Die Schätzung erfolgt mit `rescale=False`, sodass `arch` keine automatische Skalierung vornimmt.
+
+Die Prognose der bedingten Varianz wird vor der weiteren Verwendung auf die ursprüngliche Renditeskala zurückgerechnet:
+
+$$
+h_t^{(\text{Rendite})} = \frac{h_t^{(\text{Prozent})}}{10^4}
+$$
+
+Gespeicherte $\omega$-Werte liegen auf der Prozentskala (Prozent²); $\alpha$ und $\beta$ hängen nicht von der Skalierung ab. Nach der Rückrechnung ist die Prognose mit dem Proxy $r_t^2$ vergleichbar.
+
+### Stichproben und Teststärke
+
+Die folgende Tabelle zeigt die Stichprobenstände zum 30.11.2026 und die daraus berechnete Teststärke des Kupiec-Tests bei 5 % Signifikanz. Die Annahmebereiche und Teststärken beruhen auf der exakten Binomialverteilung.
+
+| Reihe | Renditen | Backtest ab Tag 251 | Modellvergleich ab Tag 501 | Niveau | Erwartete Überschreitungen | Annahmebereich | Power bei 1,5-facher Rate | Power bei 2-facher Rate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Grüne Anleihe | 1.588 | 1.338 | 1.088 | 95 % | 54,4 | 41–69 | 0,92 | 1,00 |
+| Grüne Anleihe | 1.588 | 1.338 | 1.088 | 99 % | 10,9 | 6–17 | 0,37 | 0,82 |
+| Zwilling | 1.592 | 1.342 | 1.092 | 95 % | 54,6 | 42–69 | 0,93 | 1,00 |
+| Zwilling | 1.592 | 1.342 | 1.092 | 99 % | 10,9 | 6–17 | 0,38 | 0,83 |
+| Bund 5 Jahre | 7.441 | 7.191 | 6.941 | 95 % | 347,1 | 313–383 | 1,00 | 1,00 |
+| Bund 5 Jahre | 7.441 | 7.191 | 6.941 | 99 % | 69,4 | 54–86 | 0,96 | 1,00 |
+
+Bei der grünen Anleihe und ihrem Zwilling ist die Teststärke auf dem 99-%-Niveau begrenzt. Bei einer tatsächlichen Überschreitungsrate von 1,5 % beträgt sie 0,37 beziehungsweise 0,38. Ein nicht signifikanter Testausgang ist daher nicht als Nachweis guter Modellkalibrierung zu interpretieren.
+
+Die Bundesbank-Reihe bietet wegen ihrer deutlich längeren Historie eine wesentlich höhere Teststärke. Die tatsächliche Zahl der gemeinsamen Kalendertage für Vergleiche mit dem Anleihepaar wird aus den eingelesenen Daten bestimmt.
+
+### Betrachtete Alternativen
+
+| Alternative | Bewertung |
+|---|---|
+| Rollierendes Fenster mit 500 Beobachtungen | Passt sich an wie Baseline und EWMA, liegt aber genau an der Mindestempfehlung von Hwang/Valls Pereira (2006); jede Schätzung beruht dauerhaft auf der kleinstmöglichen Stichprobe. |
+| Rollierendes Fenster mit 1.000 Beobachtungen | Begrenzt den Einfluss älterer Zinsregime, führt aber eine zusätzliche, nicht literaturgestützte Fensterlänge ein. |
+| Neuschätzung alle 21 Handelstage | Ähnlicher Aufwand wie die monatliche Neuschätzung, aber weniger leicht anhand des Kalenders nachvollziehbar. |
+| Tägliche Neuschätzung | Würde den Rechenaufwand vervielfachen; ein wesentlicher Vorteil ist bei monatlich fortgeschriebener Varianz nicht zu erwarten. |
+| Jährliche Neuschätzung | Geringer Aufwand, aber bei sinkender Duration zu lange unveränderte Parameter. |
+| Konstanter Mittelwert | Schätzt einen zusätzlichen Parameter, der bei Tagesrenditen voraussichtlich nur gering von null abweicht. |
+| Erneute Schätzung mit anderen Startwerten nach Nichtkonvergenz | Kann zusätzliche konvergierte Ergebnisse liefern, erhöht aber die Komplexität. Für Version 0.1 wird stattdessen die letzte konvergierte Schätzung weiterverwendet. |
+| Randlösung durch letzte Nicht-Randlösung ersetzen | Verbirgt problematische Schätzergebnisse und greift ohne zusätzliche Modellbegründung in das Ergebnis ein. |
+| Alle Modelle erst ab Tag 501 auswerten | Vereinheitlicht den Zeitraum, verkürzt aber den VaR-Backtest von Baseline und EWMA unnötig um 250 Tage. |
+| `arch` als optionales Extra, beispielsweise `[garch]` | Hält die Kernabhängigkeiten schlanker, erfordert aber eine zweite Installationsvariante in README, CI und CONTRIBUTING. |
+| Eigene GARCH-Likelihood mit `scipy.optimize` | Bietet mehr Kontrolle, verursacht aber zusätzlichen Implementierungs- und Testaufwand und benötigt SciPy weiterhin. |
+| Renditen mit Faktor 1.000 skalieren | Ändert die Schätzung nicht: $\alpha$ und $\beta$ hängen nicht von der Skalierung ab, $\omega$ skaliert mit dem Quadrat des Faktors. Verwendet aber eine ungewohnte Einheit. |
+| Automatische Skalierung mit `rescale=True` | Die Bibliothek wählt den Faktor selbst; dadurch kann sich die Skalierung zwischen Reihen und Neuschätzungen unterscheiden. |
+
+### Konsequenzen
+
+**Positive Konsequenzen**
+
+- GARCH(1,1) wird erst ab einer Mindeststichprobe von 500 Renditen eingesetzt.
+- Die monatliche Neuschätzung begrenzt den Rechenaufwand und ist anhand des Kalenders nachvollziehbar.
+- Nicht konvergierte Schätzungen und Randlösungen werden getrennt erfasst und ausgewiesen, statt unbemerkt in die Auswertung einzugehen.
+- Der Modellvergleich erfolgt auf gemeinsamen Auswertungstagen.
+- Die bisherige Methodik für Baseline und EWMA bleibt unverändert.
+- Die Skalierung der GARCH-Renditen ist festgelegt und die Varianzprognosen werden vor der Auswertung auf die ursprüngliche Renditeskala zurückgeführt.
+
+**Einschränkungen und negative Konsequenzen**
+
+- Der gemeinsame Modellvergleich beginnt erst ab Tag 501, während der VaR-Backtest für Baseline und EWMA bereits ab Tag 251 beginnt.
+- Die Teststärke für den 99-%-Kupiec-Test bleibt beim Anleihepaar begrenzt (0,37 für die grüne Anleihe und 0,38 für den Zwilling bei einer 1,5-fachen Überschreitungsrate).
+- Ein wachsendes Schätzfenster kann bei Veränderungen des Varianzniveaus eine zu hohe Persistenz nahelegen. Bei sinkender Duration der grünen Anleihe kann sich dieser Effekt besonders bemerkbar machen. Auch bei der langen Bundesbank-Reihe können unterschiedliche Zinsregime die geschätzte Persistenz beeinflussen.
+- Der Parameter $\alpha+\beta$ darf deshalb nicht ohne Weiteres als „echte“ Persistenz des Varianzprozesses interpretiert werden. Lamoureux und Lastrapes (1990) beschreiben den Einfluss von Strukturveränderungen im Varianzniveau auf die geschätzte GARCH-Persistenz.
+- `arch` bringt SciPy und statsmodels als zusätzliche Abhängigkeiten mit.
+
+### Folgen für bestehende Abschnitte von ADR-0009
+
+- **E1:** Das Argument, Student-t wegen einer zusätzlichen SciPy-Abhängigkeit nicht aufzunehmen, entfällt mit der Entscheidung für `arch`. Die Schätzung der Freiheitsgrade bleibt jedoch zusätzlicher methodischer Umfang; Student-t wird deshalb weiterhin auf eine spätere Version verschoben.
+- **E4:** Der Modellvergleich wird um GARCH(1,1) ergänzt. Statt nur die historische Volatilität und das EWMA-Modell zu vergleichen, werden die historische Volatilität, EWMA und GARCH(1,1) gegenübergestellt.
+- **E7:** Für GARCH(1,1) gilt abweichend die Ergänzung vom 03.12.2026.
+- **Konsequenzen und Implementierungsfolgen:** Die Aussagen, wonach der Verzicht auf SciPy die Implementierung schlank halte, gelten nicht mehr. SciPy und statsmodels sind durch `arch` zusätzliche Projektabhängigkeiten.
+
+### Offene Punkte
+
+- **Alternatives Schätzfenster oder Modell mit veränderlichem Varianzniveau (nach v0.1, kein Issue):** Es kann später geprüft werden, ob ein rollierendes Fenster oder ein Modell mit expliziter Berücksichtigung von Veränderungen des Varianzniveaus die Interpretation der Persistenz verbessert.
+- **Student-t-Verteilung (nach v0.1, kein Issue):** Die Verteilung bleibt zurückgestellt, bis die Schätzung der Freiheitsgrade methodisch festgelegt ist.
+- **Diebold-Mariano-Test (nach v0.1, kein Issue):** Ein formaler Test der Prognosegüte verschiedener Varianzmodelle bleibt offen.
+
+### Folgeänderungen
+
+E4 und E7 erhalten je einen Hinweis auf diese Ergänzung.
+
 ## Quellen
 
 - Kupiec, P. (1995): Techniques for verifying the accuracy of risk measurement models. *Journal of Derivatives* 3(2), 73–84.
@@ -203,3 +358,7 @@ Die Einordnung aus E2 gilt für die grüne Anleihe weiter: Ein nicht signifikant
 - Kaszyński, D., Kamiński, B., Pankratz, B. (2020): Assessment of the size of VaR backtests for small samples. *Przegląd Statystyczny* 67(2), 114–151. [https://doi.org/10.5604/01.3001.0014.5726](https://doi.org/10.5604/01.3001.0014.5726).
 - Patton, A. J. (2011): Volatility forecast comparison using imperfect volatility proxies. *Journal of Econometrics* 160(1), 246–256. [https://doi.org/10.1016/j.jeconom.2010.03.034](https://doi.org/10.1016/j.jeconom.2010.03.034).
 - Acerbi, C., Székely, B. (2014): [Backtesting Expected Shortfall](https://www.msci.com/documents/10199/22aa9922-f874-4060-b77a-0f0e267a489b). MSCI.
+- Bollerslev, T. (1986): Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics* 31(3), 307–327.
+- Hwang, S., Valls Pereira, P. L. (2006): Small sample properties of GARCH estimates and persistence. *European Journal of Finance* 12(6–7), 473–494. [https://doi.org/10.1080/13518470500039436](https://doi.org/10.1080/13518470500039436)
+- Lamoureux, C. G., Lastrapes, W. D. (1990): Persistence in variance, structural change, and the GARCH model. *Journal of Business & Economic Statistics* 8(2), 225–234.
+- Sheppard, K.: `arch` – ARCH models in Python. [https://github.com/bashtage/arch](https://github.com/bashtage/arch)
