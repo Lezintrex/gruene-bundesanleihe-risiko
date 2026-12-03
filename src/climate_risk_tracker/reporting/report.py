@@ -91,8 +91,8 @@ def baseline_figure(
 
     Args:
         table: Result of ``baseline_table`` with at most ``len(SERIES_COLORS)`` series.
-        title: Figure title. Say so here if the data is synthetic, because the image may be
-            seen without the report around it.
+        title: Figure title. Name the series or data here, because the image may be seen
+            without the report around it.
         source: Source line in the lower left corner, e.g. "Quelle: Deutsche Bundesbank,
             eigene Berechnungen", or None for no line. Belongs in the image for the same
             reason as the title (ADR-0010).
