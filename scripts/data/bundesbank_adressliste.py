@@ -17,16 +17,23 @@ from pathlib import Path
 
 import pandas as pd
 
-from climate_risk_tracker.data.bundesbank_download import DownloadError, build_manifest, collect_month_urls, month_range, write_manifest
+from climate_risk_tracker.data.bundesbank_download import (
+    TIME_ZONE,
+    DownloadError,
+    build_manifest,
+    collect_month_urls,
+    last_closed_month,
+    month_range,
+    write_manifest,
+)
 
-TIME_ZONE = "Europe/Berlin"
 FIRST_MONTH = "2020-09"  # first listing of the green Federal bond 2030 (ADR-0010)
 OUTPUT = Path("quellen/bundesbank_kurse.toml")
 
 
 def main(argv: list[str] | None = None) -> int:
     today = pd.Timestamp.now(tz=TIME_ZONE)
-    last_closed = str(today.to_period("M") - 1)
+    last_closed = last_closed_month(today)
     parser = argparse.ArgumentParser(description="Adressliste der Bundesbank-Monatsdateien erzeugen.")
     parser.add_argument("--von", default=FIRST_MONTH, help=f"erster Monat (Standard {FIRST_MONTH})")
     parser.add_argument("--bis", default=last_closed, help=f"letzter Monat, nur abgeschlossene (Standard {last_closed})")

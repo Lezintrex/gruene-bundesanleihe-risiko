@@ -23,6 +23,8 @@ import pandas as pd
 import requests
 
 DEFAULT_TIMEOUT = 60.0  # seconds
+# Local time of the Bundesbank; decides when a month is closed.
+TIME_ZONE = "Europe/Berlin"
 USER_AGENT = "climate-risk-tracker (Python requests)"
 _BASE_URL = "https://www.bundesbank.de"
 URL_PREFIX = _BASE_URL + "/resource/blob/"
@@ -148,6 +150,26 @@ def month_range(first: str, last: str) -> list[str]:
     if first > last:
         raise ValueError(f"First month {first} is after last month {last}")
     return [str(period) for period in pd.period_range(first, last, freq="M")]
+
+
+def last_closed_month(now: pd.Timestamp) -> str:
+    """Month before the month of ``now`` in Berlin local time, as ``YYYY-MM``.
+
+    The file of the running month changes every trading day, so only earlier months are
+    closed (ADR-0010). ``now`` is converted to Europe/Berlin first; the time zone is then
+    removed explicitly, because ``to_period`` would drop it with a warning.
+
+    Args:
+        now: Point in time with a time zone, e.g. ``pd.Timestamp.now(tz=TIME_ZONE)``.
+
+    Raises:
+        ValueError: If ``now`` has no time zone; the local month would be unknown.
+    """
+    now = pd.Timestamp(now)
+    if now.tzinfo is None:
+        raise ValueError(f"now has no time zone: {now}; the month in {TIME_ZONE} is unknown")
+    local = now.tz_convert(TIME_ZONE).tz_localize(None)
+    return str(local.to_period("M") - 1)
 
 
 def collect_month_urls(*, session: requests.Session | None = None, max_pages: int = 100, timeout: float = DEFAULT_TIMEOUT) -> dict[str, str]:

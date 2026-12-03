@@ -8,6 +8,7 @@ import hashlib
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import requests
 import responses
@@ -23,6 +24,7 @@ from climate_risk_tracker.data.bundesbank_download import (
     build_manifest,
     collect_month_urls,
     download_month_files,
+    last_closed_month,
     load_manifest,
     month_range,
     write_manifest,
@@ -198,6 +200,28 @@ def test_month_range_includes_both_ends_and_crosses_years():
 def test_month_range_rejects_invalid_input(first, last, message):
     with pytest.raises(ValueError, match=message):
         month_range(first, last)
+
+
+# --- last_closed_month -------------------------------------------------------
+
+
+@pytest.mark.filterwarnings("error")  # the old conversion warned when dropping the time zone
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        (pd.Timestamp("2026-12-15 12:00", tz="Europe/Berlin"), "2026-11"),  # middle of the month
+        (pd.Timestamp("2026-11-30 23:30", tz="UTC"), "2026-11"),  # 00:30 on 1 December in Berlin
+        (pd.Timestamp("2026-11-30 22:59", tz="UTC"), "2026-10"),  # 23:59 on 30 November in Berlin
+        (pd.Timestamp("2027-01-15 12:00", tz="Europe/Berlin"), "2026-12"),  # turn of the year
+    ],
+)
+def test_last_closed_month_uses_berlin_local_time(now, expected):
+    assert last_closed_month(now) == expected
+
+
+def test_last_closed_month_rejects_timestamp_without_time_zone():
+    with pytest.raises(ValueError, match="no time zone"):
+        last_closed_month(pd.Timestamp("2026-12-15 12:00"))
 
 
 # --- collect_month_urls ------------------------------------------------------
