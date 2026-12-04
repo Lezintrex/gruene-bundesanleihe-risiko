@@ -46,7 +46,7 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 ## Grenzen
 
 * Die Zielreihe ist eine einzelne Anleihe. Ihre Restlaufzeit sinkt von rund zehn auf unter vier Jahre; damit sinken Zinsrisiko und Volatilität über die Zeit (ADR-0010, E1).
-* Die Historie ist kurz (rund 1.590 Tagesrenditen ab September 2020). Auf dem 99-%-Niveau hat der VaR-Backtest für die grüne Anleihe nur geringe Teststärke (ADR-0010).
+* Die Historie ist kurz (rund 1.590 Tagesrenditen ab September 2020, davon rund 1.340 Backtest-Tage). Auf dem 99-%-Niveau ist ein nicht signifikanter VaR-Backtest für grüne Anleihe und Zwilling deshalb kein Beleg guter Kalibrierung: Eine um die Hälfte zu hohe Überschreitungsrate erkennt der Kupiec-Test nur mit einer Wahrscheinlichkeit von rund 0,4 (ADR-0009, Ergänzung vom 03.12.2026). Die Aussage zur Kalibrierung trägt die Bund-Referenz mit rund 7.200 Backtest-Tagen.
 * Die Bund-Referenz ist konstruiert, kein handelbares Papier. Die Bundesbank veröffentlicht die Spot-Rate mit zwei Nachkommastellen; die Tagesrenditen liegen deshalb auf einem Raster.
 * Die EZB-Kurve in der Regression bildet einen anderen Anleihekorb ab als die Zielanleihe und wird später am Tag gemessen als die Bundesbank-Daten.
 
@@ -64,13 +64,16 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * Dataset-Builder (`src/climate_risk_tracker/analysis/dataset.py`, `scripts/analysis/build_dataset.py`): Regressionsdatensatz und tägliche Log-Renditen der drei Reihen, mit Datenstand (ADR-0008)
 * Prüfung täglicher Reihen (`src/climate_risk_tracker/data/validation.py`): Strukturfehler, Lücken, Sprünge und unveränderte Werte als Bericht, ohne die Daten zu ändern
 * Baseline-Report (`scripts/reporting/baseline_report.py`): Volatilität und maximaler Drawdown der drei Reihen, je über die volle Historie und den gemeinsamen Zeitraum, als Tabelle und Plot unter `docs/ergebnisse/baseline/`
+* VaR und Expected Shortfall für einen Handelstag (`src/climate_risk_tracker/analysis/risk.py`): historische Simulation und Normalverteilung, 95 % und 99 %, mit von Hand gerechneten Tests (ADR-0009)
+* Walk-forward-Rahmen (`src/climate_risk_tracker/analysis/backtest.py`): Prognose für Tag t nur aus Renditen bis t−1, Baseline mit der Standardabweichung der letzten 250 Renditen (ADR-0008, ADR-0009)
+* VaR-Backtest (`src/climate_risk_tracker/analysis/var_backtest.py`): Kupiec-Test, Christoffersen-Unabhängigkeitstest, Conditional Coverage und Basel-Ampel
+* Backtest-Report (`src/climate_risk_tracker/analysis/var_evaluation.py`, `scripts/reporting/backtest_report.py`): VaR- und ES-Backtest der drei Reihen unter `docs/ergebnisse/backtest/`
 * Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
 * Architekturentscheidungen ADR-0001 bis ADR-0010 und drei Spikes (Zeitreihenauswahl, Klimaindikatoren, Veröffentlichung)
 
 **Geplant**
 
-* M2 Baseline: VaR und Expected Shortfall (#12), Walk-forward-Rahmen (#13), VaR-Backtest (#14), Backtest-Report für VaR und ES (#94); Abschluss der Datenumstellung (#103)
-* M3 Modelle: EWMA (#47), GARCH(1,1) mit eigenem Schätzfenster (#95, #48), Verlustfunktionen QLIKE und MSE (#96), Modellvergleich (#49), Zinssensitivität (#50), grüne Prämie (#104)
+* M3 Modelle: Methodik-Dokument (#128), Verlustfunktionen QLIKE und MSE (#96), EWMA (#47), GARCH(1,1) mit eigenem Schätzfenster (#48), Modellvergleich (#49), grüne Prämie (#104), Zinssensitivität (#50)
 * Release v0.1: Ergebnisse und Grenzen im README (#52), Methodik-Dokument (#53), Release (#97), Prüfung vor dem Teilen (#54)
 
 ## Projektstruktur
@@ -131,6 +134,18 @@ Das Skript schreibt nach `ergebnis/datensatz/`:
 
 Die Dateien sind Zwischenergebnisse, die das Skript jederzeit neu erzeugt; sie bleiben lokal.
 
+## Backtest-Report
+
+Der Report prüft die VaR- und ES-Prognosen der Baseline im Walk-forward-Backtest nach [ADR-0009](docs/adr/0009-backtesting-methodik.md). Er liest die Tagesrenditen aus `ergebnis/datensatz/` und braucht kein Netz; vorher muss `scripts/analysis/build_dataset.py` gelaufen sein (Abschnitt „Datensätze erzeugen“).
+
+```bash
+python scripts/reporting/backtest_report.py
+```
+
+Für jeden Tag t berechnet das Skript VaR und ES für einen Handelstag aus den 250 Renditen bis t−1, mit Normalverteilung und mit historischer Simulation, auf den Niveaus 95 % und 99 %. Der Report enthält je Reihe, Zeitraum, Methode und Niveau die erwarteten und beobachteten Überschreitungen mit Kupiec-Test, Christoffersen-Unabhängigkeitstest und Conditional Coverage, den Vergleich von mittlerem Verlust und mittlerer ES-Prognose an Überschreitungstagen und die Basel-Ampel für die letzten 250 Backtest-Tage als Kontext. Die Bund-Referenz erscheint über die volle Historie und auf dem Zeitraum des Anleihepaars. Das Skript schreibt `backtest_report.md` nach `docs/ergebnisse/backtest/`.
+
+[docs/ergebnisse/backtest/backtest_report.md](docs/ergebnisse/backtest/backtest_report.md)
+
 ## Daten
 
 Rohdaten werden nicht committet. Die Skripte laden sie reproduzierbar aus öffentlichen Quellen ([ADR-0010](docs/adr/0010-oeffentliche-datenquellen.md)):
@@ -151,7 +166,7 @@ Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfunge
 
 ## Architekturentscheidungen
 
-* [ADR-0001: Fachliche Ausrichtung und Projektumfang](docs/adr/0001-projektziel-und-scope.md)
+* [ADR-0001: Fachliche Ausrichtung und Projektumfang](docs/adr/0001-projektziel-und-scope.md) (Datenbasis ersetzt durch ADR-0010)
 * [ADR-0002: Datenfrequenz und Auswahl der Untersuchungsobjekte](docs/adr/0002-frequenz-und-etf-stellvertreter.md) (teilweise ersetzt durch ADR-0005 und ADR-0010)
 * [ADR-0003: Auswahl der Zeitreihen](docs/adr/0003-auswahl-der-zeitreihen.md) (ersetzt durch ADR-0010)
 * [ADR-0004: Datenzugriff auf die EZB-API](docs/adr/0004-datenzugriff-auf-die-ezb-api.md)

@@ -7,7 +7,7 @@
 - **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
 - **Macht gegenstandslos:** ADR-0007
 - **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
-- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1)
 
 ## Kontext
 
@@ -269,7 +269,7 @@ Als bevorzugte Planung wird ein Release Mitte Januar 2027 vorgeschlagen. Damit b
 - **Durationsbereinigte Auswertung (nach v0.1, kein Issue):** Es kann geprüft werden, ob eine zusätzliche durationsbereinigte Auswertung die Vergleichbarkeit der grünen Anleiherenditen über die Zeit verbessert.
 - **Git-Historie (Issue #54):** Es ist zu entscheiden, ob die Historie bereinigt veröffentlicht, ein neues Repository erstellt oder das Repository nur mit eingeladenen Personen geteilt wird.
 - **Spot-Rate ohne Rundung (nach v0.1, kein Issue):** Es kann geprüft werden, ob die Bund-Referenz aus den täglich veröffentlichten Svensson-Parametern statt aus der gerundeten Spot-Rate berechnet werden soll (Ergänzung vom 02.12.2026).
-- **Paar 2050 als zweite grüne Risikoreihe (nach M2 zu entscheiden, kein Issue):** Siehe Ergänzung vom 03.12.2026 (Issue #124), R3.
+- **Paar 2050 als zweite grüne Risikoreihe (nach v0.1, kein Issue):** Am 04.12.2026 nach Abschluss von M2 entschieden: nicht in Version 0.1 (Issue #127). Siehe Ergänzung vom 03.12.2026 (Issue #124), R3.
 - **Snapshots für Bundesbank-Reihen (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Snapshot-Strategie aus ADR-0008 auch auf die Bundesbank-Reihen angewendet werden soll.
 
 ## Folgeänderungen in diesem Pull Request
@@ -399,14 +399,14 @@ Grüne Bundeswertpapiere seit 2020 (umlaufende Papiere laut Finanzagentur, Abruf
 
 **R3 – Keine weiteren Risikoreihen in Version 0.1**
 
-VaR, ES, Backtest und Modellvergleich bleiben bei den drei Reihen aus der Tabelle „Ausgewählte Datenreihen“. Das Paar 2050 wäre eine geeignete zweite grüne Risikoreihe: Nullkupon wie das Paar 2030, rund 1.390 Tagesrenditen und mit rund 24 Jahren Restlaufzeit ein ganz anderes Zinsrisiko. Ob es noch in Version 0.1 kommt, wird nach Abschluss von M2 entschieden (offener Punkt). Kuponpaare kommen als Risikoreihen nicht in Frage: Sie bräuchten eine Kuponbehandlung, und die meisten haben weniger als 1.000 Tagesrenditen (K.o.-Kriterium 4 des Spikes zu Issue #92).
+VaR, ES, Backtest und Modellvergleich bleiben bei den drei Reihen aus der Tabelle „Ausgewählte Datenreihen“. Das Paar 2050 wäre eine geeignete zweite grüne Risikoreihe: Nullkupon wie das Paar 2030, rund 1.390 Tagesrenditen und mit rund 24 Jahren Restlaufzeit ein ganz anderes Zinsrisiko. Nach Abschluss von M2 wurde entschieden, es nicht in Version 0.1 aufzunehmen (04.12.2026, Issue #127). Kuponpaare kommen als Risikoreihen nicht in Frage: Sie bräuchten eine Kuponbehandlung, und die meisten haben weniger als 1.000 Tagesrenditen (K.o.-Kriterium 4 des Spikes zu Issue #92).
 
 ### Betrachtete Alternativen
 
 | Alternative | Bewertung |
 |---|---|
 | Grüne Prämie nur für das Paar 2030 (bisherige E4) | Abgelehnt. Ein einzelnes Paar mit Werten von wenigen Basispunkten trägt keine belastbare Aussage. Die Daten der übrigen Paare liegen in denselben Dateien bereits vor. |
-| Paar 2050 als zweite Risikoreihe in Version 0.1 | Vertagt. Eine weitere Reihe in Datensatz, Reports, Tests und ADR-Zahlen kostet Zeit vor dem Release; Entscheidung nach M2. |
+| Paar 2050 als zweite Risikoreihe in Version 0.1 | Für Version 0.1 abgelehnt (04.12.2026, Issue #127). Im Backtest zeigen grüne Anleihe 2030 und Zwilling fast dasselbe Marktrisiko; eine zweite grüne Reihe brächte vor allem eine andere Duration, aber keine neue Aussage zum Unterschied zwischen grün und konventionell. Der Aufwand für Datensatz, Reports, Tests und ADR-Zahlen vor dem Release wiegt schwerer. |
 | Kuponpaare als Risikoreihen | Abgelehnt. Kuponbehandlung (Stückzinsen, Kupontermine) und meist weniger als 1.000 Tagesrenditen. |
 | Neue Quellen (Zwillingsanleihen anderer Staaten, EU-Green-Bonds, CO2-Preis) | Für Version 0.1 abgelehnt. Jede neue Quelle braucht eine eigene Prüfung der Nutzungsbedingungen; der CO2-Preis stammt nicht von einer Zentralbank (K.o.-Kriterium 1). |
 | Rendite der Nullkuponpaare aus dem Kurs berechnen statt Spalte „Rendite“ | Für Version 0.1 nicht umgesetzt. Genauer, aber nur für vier Paare möglich; eine einheitliche Messung über alle Paare hat Vorrang. |
