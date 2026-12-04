@@ -236,6 +236,33 @@ def write_datasets(
     return written
 
 
+def read_daily_returns(directory: Path) -> tuple[DailyReturns, pd.Timestamp]:
+    """Read the daily return series and their data state written by ``write_datasets``.
+
+    Args:
+        directory: Folder with the files, e.g. ``ergebnis/datensatz/``.
+
+    Returns:
+        ``DailyReturns`` (series named and indexed by date as written) and the cut-off date.
+
+    Raises:
+        FileNotFoundError: A file is missing; run ``scripts/analysis/build_dataset.py`` first.
+        ValueError: The data state has no cut-off date or no data state for a series.
+    """
+    state = json.loads((directory / STATE_FILE).read_text(encoding="utf-8"))
+    if "cutoff" not in state:
+        raise ValueError(f"{directory / STATE_FILE}: no cut-off date")
+    missing = [name for name in DAILY_FILES if name not in state.get("as_of", {})]
+    if missing:
+        raise ValueError(f"{directory / STATE_FILE}: no data state for {', '.join(missing)}")
+    returns = {}
+    for name, file_name in DAILY_FILES.items():
+        frame = pd.read_csv(directory / file_name, index_col="date", parse_dates=True)
+        returns[name] = frame["log_return"].rename(name)
+    as_of = {name: pd.Timestamp(state["as_of"][name]) for name in DAILY_FILES}
+    return DailyReturns(returns, as_of), pd.Timestamp(state["cutoff"])
+
+
 def _local_date(timestamp: pd.Timestamp) -> pd.Timestamp:
     """Calendar date of a data state, in its own time zone if it has one."""
     if timestamp.tzinfo is not None:

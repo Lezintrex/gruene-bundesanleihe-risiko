@@ -17,6 +17,7 @@ from climate_risk_tracker.analysis.dataset import (
     YIELD,
     build_datasets,
     daily_returns,
+    read_daily_returns,
     regression_dataset,
     summary,
     write_datasets,
@@ -202,3 +203,27 @@ def test_write_datasets_creates_csv_files_and_data_state(datasets, tmp_path):
     assert state["regression"]["months"] == 2
     assert state["cutoff"] == "2024-03-31"
     assert state["as_of"][GREEN] == "2024-04-01T00:00:00"
+
+
+def test_read_daily_returns_gives_back_what_was_written(datasets, tmp_path):
+    write_datasets(*datasets, tmp_path, cutoff=pd.Timestamp("2024-03-31"))
+    daily, cutoff = read_daily_returns(tmp_path)
+    assert cutoff == pd.Timestamp("2024-03-31")
+    assert list(daily.returns) == [GREEN, TWIN, BUND]
+    for name in (GREEN, TWIN, BUND):
+        written = datasets[1].returns[name]
+        assert daily.returns[name].name == name
+        assert list(daily.returns[name].index) == list(written.index)
+        assert np.allclose(daily.returns[name], written)
+    assert daily.as_of == datasets[1].as_of
+
+
+def test_read_daily_returns_without_files(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        read_daily_returns(tmp_path)
+
+
+def test_read_daily_returns_needs_the_cutoff(datasets, tmp_path):
+    write_datasets(*datasets, tmp_path)  # without cutoff
+    with pytest.raises(ValueError, match="cut-off"):
+        read_daily_returns(tmp_path)
