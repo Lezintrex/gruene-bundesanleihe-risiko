@@ -7,7 +7,7 @@
 - **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
 - **Macht gegenstandslos:** ADR-0007
 - **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
-- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare)
 
 ## Kontext
 
@@ -142,6 +142,8 @@ Die grüne Prämie wird als Zeitreihe in Basispunkten dargestellt. Ergänzend we
 
 Diese Auswertung macht den Klimabezug des Projekts unmittelbar anhand des Vergleichs zweier ansonsten möglichst ähnlicher Anleihen sichtbar. Sie wird als kleines eigenes Feature umgesetzt.
 
+Die Ergänzung vom 03.12.2026 (Issue #124) weitet die Auswertung auf alle grünen Zwillingspaare seit 2020 aus und legt fest, welche Reihe welche Aussage trägt.
+
 ### E5 – Verbleibende Rolle der EZB-Daten
 
 Durch den Wechsel der Ziel- und Vergleichsreihen ändert sich die Rolle der bisher verwendeten EZB-Daten.
@@ -267,6 +269,7 @@ Als bevorzugte Planung wird ein Release Mitte Januar 2027 vorgeschlagen. Damit b
 - **Durationsbereinigte Auswertung (nach v0.1, kein Issue):** Es kann geprüft werden, ob eine zusätzliche durationsbereinigte Auswertung die Vergleichbarkeit der grünen Anleiherenditen über die Zeit verbessert.
 - **Git-Historie (Issue #54):** Es ist zu entscheiden, ob die Historie bereinigt veröffentlicht, ein neues Repository erstellt oder das Repository nur mit eingeladenen Personen geteilt wird.
 - **Spot-Rate ohne Rundung (nach v0.1, kein Issue):** Es kann geprüft werden, ob die Bund-Referenz aus den täglich veröffentlichten Svensson-Parametern statt aus der gerundeten Spot-Rate berechnet werden soll (Ergänzung vom 02.12.2026).
+- **Paar 2050 als zweite grüne Risikoreihe (nach M2 zu entscheiden, kein Issue):** Siehe Ergänzung vom 03.12.2026 (Issue #124), R3.
 - **Snapshots für Bundesbank-Reihen (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Snapshot-Strategie aus ADR-0008 auch auf die Bundesbank-Reihen angewendet werden soll.
 
 ## Folgeänderungen in diesem Pull Request
@@ -343,6 +346,94 @@ umgesetzt in `metrics.zero_coupon_returns`. Gegenüber der stetigen Formel sind 
 
 **Grenze.** Das Methodenpapier stammt von 1997; eine spätere Änderung der Konvention ist nicht dokumentiert. Die Nachrechnung belegt die Konvention für den aktuellen Rand. Sie wird nicht automatisch wiederholt.
 
+## Ergänzung vom 03.12.2026 (Issue #124): Rollen der Reihen und grüne Prämie über alle Zwillingspaare
+
+### Kontext
+
+Der Baseline-Report (Issue #101) zeigt für die grüne Bundesanleihe 2030 und ihren Zwilling praktisch dasselbe Risiko: 5,89 % und 5,88 % Volatilität p. a., −23,27 % und −23,25 % maximaler Drawdown. Bei zwei Anleihen desselben Emittenten mit gleichem Kupon und gleicher Fälligkeit ist das zu erwarten. Ein Risikovergleich dieses Paars allein trägt deshalb keine Aussage über grüne Anleihen. Hinzu kommt die geringe Teststärke auf dem 99-%-Niveau (Ergänzung vom 02.12.2026: 0,36 bei einer 1,5-fachen Überschreitungsrate).
+
+Eine Recherche nach weiteren öffentlichen Daten hat ergeben:
+
+- Die Teststärke lässt sich durch keine öffentliche Quelle erhöhen. Grüne Bundeswertpapiere gibt es erst seit September 2020; kein grünes Papier hat eine längere Historie.
+- Der Bund hat seit 2020 zehn grüne Bundeswertpapiere begeben. Jedes hat einen konventionellen Zwilling mit gleichem Kupon und gleicher Fälligkeit (Finanzagentur). Alle stehen in denselben Bundesbank-Monatsdateien, die das Projekt bereits lädt (Ergänzung vom 01.12.2026, Issue #100).
+- Die Literatur misst die Renditedifferenz deutscher Zwillinge in der Größenordnung weniger Basispunkte: Das IMF Working Paper 2023/080 zeigt für die Paare 2025, 2030, 2031 und 2050 Mittelwerte von etwa 2 bis 4 Basispunkten. D'Amico, Klausmann und Pancost schätzen im Mittel rund 4 Basispunkte. Nach ihrer Arbeit enthält die Differenz nicht nur grüne Präferenzen, weil konventionelle Bundesanleihen auch als sicherer Hafen und als Sicherheit genutzt werden.
+
+Diese Ergänzung legt fest, welche Reihe welche Aussage trägt, und weitet die grüne Prämie (E4) auf alle Zwillingspaare aus.
+
+### Entscheidung
+
+**R1 – Rollen der Reihen**
+
+| Reihe | Rolle | Grund |
+|---|---|---|
+| Bund 5 Jahre (konstruiert) | Hauptreihe der Modellvalidierung. Aussagen zur Güte von Baseline, EWMA und GARCH stützen sich auf diese Reihe. | lange Historie seit 1997, hohe Teststärke auch bei 99 % (ADR-0009) |
+| Grüne Bundesanleihe 2030 und Zwilling | Anwendung derselben Modelle auf ein grünes Papier und seinen Zwilling. Die Aussage ist, ob sich beide gleich verhalten. | gleiche Ausstattung, aber nur rund 1.340 Backtest-Tage |
+| Alle grünen Zwillingspaare seit 2020 | Grüne Prämie (E4): Renditedifferenz je Paar und Restlaufzeit | direkter Klimabezug des Projekts; dieselbe Quelle wie das Paar 2030 |
+
+In jedem Report und jeder Tabelle steht die Bund-Referenz zuerst; ein Lesehinweis nennt die Rollen. Der Modellvergleich (#49) und das README (#52) formulieren Aussagen zur Modellgüte anhand der Bund-Referenz. Beim Anleihepaar wird nur festgestellt, ob es sich gleich verhält, mit Hinweis auf die kleine Stichprobe.
+
+**R2 – Grüne Prämie über alle Zwillingspaare**
+
+- **Umfang:** alle grünen Bundeswertpapiere seit 2020, einschließlich fälliger. Am 03.12.2026 sind das zehn Papiere (Tabelle unten), davon die Bobl/g 2025 fällig. Neue grüne Papiere kommen über die Zuordnungsliste hinzu.
+- **Zuordnung:** Eine committete Liste ordnet jedem grünen Papier seinen konventionellen Zwilling zu (Vorschlag `quellen/gruene_zwillinge.toml`). Die grünen Papiere stammen aus der Liste der Finanzagentur. Die ISIN des Zwillings nennt die Finanzagentur nicht; sie wird einmal in den Monatsdateien über Kupon und Fälligkeit bestimmt und in die Liste eingetragen.
+- **Prüfung beim Einlesen:** Beide Papiere eines Paars haben laut Monatsdatei denselben Kupon, und, soweit die Monatsdatei sie enthält, dieselbe Fälligkeit. Eine Abweichung führt zu einem Fehler.
+- **Messgröße:** Differenz der Spalte „Rendite“ je Handelstag und Paar in Basispunkten, grün minus konventionell. Ein negativer Wert ist eine grüne Prämie. Weil die Rendite direkt verwendet wird, spielt der Kupon keine Rolle; Nullkupon- und Kuponpaare werden gleich behandelt.
+- **Restlaufzeit unter einem Jahr:** Diese Tage gehen nicht in die Kennzahlen ein, werden aber gezählt und genannt. Kurz vor der Fälligkeit ändert schon eine kleine Kursänderung die Rendite stark, die Rundung von Kurs und Rendite schlägt entsprechend durch, und Geldmarkteffekte überlagern die Prämie. Die Grenze von einem Jahr ist vorab festgelegt und nicht aus den Daten gewählt.
+- **Rundung:** Mit wie vielen Nachkommastellen die Spalte „Rendite“ veröffentlicht wird, prüft #104 und nennt es im Report. Bei Werten von wenigen Basispunkten ist das für die Deutung wesentlich.
+- **Art der Aussage:** deskriptiv. Die Auswertung trennt die Prämie nicht in Ursachen (grüne Präferenz, Liquidität, sicherer Hafen, Nutzung als Sicherheit) und behauptet keine Kausalität.
+
+Grüne Bundeswertpapiere seit 2020 (umlaufende Papiere laut Finanzagentur, Abruf 04.12.2026; die fällige Bobl/g 2025 aus der Recherche vom 03.12.2026, Kupon und Fälligkeit prüft #104 an den Monatsdateien):
+
+| Papier | ISIN | Kupon | Fälligkeit |
+|---|---|---:|---|
+| Bobl/g 2025 (fällig) | DE0001030716 | 0,00 % | 10.10.2025 |
+| Bobl/g 2027 | DE0001030740 | 1,30 % | 15.10.2027 |
+| Bobl/g 2029 | DE000BU35025 | 2,10 % | 12.04.2029 |
+| Bund/g 2030 | DE0001030708 | 0,00 % | 15.08.2030 |
+| Bund/g 2031 | DE0001030732 | 0,00 % | 15.08.2031 |
+| Bund/g 2033 | DE000BU3Z005 | 2,30 % | 15.02.2033 |
+| Bund/g 2035 | DE000BU3Z047 | 2,50 % | 15.02.2035 |
+| Bund/g 2041 | DE000BU3F007 | 2,60 % | 15.05.2041 |
+| Bund/g 2050 | DE0001030724 | 0,00 % | 15.08.2050 |
+| Bund/g 2053 | DE0001030757 | 1,80 % | 15.08.2053 |
+
+**R3 – Keine weiteren Risikoreihen in Version 0.1**
+
+VaR, ES, Backtest und Modellvergleich bleiben bei den drei Reihen aus der Tabelle „Ausgewählte Datenreihen“. Das Paar 2050 wäre eine geeignete zweite grüne Risikoreihe: Nullkupon wie das Paar 2030, rund 1.390 Tagesrenditen und mit rund 24 Jahren Restlaufzeit ein ganz anderes Zinsrisiko. Ob es noch in Version 0.1 kommt, wird nach Abschluss von M2 entschieden (offener Punkt). Kuponpaare kommen als Risikoreihen nicht in Frage: Sie bräuchten eine Kuponbehandlung, und die meisten haben weniger als 1.000 Tagesrenditen (K.o.-Kriterium 4 des Spikes zu Issue #92).
+
+### Betrachtete Alternativen
+
+| Alternative | Bewertung |
+|---|---|
+| Grüne Prämie nur für das Paar 2030 (bisherige E4) | Abgelehnt. Ein einzelnes Paar mit Werten von wenigen Basispunkten trägt keine belastbare Aussage. Die Daten der übrigen Paare liegen in denselben Dateien bereits vor. |
+| Paar 2050 als zweite Risikoreihe in Version 0.1 | Vertagt. Eine weitere Reihe in Datensatz, Reports, Tests und ADR-Zahlen kostet Zeit vor dem Release; Entscheidung nach M2. |
+| Kuponpaare als Risikoreihen | Abgelehnt. Kuponbehandlung (Stückzinsen, Kupontermine) und meist weniger als 1.000 Tagesrenditen. |
+| Neue Quellen (Zwillingsanleihen anderer Staaten, EU-Green-Bonds, CO2-Preis) | Für Version 0.1 abgelehnt. Jede neue Quelle braucht eine eigene Prüfung der Nutzungsbedingungen; der CO2-Preis stammt nicht von einer Zentralbank (K.o.-Kriterium 1). |
+| Rendite der Nullkuponpaare aus dem Kurs berechnen statt Spalte „Rendite“ | Für Version 0.1 nicht umgesetzt. Genauer, aber nur für vier Paare möglich; eine einheitliche Messung über alle Paare hat Vorrang. |
+| Alle Tage einschließlich Restlaufzeit unter einem Jahr | Abgelehnt. Kurz vor der Fälligkeit überlagern Rundung und Geldmarkteffekte die Prämie. |
+| Differenz konventionell minus grün | Nicht gewählt. Beide Richtungen sind gleichwertig; festgelegt wird eine, damit das Vorzeichen in Code, Report und README übereinstimmt. Mit grün minus konventionell ist eine grüne Prämie negativ. |
+
+### Konsequenzen
+
+**Positiv**
+
+- Der Klimabefund des Projekts stützt sich auf alle grünen Bundeswertpapiere statt auf ein Paar und deckt Restlaufzeiten von wenigen bis rund 27 Jahren ab.
+- Die Rollen machen sichtbar, welche Aussage welche Datenbasis hat. Grenzen wie die geringe Teststärke des Anleihepaars werden ehrlich benannt, statt sie zu überdecken.
+- Es kommt keine neue Quelle hinzu; die Lizenzlage aus diesem ADR bleibt unverändert.
+
+**Negativ und Grenzen**
+
+- Die grüne Prämie bleibt deskriptiv. Liquidität, sicherer Hafen und Nutzung als Sicherheit sind in der Differenz enthalten und werden nicht herausgerechnet.
+- Neuere Paare haben eine kurze Historie; ihre Kennzahlen beruhen auf wenigen hundert Tagen.
+- Die Zuordnungsliste muss bei jedem neuen grünen Papier gepflegt werden.
+- Die Teststärke des Anleihepaars auf dem 99-%-Niveau bleibt gering. Das ist eine Eigenschaft des Marktes, keine Lücke der Datenauswahl.
+
+### Folgeänderungen
+
+- **E4:** Hinweis auf diese Ergänzung.
+- **Offene Punkte:** Paar 2050 als zweite grüne Risikoreihe.
+- **Issues (außerhalb dieses Pull Requests):** #104 wird auf alle Zwillingspaare erweitert; #94, #49 und #52 nennen die Rollen der Reihen.
+
 ## Quellen
 
 Abgerufen am 01.12.2026. Fundstellen mit Abschnitten stehen in der Spike-Notiz.
@@ -360,3 +451,10 @@ Abgerufen am 01.12.2026. Fundstellen mit Abschnitten stehen in der Spike-Notiz.
 - Deutsche Bundesbank: Kapitalmarktstatistik, „Tägliche Zinsstruktur am Rentenmarkt – Schätzwerte“, Stand 27.11.2026 (Zinssätze und Svensson-Parameter für den 23. bis 27.11.2026), abgerufen am 01.12.2026, https://www.bundesbank.de/resource/blob/650724/8bb28032f9edbfc466f5b531c10488f0/472B63F073F071307366337C94F8C870/zsbwp-data.pdf
 - Deutsche Bundesbank: Erläuterungen zur Statistischen Fachreihe Kapitalmarktkennzahlen, Abschnitt Zinsstrukturdaten, https://www.bundesbank.de/resource/blob/804068/612c8500981eb11f9d2c04acb3da4f4a/mL/erlaeuterungen-data.pdf
 - Projektintern: [`docs/spike-veroeffentlichung/README.md`](../spike-veroeffentlichung/README.md), PR #98
+
+Für die Ergänzung vom 03.12.2026, abgerufen am 03.12. und 04.12.2026:
+
+- Deutsche Finanzagentur: Umlaufende Grüne Bundeswertpapiere, https://www.deutsche-finanzagentur.de/bundeswertpapiere/bundeswertpapierarten/gruene-bundeswertpapiere/umlaufvolumen-handel
+- Deutsche Finanzagentur: Rahmenwerk für Grüne Bundeswertpapiere 2026, Tabelle 1 (Erstemissionen), https://www.deutsche-finanzagentur.de/fileadmin/user_upload/Institutionelle-investoren/green/GreenBondFramework_Germany_2026_DE.pdf
+- IMF Working Paper 2023/080: How Large is the Sovereign Greenium?, Tabelle 1, https://www.imf.org/-/media/files/publications/wp/2023/english/wpiea2023080-print-pdf.pdf
+- D'Amico, S., Klausmann, J., Pancost, N. A.: The Benchmark Greenium, Journal of Financial Economics, https://afajof.org/management/viewp.php?n=103740
