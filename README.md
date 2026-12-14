@@ -162,7 +162,7 @@ Im Repo liegen die Adressliste und die Kandidatenliste des ersten Spikes (`kandi
 
 ## Arbeitsweise
 
-Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfungen (Linting und Tests). Regeln und der Umgang mit KI-Unterstützung stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Wichtige Entscheidungen stehen als ADRs in [docs/adr/](docs/adr/).
+Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfungen (Linting und Tests). Regeln und der Umgang mit KI-Unterstützung stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Wichtige Entscheidungen stehen als ADRs in [docs/adr/](docs/adr/). Jede Methode ist in eigenen Worten in [docs/methodik.md](docs/methodik.md) erklärt: Zweck, Annahme und bekannte Schwäche.
 
 ## Architekturentscheidungen
 
