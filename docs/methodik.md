@@ -67,3 +67,31 @@ Der Kupiec-Test prüft, ob die beobachtete Überschreitungsquote der erwarteten 
 Die Basel-Ampel ordnet die Überschreitungen der letzten 250 Handelstage bei einem 99-%-VaR ein: grün bei höchstens vier, gelb bei fünf bis neun und rot ab zehn Überschreitungen. Die Grenzen orientieren sich an der aufsichtlichen Backtesting-Ampel des Basler Ausschusses (1996). Im Projekt dient sie ausschließlich als beschreibender Kontext, da sie weder die zeitliche Unabhängigkeit noch die statistische Güte der Risikoprognose umfassend prüft. Sie ersetzt daher keinen formalen Backtest.
 
 **Quelle:** Basler Ausschuss für Bankenaufsicht (1996): *Supervisory framework for the use of “backtesting” in conjunction with the internal models approach to market risk capital requirements*. [bis.org/publ/bcbs22.htm](https://www.bis.org/publ/bcbs22.htm)
+
+## 5. Modellvergleich (M3)
+
+**Bewertungsfunktionen für Varianzprognosen** (`losses.py`, `qlike`, `mse`, `compare`, ADR-0009 E4; Tests: `tests/analysis/test_losses.py`)
+
+QLIKE ist das Hauptkriterium für den Vergleich der Varianzprognosen. Der mittlere quadratische Fehler (MSE) wird ergänzend als alternatives Bewertungskriterium ausgewiesen. Beide Funktionen vergleichen die prognostizierte bedingte Varianz $\hat h_t$ mit dem Quadrat der beobachteten Rendite $r_t^2$, das als Proxy für die nicht direkt beobachtbare bedingte Varianz dient (Patton, 2011; ADR-0009 E4).
+
+Die tagesbezogenen Verlustfunktionen lauten:
+
+$$
+\mathrm{QLIKE}_t = \frac{r_t^2}{\hat h_t} + \ln(\hat h_t)
+$$
+
+$$
+\mathrm{MSE}_t = (r_t^2 - \hat h_t)^2
+$$
+
+Die Wahl von QLIKE als Hauptkriterium begründet sich durch seine asymmetrische Bestrafung von Prognosefehlern: Eine Unterschätzung der Varianz wird stärker bestraft als eine Überschätzung. Wenn die prognostizierte Varianz $\hat h_t$ gegen null geht, wächst der Term $r_t^2/\hat h_t$ unbegrenzt. Bei einer Überschätzung steigt dagegen nur der logarithmische Term $\ln(\hat h_t)$. Diese Gewichtung ist für Risikomodelle sinnvoll, da eine zu niedrige Risikoprognose problematischer ist als eine entsprechend hohe. Der MSE gewichtet Abweichungen dagegen symmetrisch und bestraft große Fehler quadratisch. Er ergänzt QLIKE daher um eine andere Perspektive auf die Prognosegüte.
+
+Beide Bewertungsfunktionen ergeben trotz des verrauschten Proxys $r_t^2$ im Erwartungswert dieselbe Rangfolge von Prognosemodellen  wie eine Bewertung anhand der wahren bedingten Varianz (Patton, 2011; ADR-0009 E4). Voraussetzung dafür ist, dass der Proxy bedingt erwartungstreu ist: Der Erwartungswert von $r_t^2$ gegeben die bis $t-1$ verfügbare Information entspricht der wahren bedingten Varianz. Dies gilt bei einem bedingten Mittelwert von null. Das entspricht der Nullmittelwertannahme bei der Normal-VaR-Berechnung. Die Rangfolge ist jedoch nicht für jede endliche Stichprobe garantiert; aufgrund der Streuung des Proxys kann sie empirisch abweichen. Ein Diebold-Mariano-Test zur statistischen Prüfung von Verlustdifferenzen ist in ADR-0009 als offener Punkt vorgesehen.
+
+Für den Modellvergleich wird der mittlere Verlust $L$ über die gemeinsamen Prognosetage der jeweils verglichenen Modelle berechnet. Damit beruhen beide Verlustwerte auf denselben Beobachtungstagen. `compare` (und später der Report in #49) weist die Verbesserung als Differenz zwischen dem mittleren Verlust der Baseline und dem des Modells aus:
+
+$$
+\mathrm{Improvement} = L_{\text{Baseline}} - L_{\text{Modell}}
+$$
+
+Ein positiver Wert bedeutet, dass das Modell einen geringeren mittleren Verlust als die Baseline erzielt und damit besser abschneidet. Ein negativer Wert bedeutet eine Verschlechterung.
