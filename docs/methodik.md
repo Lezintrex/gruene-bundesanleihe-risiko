@@ -1,45 +1,69 @@
-# Methodik
+# Methodik des climate-risk-trackers
 
-Je Methode ein kurzer Absatz in eigenen Worten: wozu sie dient, welche Annahme sie trifft und wo ihre bekannte Schwäche liegt. Die Details und die Abwägungen stehen in den ADRs, die Prüfung gegen von Hand gerechnete Werte in den Tests. Jeder Pull Request, der eine Methode einführt oder ändert, ergänzt hier den Absatz (Checkbox in der PR-Vorlage).
+## 1. Datenbasis und Renditeberechnung
 
-## Log-Renditen und Rendite der Nullkuponanleihe
+**Log-Renditen** (`metrics.py`, `log_returns`, ADR-0010 E1; Tests: `tests/analysis/test_metrics.py`)
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+Für die grüne Bundesanleihe 0 % 2030 und ihren konventionellen Zwilling werden die Tagesrenditen aus den Bundesbank-Kursen als Log-Renditen berechnet:
 
-Verweise: [ADR-0010](adr/0010-oeffentliche-datenquellen.md) (E1, E2; Ergänzung vom 01.12.2026 zur Verzinsungskonvention); `src/climate_risk_tracker/analysis/metrics.py` (`log_returns`, `zero_coupon_returns`); `tests/analysis/test_metrics.py`
+$$
+r_t = \ln\left(\frac{P_t}{P_{t-1}}\right)
+$$
 
-## Volatilität und maximaler Drawdown
+Log-Renditen lassen sich über mehrere Tage addieren, während einfache Renditen miteinander multipliziert werden müssen. Die Vergleichbarkeit über den gesamten Zeitraum ist eingeschränkt, weil die Restlaufzeit von etwa zehn auf unter vier Jahre sinkt und damit auch Duration und Zinssensitivität abnehmen.
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+**Renditen aus Spot-Rates** (`zero_coupon_returns`, ADR-0010 E2; Tests: `tests/analysis/test_metrics.py`)
 
-Verweise: [ADR-0001](adr/0001-projektziel-und-scope.md), [ADR-0009](adr/0009-backtesting-methodik.md) (E6); `src/climate_risk_tracker/analysis/metrics.py` (`volatility`, `rolling_volatility`, `max_drawdown`); `tests/analysis/test_metrics.py`
+Aus der fünfjährigen Bundesbank-Referenzreihe (BBSIS, ab 1997) wird eine synthetische Nullkuponanleihe mit konstanter Restlaufzeit von fünf Jahren konstruiert. Ihre Tagesrendite wird näherungsweise aus dem laufzeitbezogenen Ertrag und der Kursveränderung infolge der Spot-Rate-Änderung berechnet:
 
-## Walk-forward mit Daten bis t−1
+$$
+r_t \approx \ln(1+y_{t-1})\,\Delta - T\left[\ln(1+y_t) - \ln(1+y_{t-1})\right]
+$$
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+Dabei gelten $T=5$ und $\Delta=1/252$; die Verzinsung erfolgt jährlich und der Roll-down wird vernachlässigt. Die rund 7.400 Beobachtungen machen diese Reihe zur wichtigsten Validierungsgrundlage. Sie ist allerdings kein handelbares Wertpapier, und die Veröffentlichung der Spot-Rate mit zwei Nachkommastellen führt zu groben Tagesrenditen.
 
-Verweise: [ADR-0008](adr/0008-veroeffentlichungszeitpunkte-revisionen-datenstaende.md) (E1), [ADR-0009](adr/0009-backtesting-methodik.md) (E7); `src/climate_risk_tracker/analysis/backtest.py` (`walk_forward`, `HistoricalVolatility`); `tests/analysis/test_backtest.py` (u. a. `test_changing_returns_from_t_keeps_forecasts_up_to_t`)
+**Informationsstand** (ADR-0008; Test: `test_changing_returns_from_t_keeps_forecasts_up_to_t`)
 
-## Historischer VaR und Expected Shortfall
+Für Prognosen am Tag $t$ werden ausschließlich Informationen bis zum vorherigen Handelstag $t-1$ verwendet, um Look-ahead-Bias zu vermeiden. Die Reproduzierbarkeit der Bundesbank-Hauptreihen stützt sich auf eine committete Adressliste, Prüfsummen und einen gemeinsamen Datenstichtag. Lokale Snapshots existieren nur für die EZB-Reihen; spätere Änderungen historischer Bundesbank-Werte werden damit nicht erkannt.
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+## 2. Beschreibende Risikokennzahlen
 
-Verweise: [ADR-0009](adr/0009-backtesting-methodik.md) (E1, E5, E6); `src/climate_risk_tracker/analysis/risk.py` (`historical_var`, `historical_es`); `tests/analysis/test_risk.py`
+**Volatilität und maximaler Drawdown** (`metrics.py`, ADR-0009 E6; Tests: `tests/analysis/test_metrics.py`)
 
-## Normal-VaR und -ES mit Mittelwert null
+Die Volatilität misst die Schwankungsintensität der Tagesrenditen und wird mit $\sqrt{252}$ annualisiert. Diese Hochrechnung setzt insbesondere unkorrelierte Tagesrenditen und ein hinreichend stabiles Varianzniveau voraus. Der maximale Drawdown misst den größten Rückgang des kumulierten Anlagewerts gegenüber einem vorherigen Höchststand und ergänzt damit die Volatilität um die Betrachtung tatsächlicher Verlustphasen. Seine Schwäche ist, dass er ein einzelner pfadabhängiger Extremwert ist und stark vom gewählten Beobachtungszeitraum abhängt.
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+## 3. Risikoprognose (M2)
 
-Verweise: [ADR-0009](adr/0009-backtesting-methodik.md) (E1, E5; Ergänzung vom 03.12.2026, G3); `src/climate_risk_tracker/analysis/risk.py` (`normal_var`, `normal_es`); `tests/analysis/test_risk.py`
+**Walk-forward mit rollierendem 250-Tage-Fenster** (`backtest.py`, ADR-0008 E1 und ADR-0009 E7; Test: `test_changing_returns_from_t_keeps_forecasts_up_to_t`)
 
-## Kupiec, Christoffersen-Unabhängigkeit und Conditional Coverage
+Die Prognosen werden täglich auf Basis der jeweils letzten 250 Handelstage berechnet, wobei ausschließlich Informationen bis $t-1$ einfließen. Das Fenster entspricht ungefähr einem Handelsjahr und die historische Volatilität daraus bildet die Baseline. Ein kürzeres Fenster reagiert schneller auf Marktveränderungen, ist aber anfälliger für Einzelbeobachtungen; ein längeres Fenster liefert stabilere Schätzungen, kann Regimewechsel jedoch verzögert erfassen. Der Test prüft, dass Änderungen der Renditen ab dem Prognosetag frühere Prognosen nicht verändern.
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+**Historischer VaR und Expected Shortfall** (`risk.py`, ADR-0009 E1/E5; Tests: `tests/analysis/test_risk.py`)
 
-Verweise: [ADR-0009](adr/0009-backtesting-methodik.md) (E2; Ergänzungen vom 01.12. und 03.12.2026 zur Teststärke); `src/climate_risk_tracker/analysis/var_backtest.py` (`exceedances`, `kupiec`, `christoffersen`, `var_backtest`); `tests/analysis/test_var_backtest.py`
+Der historische Value at Risk ist das empirische Verlustquantil: Der Verlust wird mit Wahrscheinlichkeit $\alpha$ nicht überschritten. Bei $n$ Beobachtungen wird die Position mit $k=\lceil n\alpha\rceil$ und `inverted_cdf` ohne Interpolation bestimmt. Bei 250 Beobachtungen und 99 % Konfidenzniveau entspricht dies dem drittgrößten Verlust. Der Expected Shortfall ergänzt den VaR um den durchschnittlichen Verlust jenseits dieser Schwelle. Beide Kennzahlen setzen voraus, dass die zukünftige Verlustverteilung derjenigen des historischen Fensters ähnelt; insbesondere der 99-%-VaR reagiert empfindlich auf einzelne Extrembeobachtungen.
 
-## Basel-Ampel
+**Normal-VaR und Normal-ES mit Mittelwert null** (`risk.py`, ADR-0009, Ergänzung G3; Tests: `tests/analysis/test_risk.py`)
 
-<!-- Absatz: Zweck, Annahme, bekannte Schwäche (3–6 Sätze) -->
+Alternativ werden VaR und ES unter Annahme normalverteilter Tagesrenditen mit einem Mittelwert von null berechnet:
 
-Verweise: [ADR-0009](adr/0009-backtesting-methodik.md) (E2); `src/climate_risk_tracker/analysis/var_backtest.py` (`traffic_light`); `tests/analysis/test_var_backtest.py`
+$$
+\mathrm{VaR}_\alpha = z_\alpha\,\sigma
+$$
+
+$$
+\mathrm{ES}_\alpha = \sigma\,\frac{\varphi(z_\alpha)}{1-\alpha}
+$$
+
+Der Mittelwert wird auf null gesetzt, weil der durchschnittliche Tagesertrag gegenüber den täglichen Schwankungen gering ist. Dadurch verwenden Baseline, EWMA und GARCH dieselbe Mittelwertannahme. Der Backtest-Report weist den Normal-VaR bei 99 % in allen untersuchten Zeilen als abgelehnt aus; die historische Simulation besteht dagegen den Kupiec-Test bei der grünen Anleihe und ihrem Zwilling. Auch beim ES zeigt der Report eine Unterschätzung, allerdings nicht ausschließlich bei der Normalverteilung: Die 16 Vergleichszeilen umfassen auch die historische Simulation. Bei der grünen Anleihe auf 99-%-Niveau stehen beispielsweise 1,00 % Schätzung einem Vergleichswert von 1,12 % gegenüber. Der Report bezeichnet diesen ES-Vergleich ausdrücklich als beschreibend und nicht als statistischen Test. Der Befund spricht daher für eine zu niedrige Risikoschätzung der 250-Tage-Baseline, ohne die Normalverteilungsannahme allein als Ursache zu identifizieren.
+
+## 4. Validierung der Prognosen
+
+**Kupiec-, Christoffersen- und Conditional-Coverage-Test** (`var_backtest.py`, ADR-0009 E2; Tests: `tests/analysis/test_var_backtest.py`)
+
+Der Kupiec-Test prüft, ob die beobachtete Überschreitungsquote der erwarteten Quote entspricht. Der Christoffersen-Test prüft, ob Überschreitungen zeitlich unabhängig auftreten; Conditional Coverage verbindet beide Anforderungen. Dass die Prüfungen unterschiedliche Ergebnisse liefern können, zeigt der grüne Normal-VaR bei 95 %: 66 beobachtete Überschreitungen liegen nahe an den erwarteten 66,9, dennoch wird die Unabhängigkeit mit $p=0{,}005$ abgelehnt. Die Überschreitungen treten somit gehäuft auf, obwohl die Gesamtquote stimmt. Die Teststärke beträgt bei 1.338 Backtest-Tagen für die grüne Anleihe, einem Signifikanzniveau von 5 % und einer Gegenhypothese mit 1,5-facher Überschreitungsrate rund 0,36; der Annahmebereich umfasst 7 bis 21 Überschreitungen.
+
+**Basel-Ampel** (`var_backtest.py`, Funktion `traffic_light`, ADR-0009; Backtest-Report)
+
+Die Basel-Ampel ordnet die Überschreitungen der letzten 250 Handelstage bei einem 99-%-VaR ein: grün bei höchstens vier, gelb bei fünf bis neun und rot ab zehn Überschreitungen. Die Grenzen orientieren sich an der aufsichtlichen Backtesting-Ampel des Basler Ausschusses (1996). Im Projekt dient sie ausschließlich als beschreibender Kontext, da sie weder die zeitliche Unabhängigkeit noch die statistische Güte der Risikoprognose umfassend prüft. Sie ersetzt daher keinen formalen Backtest.
+
+**Quelle:** Basler Ausschuss für Bankenaufsicht (1996): *Supervisory framework for the use of “backtesting” in conjunction with the internal models approach to market risk capital requirements*. [bis.org/publ/bcbs22.htm](https://www.bis.org/publ/bcbs22.htm)
