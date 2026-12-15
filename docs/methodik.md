@@ -142,7 +142,7 @@ Die Wahl von QLIKE als Hauptkriterium begründet sich durch seine asymmetrische 
 
 Beide Bewertungsfunktionen ergeben trotz des verrauschten Proxys $r_t^2$ im Erwartungswert dieselbe Rangfolge von Prognosemodellen  wie eine Bewertung anhand der wahren bedingten Varianz (Patton, 2011; ADR-0009 E4). Voraussetzung dafür ist, dass der Proxy bedingt erwartungstreu ist: Der Erwartungswert von $r_t^2$ gegeben die bis $t-1$ verfügbare Information entspricht der wahren bedingten Varianz. Dies gilt bei einem bedingten Mittelwert von null. Das entspricht der Nullmittelwertannahme bei der Normal-VaR-Berechnung. Die Rangfolge ist jedoch nicht für jede endliche Stichprobe garantiert; aufgrund der Streuung des Proxys kann sie empirisch abweichen. Ein Diebold-Mariano-Test zur statistischen Prüfung von Verlustdifferenzen ist in ADR-0009 als offener Punkt vorgesehen.
 
-Für den Modellvergleich wird der mittlere Verlust $L$ über die gemeinsamen Prognosetage der jeweils verglichenen Modelle berechnet. Damit beruhen beide Verlustwerte auf denselben Beobachtungstagen. `compare` (und später der Report in #49) weist die Verbesserung als Differenz zwischen dem mittleren Verlust der Baseline und dem des Modells aus:
+Für den Modellvergleich wird der mittlere Verlust $L$ über die gemeinsamen Prognosetage der jeweils verglichenen Modelle berechnet. Damit beruhen beide Verlustwerte auf denselben Beobachtungstagen. `compare` und der Report in #49 weisen die Verbesserung als Differenz zwischen dem mittleren Verlust der Baseline und dem des Modells aus:
 
 $$
 \mathrm{Improvement} = L_{\text{Baseline}} - L_{\text{Modell}}

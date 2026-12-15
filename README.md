@@ -71,14 +71,14 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * Verlustfunktionen für Varianzprognosen (`src/climate_risk_tracker/analysis/losses.py`): QLIKE und MSE je Tag und Vergleich zweier Modelle auf ihren gemeinsamen Prognosetagen (ADR-0009, E4)
 * EWMA-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): exponentiell gewichtete Varianz der letzten 250 Renditen mit λ = 0,94 und Mittelwert null, im Walk-forward-Rahmen mit denselben Prognosetagen wie die Baseline (ADR-0009)
 * GARCH(1,1)-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): Schätzung mit `arch` auf wachsendem Fenster ab 500 Renditen, monatliche Neuschätzung mit täglicher Fortschreibung, Mittelwert null; nicht konvergierte Schätzungen und Randlösungen werden gezählt (ADR-0009, Ergänzung vom 03.12.2026)
-* Modellvergleich (`src/climate_risk_tracker/analysis/model_comparison.py`): Baseline, EWMA und GARCH je Reihe auf ihren gemeinsamen Prognosetagen, mit QLIKE und MSE, Normal-VaR- und ES-Backtest je Modell und GARCH-Kennzahlen (ADR-0009, Ergänzung vom 15.12.2026); die Darstellung im Report folgt in #49
+* Modellvergleich (`src/climate_risk_tracker/analysis/model_comparison.py`): Baseline, EWMA und GARCH je Reihe auf ihren gemeinsamen Prognosetagen, mit QLIKE und MSE, Normal-VaR- und ES-Backtest je Modell und GARCH-Kennzahlen (ADR-0009, Ergänzung vom 15.12.2026); dargestellt im Backtest-Report mit einem Plot je Reihe (`src/climate_risk_tracker/reporting/model_comparison.py`)
 * Methodik-Dokument (`docs/methodik.md`): Zweck, Annahme und Schwäche jeder umgesetzten Methode
 * Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
 * Architekturentscheidungen ADR-0001 bis ADR-0010 und drei Spikes (Zeitreihenauswahl, Klimaindikatoren, Veröffentlichung)
 
 **Geplant**
 
-* M3 Modelle: Modellvergleich im Report (#49), grüne Prämie (#104), Zinssensitivität (#50)
+* M3 Modelle: grüne Prämie (#104), Zinssensitivität (#50)
 * Release v0.1: Ergebnisse und Grenzen im README (#52), Methodik-Dokument (#53), Release (#97), Prüfung vor dem Teilen (#54)
 
 ## Projektstruktur
@@ -147,7 +147,11 @@ Der Report prüft die VaR- und ES-Prognosen der Baseline im Walk-forward-Backtes
 python scripts/reporting/backtest_report.py
 ```
 
-Für jeden Tag t berechnet das Skript VaR und ES für einen Handelstag aus den 250 Renditen bis t−1, mit Normalverteilung und mit historischer Simulation, auf den Niveaus 95 % und 99 %. Der Report enthält je Reihe, Zeitraum, Methode und Niveau die erwarteten und beobachteten Überschreitungen mit Kupiec-Test, Christoffersen-Unabhängigkeitstest und Conditional Coverage, den Vergleich von mittlerem Verlust und mittlerer ES-Prognose an Überschreitungstagen und die Basel-Ampel für die letzten 250 Backtest-Tage als Kontext. Die Bund-Referenz erscheint über die volle Historie und auf dem Zeitraum des Anleihepaars. Das Skript schreibt `backtest_report.md` nach `docs/ergebnisse/backtest/`.
+Für jeden Tag t berechnet das Skript VaR und ES für einen Handelstag aus den 250 Renditen bis t−1, mit Normalverteilung und mit historischer Simulation, auf den Niveaus 95 % und 99 %. Der Report enthält je Reihe, Zeitraum, Methode und Niveau die erwarteten und beobachteten Überschreitungen mit Kupiec-Test, Christoffersen-Unabhängigkeitstest und Conditional Coverage, den Vergleich von mittlerem Verlust und mittlerer ES-Prognose an Überschreitungstagen und die Basel-Ampel für die letzten 250 Backtest-Tage als Kontext. Die Bund-Referenz erscheint über die volle Historie und auf dem Zeitraum des Anleihepaars.
+
+Der Abschnitt „Modellvergleich“ vergleicht Baseline, EWMA und GARCH(1,1) je Reihe auf ihren gemeinsamen Prognosetagen: QLIKE und MSE mit der Verbesserung gegenüber der Baseline, Normal-VaR- und ES-Backtest je Modell und die GARCH-Schätzungen. Je Reihe zeigt ein Plot die prognostizierte Tagesvolatilität der Modelle gegen den Betrag der Tagesrendite, die Bund-Referenz auf dem Zeitraum des Anleihepaars. Die Deutung steht von Hand geschrieben und datiert in `deutung_modellvergleich.md`; das Skript verlinkt sie und warnt, wenn ihr Stichtag nicht zu den Zahlen passt. Wegen der GARCH-Schätzungen dauert ein Lauf einige Sekunden.
+
+Das Skript schreibt `backtest_report.md` und die Plots `modellvergleich_*.png` nach `docs/ergebnisse/backtest/`.
 
 [docs/ergebnisse/backtest/backtest_report.md](docs/ergebnisse/backtest/backtest_report.md)
 

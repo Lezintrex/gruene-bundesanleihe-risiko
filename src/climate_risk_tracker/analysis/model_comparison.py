@@ -76,11 +76,14 @@ class ComparisonTables(NamedTuple):
             ``estimates``, ``not_converged``, ``boundary``, ``boundary_used``,
             ``persistence_min``, ``persistence_max`` (over the used estimates) and
             ``days_without_forecast``.
+        forecasts: Forecast frames of ``walk_forward`` by series and model, cut to the
+            common days of the full period; for plots (#49).
     """
 
     losses: pd.DataFrame
     var: pd.DataFrame
     garch: pd.DataFrame
+    forecasts: dict[str, dict[str, pd.DataFrame]]
 
 
 def model_forecasts(returns: pd.Series, models: ModelFactories) -> tuple[dict[str, pd.DataFrame], dict[str, VolatilityModel]]:
@@ -144,9 +147,10 @@ def comparison_tables(
     runs = {name: model_forecasts(series, models) for name, series in returns.items()}
     pair_days = common_days(runs[pair][0])
 
-    loss_rows, var_rows, garch_rows = [], [], []
+    loss_rows, var_rows, garch_rows, on_common_days = [], [], [], {}
     for name, (forecasts, fitted) in runs.items():
         days = common_days(forecasts)
+        on_common_days[name] = {model: frame[frame.index.isin(days)] for model, frame in forecasts.items()}
         periods = {PERIOD_FULL: days}
         if name == reference:
             periods[PERIOD_PAIR] = days[(days >= pair_days[0]) & (days <= pair_days[-1])]
@@ -159,7 +163,7 @@ def comparison_tables(
         if isinstance(fitted.get(MODEL_GARCH), GARCHVolatility):
             garch_rows.append({"series": name, **_garch_figures(fitted[MODEL_GARCH], forecasts[MODEL_GARCH])})
 
-    return ComparisonTables(pd.DataFrame(loss_rows), pd.DataFrame(var_rows), pd.DataFrame(garch_rows, columns=GARCH_COLUMNS))
+    return ComparisonTables(pd.DataFrame(loss_rows), pd.DataFrame(var_rows), pd.DataFrame(garch_rows, columns=GARCH_COLUMNS), on_common_days)
 
 
 def _loss_rows(returns: pd.Series, forecasts: Mapping[str, pd.DataFrame], days: pd.DatetimeIndex, row: dict) -> list[dict]:

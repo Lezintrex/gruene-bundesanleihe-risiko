@@ -102,6 +102,7 @@ def render_backtest_report(
     data_note: str,
     source: str,
     reading_notes: Sequence[str] = (),
+    comparison: str | None = None,
 ) -> str:
     """Complete Markdown report: periods, VaR tests, ES comparison, traffic light, reading notes.
 
@@ -112,6 +113,9 @@ def render_backtest_report(
         source: Source line shown below every table.
         reading_notes: Further reading notes, each a Markdown line without the leading dash,
             shown after the general notes.
+        comparison: Section of the model comparison (``reporting.model_comparison``), shown
+            after the traffic light and before the reading notes; None leaves it out (#49).
+
 
     Returns:
         Markdown text ending in a newline.
@@ -146,6 +150,7 @@ def render_backtest_report(
         "",
         f"VaR 99 %, letzte 250 Backtest-Tage der vollen Historie; grün 0–4, gelb 5–9, rot ab 10. Die Ampel ersetzt keinen Test. {source}",
         "",
+        *([comparison, ""] if comparison is not None else []),
         "## Lesehinweise",
         "",
         "- **Prognose:** Jede Prognose für Tag t nutzt nur die 250 Renditen bis t−1 (ADR-0008, ADR-0009 E7). VaR und ES gelten für "

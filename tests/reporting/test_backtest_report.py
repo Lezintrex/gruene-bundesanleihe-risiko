@@ -113,9 +113,9 @@ def load_script():
     return module
 
 
-def write_dataset(directory: Path) -> None:
+def write_dataset(directory: Path, *, green: int = 520) -> None:
     """Short artificial series in the format of build_dataset.py, all ending on the same day."""
-    for (name, n), seed in zip({BUND: 700, GREEN: 520, TWIN: 524}.items(), (1, 2, 3), strict=True):
+    for (name, n), seed in zip({BUND: 700, GREEN: green, TWIN: 524}.items(), (1, 2, 3), strict=True):
         random_returns(n, seed).rename("log_return").to_csv(directory / DAILY_FILES[name], index_label="date", date_format="%Y-%m-%d")
     state = {"cutoff": "2024-11-30", "as_of": {GREEN: "2024-11-30T00:00:00", TWIN: "2024-11-30T00:00:00", BUND: "2024-12-02T10:15:00+01:00"}}
     (directory / STATE_FILE).write_text(json.dumps(state), encoding="utf-8")
@@ -138,6 +138,38 @@ def test_script_writes_report_from_dataset(tmp_path, capsys):
     output = capsys.readouterr().out
     assert "Backtest-Tage Bund 5 Jahre (konstruiert) (full): 450" in output
     assert "Backtest-Tage Grüne Bundesanleihe 2030 (full): 270" in output
+
+    # Model comparison (#49): section after the traffic light, one plot per series, no interpretation yet
+    assert report.index("## Basel-Ampel") < report.index("## Modellvergleich (gemeinsame Prognosetage)") < report.index("## Lesehinweise")
+    for name in ("modellvergleich_bund_5j.png", "modellvergleich_gruen_2030.png", "modellvergleich_zwilling_2030.png"):
+        assert (target / name).stat().st_size > 0
+        assert f"]({name})" in report
+    assert "Zum Modellvergleich gibt es noch keine Deutung." in report
+    assert "Gemeinsame Tage Grüne Bundesanleihe 2030 (full):" in output
+
+
+def test_script_links_the_dated_interpretation_and_keeps_it(tmp_path):
+    dataset, target = tmp_path / "datensatz", tmp_path / "backtest"
+    dataset.mkdir()
+    target.mkdir()
+    write_dataset(dataset)
+    interpretation = target / "deutung_modellvergleich.md"
+    interpretation.write_text("# Deutung\n\nStichtag: 30.11.2024\n\nEigener Text.\n", encoding="utf-8")
+    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    report = (target / "backtest_report.md").read_text(encoding="utf-8")
+    assert "Deutung zum Stichtag 30.11.2024: [deutung_modellvergleich.md](deutung_modellvergleich.md)" in report
+    assert interpretation.read_text(encoding="utf-8").endswith("Eigener Text.\n")  # never written by the script
+
+
+def test_script_compares_without_garch_for_short_series(tmp_path, capsys):
+    dataset, target = tmp_path / "datensatz", tmp_path / "backtest"
+    dataset.mkdir()
+    write_dataset(dataset, green=500)
+    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    report = (target / "backtest_report.md").read_text(encoding="utf-8")
+    assert "GARCH fehlt (die kürzeste Reihe hat 500 Renditen, GARCH braucht mehr als 500)" in report
+    assert "### GARCH-Schätzungen" not in report
+    assert "Modellvergleich ohne GARCH:" in capsys.readouterr().out
 
 
 def test_script_without_dataset_explains_what_to_run(tmp_path, capsys):

@@ -150,6 +150,15 @@ def test_baseline_improvement_is_zero(tables):
     assert (baseline["qlike_improvement"] == 0).all() and (baseline["mse_improvement"] == 0).all()
 
 
+def test_forecasts_on_the_common_days_for_plots(series, tables):
+    assert list(tables.forecasts) == [REFERENCE, PAIR, TWIN]
+    pair = tables.forecasts[PAIR]
+    assert list(pair) == [MODEL_BASELINE, MODEL_EWMA, MODEL_GARCH]
+    assert all(frame.index.equals(series[PAIR].index[10:]) for frame in pair.values())
+    expected = walk_forward(series[PAIR], EWMAVolatility(window=5)).iloc[5:]  # positions 10 to 59
+    pd.testing.assert_frame_equal(pair[MODEL_EWMA], expected)
+
+
 def test_all_models_of_a_period_share_the_days(tables):
     grouped = tables.losses.groupby(["series", "period"])
     assert (grouped["days"].nunique() == 1).all()
