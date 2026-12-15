@@ -56,6 +56,40 @@ $$
 
 Der Mittelwert wird auf null gesetzt, weil der durchschnittliche Tagesertrag gegenüber den täglichen Schwankungen gering ist. Dadurch verwenden Baseline, EWMA und GARCH dieselbe Mittelwertannahme. Der Backtest-Report weist den Normal-VaR bei 99 % in allen untersuchten Zeilen als abgelehnt aus; die historische Simulation besteht dagegen den Kupiec-Test bei der grünen Anleihe und ihrem Zwilling. Auch beim ES zeigt der Report eine Unterschätzung, allerdings nicht ausschließlich bei der Normalverteilung: Die 16 Vergleichszeilen umfassen auch die historische Simulation. Bei der grünen Anleihe auf 99-%-Niveau stehen beispielsweise 1,00 % Schätzung einem Vergleichswert von 1,12 % gegenüber. Der Report bezeichnet diesen ES-Vergleich ausdrücklich als beschreibend und nicht als statistischen Test. Der Befund spricht daher für eine zu niedrige Risikoschätzung der 250-Tage-Baseline, ohne die Normalverteilungsannahme allein als Ursache zu identifizieren.
 
+**EWMA – Exponentially Weighted Moving Average** (`volatility_models.py`, `EWMAVolatility`, `EWMA_DECAY`, ADR-0009 E7 und Betrachtete Alternativen; Tests: `tests/analysis/test_volatility_models.py`, `tests/analysis/test_backtest.py`)
+
+EWMA prognostiziert die bedingte Varianz, indem jüngere Renditebeobachtungen stärker gewichtet werden als ältere. Im Unterschied zur historischen Volatilität mit Gleichgewichtung nimmt der Einfluss vergangener Beobachtungen exponentiell ab.
+
+Die Varianzprognose für Zeitpunkt $t$ basiert auf den letzten 250 Renditebeobachtungen:
+
+$$
+\hat h_t = \sum_{i=1}^{250} w_i\, r_{t-i}^2
+$$
+
+Die Gewichte werden durch den Glättungsparameter $\lambda$ bestimmt und auf eins normiert:
+
+$$
+w_i = \frac{(1-\lambda)\,\lambda^{i-1}}{1-\lambda^{250}}
+$$
+
+EWMA rechnet mit einem bedingten Mittelwert von null, während die historische Volatilitäts-Baseline den Mittelwert des Schätzfensters abzieht. Der Unterschied ist empirisch gering: Das Verhältnis der Baseline-Varianz zur Varianz mit Mittelwert null liegt im Median bei 1,001 bis 1,002 und im Minimum bei 0,958 (Bund-Referenz, März 2003) beziehungsweise 0,975 (Anleihepaar, Juni 2022) (ADR-0009, „Betrachtete Alternativen“).
+
+Für die Modellkonfiguration wird $\lambda=0{,}94$ verwendet. Das Gewicht einer Beobachtung halbiert sich damit nach rund 11 Handelstagen:
+
+$$
+t_{1/2} = \frac{\ln(0{,}5)}{\ln(0{,}94)} \approx 11{,}2
+$$
+
+Ein niedrigerer Lambda-Wert führt zu einer schnelleren Reaktion auf neue Renditebewegungen, ein höherer Wert zu einer stärkeren Glättung. Obwohl das Modell auf 250 Beobachtungen begrenzt ist, ist der Einfluss älterer Renditen vernachlässigbar: Bei $\lambda=0{,}94$ entfällt auf alle Beobachtungen außerhalb des Fensters zusammen nur ein Gewicht von ungefähr $2\cdot10^{-7}$.
+
+EWMA reagiert auf Volatilitätsschocks, ohne dass die Gewichte laufend neu geschätzt werden müssen. Es besitzt jedoch keinen eigenständigen langfristigen Varianzparameter. In der GARCH-Darstellung entspricht diese Eigenschaft dem Grenzfall:
+
+$$
+\omega=0,\qquad \alpha+\beta=1
+$$
+
+Eine Sensitivitätsanalyse alternativer Lambda-Werte ist nach v0.1 vorgesehen (ADR-0009, offene Punkte). Die Auswahl eines Lambda-Wertes darf dabei ausschließlich anhand von Daten vor dem Auswertungszeitraum erfolgen, damit der Modellvergleich nicht durch eine Optimierung auf den Bewertungsdaten verzerrt wird.
+
 ## 4. Validierung der Prognosen
 
 **Kupiec-, Christoffersen- und Conditional-Coverage-Test** (`var_backtest.py`, ADR-0009 E2; Tests: `tests/analysis/test_var_backtest.py`)
@@ -95,3 +129,4 @@ $$
 $$
 
 Ein positiver Wert bedeutet, dass das Modell einen geringeren mittleren Verlust als die Baseline erzielt und damit besser abschneidet. Ein negativer Wert bedeutet eine Verschlechterung.
+

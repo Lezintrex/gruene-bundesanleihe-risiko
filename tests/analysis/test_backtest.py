@@ -12,9 +12,11 @@ import pandas as pd
 import pytest
 
 from climate_risk_tracker.analysis.backtest import ESTIMATION_WINDOW, HistoricalVolatility, walk_forward
+from climate_risk_tracker.analysis.volatility_models import EWMAVolatility
 
 MODELS = {
     "baseline": HistoricalVolatility,
+    "ewma": EWMAVolatility,
 }
 """Model factories by name; each call returns a fresh model (models may keep state)."""
 

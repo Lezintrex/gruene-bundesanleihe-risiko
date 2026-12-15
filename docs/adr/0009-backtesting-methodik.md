@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-30
 - **Bezug:** Issue #46
-- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1))
+- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1)), 2026-12-15 (Issue #47, Mittelwertannahme der Baseline und Zerfallsfaktor von EWMA)
 
 ## Kontext
 
@@ -138,6 +138,8 @@ Für GARCH(1,1) gilt abweichend die Ergänzung vom 03.12.2026.
 | Kupiec auf 250-Tage-Fenstern | Nicht verwendet. Die χ²-Näherung weist bei 250 Beobachtungen und 99 % eine tatsächliche Fehlerwahrscheinlichkeit 1. Art von 9,5 % statt 5 % auf. |
 | Ampel als Test | Abgelehnt. Die Basel-Ampel wird nur als beschreibender Kontext für den 99-%-VaR über 250 Handelstage ausgewiesen und ersetzt keinen statistischen Test. |
 | MSE auf der Volatilität statt auf der Varianz | Nicht verwendet. Die Bewertung erfolgt auf der Varianzskala, damit die Verlustfunktion zur verwendeten Varianzprognose und zum quadrierten Rendite-Proxy passt. |
+| Baseline mit Mittelwert null wie EWMA und GARCH | Nicht umgesetzt (15.12.2026, Issue #47). Die Baseline bleibt bei der Stichprobenvarianz mit Fenstermittelwert (E6), damit die veröffentlichten Ergebnisse aus M2 gültig bleiben. Ihre Varianz ist n/(n−1) · (m₂ − r̄²) statt m₂, mit m₂ als mittlerem Renditequadrat und r̄ als mittlerer Rendite im Fenster: um den Faktor 250/249 größer und um r̄² kleiner. Ein anhaltender Trend, steigend wie fallend, senkt die Baseline-Varianz daher systematisch. Im Datensatz mit Stichtag 30.11.2026 liegt das Verhältnis zur Varianz mit Mittelwert null im Median bei 1,001 (Bund-Referenz) und 1,002 (Anleihepaar), im Minimum bei 0,958 (Bund-Referenz, Fenster bis 10.03.2003) und 0,975 (Anleihepaar, Fenster bis 16.06.2022). Im Modellvergleich (#49) unterscheiden sich Baseline und EWMA deshalb in Gewichtung und Mittelwertannahme; der Report nennt das. |
+| EWMA mit geschätztem Zerfallsfaktor | In Version 0.1 nicht umgesetzt (15.12.2026, Issue #47). EWMA verwendet λ = 0,94 nach RiskMetrics (1996), festgelegt an einer Stelle (`EWMA_DECAY`). Der Wert ist für Tagesrenditen von Aktien und Devisen kalibriert, nicht für Bundesanleihen. Bei λ = 0,94 halbiert sich das Gewicht einer Rendite nach rund 11 Handelstagen; auf Renditen vor dem 250-Tage-Fenster (E7) entfiele zusammen ein Gewicht von 0,94²⁵⁰ ≈ 2 · 10⁻⁷. |
 | VaR als negatives Renditequantil | Nicht verwendet. VaR und ES werden als positive Verlustbeträge dargestellt, entsprechend der üblichen Risikokonvention. |
 | Annualisierte VaR- und ES-Werte | Nicht verwendet. Die Risikoprognosen und Backtests beziehen sich auf einen Handelstag. Nur die Volatilität wird für die Darstellung annualisiert. |
 
@@ -178,6 +180,7 @@ Die Auswertung muss außerdem die jeweils verwendete Stichprobe und den betracht
 
 - **Student-t-Verteilung (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Student-t-Verteilung als zusätzliche parametrische Alternative zur Normalverteilung aufgenommen werden soll. Dabei sind insbesondere die Schätzung der Freiheitsgrade und ihr Einfluss auf VaR und ES bei hohen Konfidenzniveaus zu untersuchen.
 - **Formales ES-Backtesting (nach v0.1, kein Issue):** Es ist zu prüfen, ob der Acerbi-Székely-Test bei einer erweiterten Datenbasis einen ausreichenden zusätzlichen Erkenntnisgewinn liefert.
+- **Zerfallsfaktor von EWMA an die Daten anpassen (nach v0.1, kein Issue):** Es ist zu prüfen, ob ein aus den Daten geschätztes λ die Prognosen gegenüber λ = 0,94 verbessert. Die Schätzung darf nur Daten vor dem Auswertungszeitraum verwenden, sonst fließt Information aus der Auswertung in das Modell (ADR-0008).
 - **Weitere Volatilitäts-Proxies (nach v0.1, kein Issue):** Bei Verfügbarkeit geeigneter Intraday-Daten kann geprüft werden, ob eine bessere Referenzgröße für die Bewertung von Volatilitätsprognosen verwendet werden kann.
 
 ## Folgeänderungen in diesem Pull Request
