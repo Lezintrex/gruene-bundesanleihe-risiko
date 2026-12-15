@@ -71,13 +71,14 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * Verlustfunktionen für Varianzprognosen (`src/climate_risk_tracker/analysis/losses.py`): QLIKE und MSE je Tag und Vergleich zweier Modelle auf ihren gemeinsamen Prognosetagen (ADR-0009, E4)
 * EWMA-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): exponentiell gewichtete Varianz der letzten 250 Renditen mit λ = 0,94 und Mittelwert null, im Walk-forward-Rahmen mit denselben Prognosetagen wie die Baseline (ADR-0009)
 * GARCH(1,1)-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): Schätzung mit `arch` auf wachsendem Fenster ab 500 Renditen, monatliche Neuschätzung mit täglicher Fortschreibung, Mittelwert null; nicht konvergierte Schätzungen und Randlösungen werden gezählt (ADR-0009, Ergänzung vom 03.12.2026)
+* Modellvergleich (`src/climate_risk_tracker/analysis/model_comparison.py`): Baseline, EWMA und GARCH je Reihe auf ihren gemeinsamen Prognosetagen, mit QLIKE und MSE, Normal-VaR- und ES-Backtest je Modell und GARCH-Kennzahlen (ADR-0009, Ergänzung vom 15.12.2026); die Darstellung im Report folgt in #49
 * Methodik-Dokument (`docs/methodik.md`): Zweck, Annahme und Schwäche jeder umgesetzten Methode
 * Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
 * Architekturentscheidungen ADR-0001 bis ADR-0010 und drei Spikes (Zeitreihenauswahl, Klimaindikatoren, Veröffentlichung)
 
 **Geplant**
 
-* M3 Modelle: Modellvergleich (#49), grüne Prämie (#104), Zinssensitivität (#50)
+* M3 Modelle: Modellvergleich im Report (#49), grüne Prämie (#104), Zinssensitivität (#50)
 * Release v0.1: Ergebnisse und Grenzen im README (#52), Methodik-Dokument (#53), Release (#97), Prüfung vor dem Teilen (#54)
 
 ## Projektstruktur

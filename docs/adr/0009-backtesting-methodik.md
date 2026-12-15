@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-30
 - **Bezug:** Issue #46
-- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1)), 2026-12-15 (Issue #47, Mittelwertannahme der Baseline und Zerfallsfaktor von EWMA, 2026-12-15 (Issue #48, Risikofaktor-Ansatz als offener Punkt))
+- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1)), 2026-12-15 (Issue #47, Mittelwertannahme der Baseline und Zerfallsfaktor von EWMA), 2026-12-15 (Issue #48, Risikofaktor-Ansatz als offener Punkt), 2026-12-15 (Issue #135, gemeinsame Tage im Modellvergleich)
 
 ## Kontext
 
@@ -353,6 +353,30 @@ Die Bundesbank-Reihe bietet wegen ihrer deutlich längeren Historie eine wesentl
 ### Folgeänderungen
 
 E4 und E7 erhalten je einen Hinweis auf diese Ergänzung.
+
+## Ergänzung vom 15.12.2026 (Issue #135): Gemeinsame Tage im Modellvergleich
+
+### Kontext
+
+G5 unterscheidet zwei Zeiträume: den VaR-Backtest von Baseline und EWMA ab Tag 251 und den Modellvergleich einschließlich GARCH ab Tag 501. Stünden im Modellvergleich die VaR-Ergebnisse von Baseline und EWMA ab Tag 251 neben denen von GARCH ab Tag 501, lägen in einer Tabelle Zahlen aus verschiedenen Zeiträumen nebeneinander, mit unterschiedlich vielen Tagen und anderen Marktphasen. Ein Unterschied zwischen den Modellen wäre dann nicht vom Unterschied zwischen den Zeiträumen zu trennen.
+
+### Entscheidung
+
+- Im Modellvergleich (Issues #135 und #49) werden alle Modelle einer Reihe auf ihren gemeinsamen Prognosetagen ausgewertet, für QLIKE und MSE ebenso wie für den VaR- und ES-Backtest. Gemeinsame Tage sind die Tage, an denen jedes Modell eine Prognose hat: mit GARCH ab Tag 501, ohne GARCH ab Tag 251. Für den Modellvergleich ersetzt das den ersten Punkt von G5.
+- Der Backtest der Baseline ab Tag 251 aus M2 (Issue #94) bleibt unverändert und wird weiter veröffentlicht. Ein Regressionstest hält seine Ergebnisse auf synthetischen Daten fest.
+- Je Modell werden nur Normal-VaR und -ES ausgewertet, weil sie allein σ_t brauchen. Die historische Simulation hat kein Volatilitätsmodell und bleibt im Backtest aus M2.
+- Die Bund-Referenz wird zusätzlich auf ihren eigenen Handelstagen zwischen dem ersten und dem letzten gemeinsamen Tag der grünen Anleihe ausgewertet, mit den Prognosen aus dem Lauf über ihre volle Historie (G5).
+- Die Spanne von α + β in den GARCH-Kennzahlen bezieht sich auf die verwendeten, also konvergierten Schätzungen.
+
+### Konsequenzen
+
+- Positiv: Alle Zahlen einer Reihe im Modellvergleich beziehen sich auf dieselben Tage; Unterschiede gehen auf die Modelle zurück, nicht auf den Zeitraum.
+- Negativ: Für Baseline und EWMA entfallen im Modellvergleich die Tage 251 bis 500. Beim Anleihepaar sinkt die Teststärke bei 95 % dadurch von 0,96 beziehungsweise 0,97 auf 0,92 beziehungsweise 0,93; bei 99 % bleibt sie mit 0,37 beziehungsweise 0,38 praktisch gleich (0,36 und 0,37 bei 1.338 und 1.342 Tagen), weil sich die Annahmebereiche in ganzen Überschreitungen verschieben (Tabelle „Stichproben und Teststärke“ der Ergänzung vom 03.12.2026).
+- Die Ergebnisse der Baseline im Modellvergleich weichen von denen im Backtest aus M2 ab. Der Report kennzeichnet beide Zeiträume (Issue #49).
+
+### Folgeänderungen
+
+- Kopfzeile: Eintrag unter „Geändert“.
 
 ## Quellen
 
