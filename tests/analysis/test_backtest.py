@@ -12,11 +12,12 @@ import pandas as pd
 import pytest
 
 from climate_risk_tracker.analysis.backtest import ESTIMATION_WINDOW, HistoricalVolatility, walk_forward
-from climate_risk_tracker.analysis.volatility_models import EWMAVolatility
+from climate_risk_tracker.analysis.volatility_models import EWMAVolatility, GARCHVolatility
 
 MODELS = {
     "baseline": HistoricalVolatility,
     "ewma": EWMAVolatility,
+    "garch": GARCHVolatility,
 }
 """Model factories by name; each call returns a fresh model (models may keep state)."""
 
@@ -29,6 +30,22 @@ def series(*values: float, start: str = "2024-01-01") -> pd.Series:
 def random_returns(n: int, seed: int = 13) -> pd.Series:
     """Normal returns with 0.4 % daily volatility on business days."""
     values = np.random.default_rng(seed).normal(0.0, 0.004, size=n)
+    return pd.Series(values, index=pd.bdate_range("2020-01-01", periods=n))
+
+
+def clustered_returns(n: int, seed: int = 13) -> pd.Series:
+    """GARCH(1,1) returns (alpha 0.10, beta 0.85, 0.4 % daily volatility) on business days.
+
+    Volatility clusters, so a fitted GARCH reacts to the last return; with the independent
+    ``random_returns`` it estimates alpha close to zero and ignores a changed return.
+    """
+    rng = np.random.default_rng(seed)
+    alpha, beta, variance = 0.10, 0.85, 0.004**2
+    omega = variance * (1 - alpha - beta)
+    values = np.empty(n)
+    for i in range(n):
+        values[i] = math.sqrt(variance) * rng.standard_normal()
+        variance = omega + alpha * values[i] ** 2 + beta * variance
     return pd.Series(values, index=pd.bdate_range("2020-01-01", periods=n))
 
 
@@ -151,15 +168,44 @@ def test_start_and_end_accept_strings():
     assert list(result.index) == [pd.Timestamp("2024-01-04")]
 
 
+class Gaps:
+    """Fake model without a forecast (None) on the given positions, else 1.0."""
+
+    min_history = 2
+
+    def __init__(self, *gaps: int) -> None:
+        self.gaps = set(gaps)
+
+    def forecast_variance(self, history: pd.Series, date: pd.Timestamp) -> float | None:
+        return None if len(history) in self.gaps else 1.0
+
+
+def test_days_without_forecast_are_left_out():
+    # Positions 2 to 5 get a forecast except 3 and 4: the result holds the days of 2 and 5
+    returns = series(0.01, 0.02, 0.03, 0.04, 0.05, 0.06)
+    result = walk_forward(returns, Gaps(3, 4))
+    assert list(result.index) == [returns.index[2], returns.index[5]]
+    assert result["log_return"].tolist() == [0.03, 0.06]
+
+
+def test_model_without_any_forecast():
+    with pytest.raises(ValueError, match="no forecast"):
+        walk_forward(series(0.01, 0.02, 0.03, 0.04), Gaps(2, 3))
+
+
 # --- No look-ahead (for every model in MODELS) ----------------------------------------
 
 
 @pytest.mark.parametrize("make_model", MODELS.values(), ids=MODELS.keys())
-@pytest.mark.parametrize("cut", [250, 251, 400, 598])
-def test_changing_returns_from_t_keeps_forecasts_up_to_t(make_model, cut):
+@pytest.mark.parametrize("offset", [0, 1, 150, 348])
+def test_changing_returns_from_t_keeps_forecasts_up_to_t(make_model, offset):
     # Returns from position `cut` on are replaced; forecasts up to and including that day must stay,
     # the forecast for the next day must change (otherwise the test could not fail).
-    returns = random_returns(600)
+    # `cut` counts from the first forecast, so every model is tested on its own first days
+    # (baseline and EWMA: positions 250, 251, 400, 598 of 600; GARCH: 500, 501, 650, 848 of 850).
+    first = make_model().min_history
+    cut = first + offset
+    returns = clustered_returns(first + 350)
     changed = returns.copy()
     changed.iloc[cut:] = changed.iloc[cut:] * 10 + 0.01
     before = walk_forward(returns, make_model())

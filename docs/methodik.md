@@ -90,6 +90,26 @@ $$
 
 Eine Sensitivitätsanalyse alternativer Lambda-Werte ist nach v0.1 vorgesehen (ADR-0009, offene Punkte). Die Auswahl eines Lambda-Wertes darf dabei ausschließlich anhand von Daten vor dem Auswertungszeitraum erfolgen, damit der Modellvergleich nicht durch eine Optimierung auf den Bewertungsdaten verzerrt wird.
 
+**GARCH(1,1) – Generalized Autoregressive Conditional Heteroskedasticity** (volatility_models.py, GARCHVolatility, estimate_garch, ADR-0009, Ergänzung vom 03.12.2026, G1–G7; Tests: tests/analysis/test_volatility_models.py, tests/analysis/test_backtest.py)
+
+GARCH(1,1) prognostiziert die bedingte Varianz anhand vergangener Renditeschocks und der vorherigen Varianzschätzung:
+
+$$
+h_t = \omega + \alpha\,r_{t-1}^{2} + \beta\,h_{t-1}
+$$
+
+Dabei beschreibt $\alpha$ den Einfluss des letzten Renditeschocks und $\beta$ das Fortwirken der vorherigen Varianz. Die Summe $\alpha+\beta$ wird als Persistenz bezeichnet: Je näher sie an eins liegt, desto langsamer klingt der Einfluss eines Schocks ab. Anders als EWMA besitzt GARCH bei $\alpha+\beta<1$ ein langfristiges Varianzniveau, zu dem die Prognose zurückkehrt:
+
+$$
+\bar h = \frac{\omega}{1-\alpha-\beta}
+$$
+
+Die Parameter $\omega$, $\alpha$ und $\beta$ werden durch Maximum-Likelihood-Schätzung mit der Python-Bibliothek arch bestimmt. Verwendet werden eine Nullannahme für den bedingten Mittelwert und normalverteilte Innovationen. Die erste Schätzung erfolgt nach 500 Renditebeobachtungen, um bei kleinen Stichproben unzuverlässige Schätzungen zu vermeiden (Hwang und Valls Pereira, 2006); danach wächst das Schätzfenster. Die Parameter werden am ersten Handelstag jedes Monats neu geschätzt, die Varianz dazwischen täglich fortgeschrieben. Renditen werden für die Schätzung mit 100 skaliert und die Prognose anschließend durch $10^4$ zurückskaliert. Bei nicht konvergierten Schätzungen werden die zuletzt konvergierten Parameter weiterverwendet; Randlösungen werden dagegen verwendet und gezählt. Alle Schätzungen berücksichtigen ausschließlich Renditen bis zum jeweiligen Prognosezeitpunkt $t-1$ (ADR-0008).
+
+Beim lokalen Abgleich bis zum 30.11.2026 entstanden für die Bundesbank-Referenzreihe 6.941 Prognosen aus 328 Schätzungen. Für die grüne Bundesanleihe waren es 1.088 Prognosen aus 52 Schätzungen, für den konventionellen Zwilling 1.092 Prognosen aus ebenfalls 52 Schätzungen. Bei der Bundesbank-Referenz lag $\alpha+\beta$ zwischen 0,969 und 0,999, ohne Randlösungen. Beim Anleihepaar lag der Wert durchgehend nahe eins (grüne Anleihe: 0,994–1,000; Zwilling: 0,995–1,000), in 15 beziehungsweise 16 von 52 Schätzungen über der Randgrenze von 0,999. Bei der grünen Anleihe wurden 15 Randlösungen erfasst, darunter eine nicht konvergierte Schätzung; 14 Randlösungen wurden tatsächlich verwendet. Beim Zwilling waren es 16 Randlösungen. Die hohe geschätzte Persistenz beim Anleihepaar ist vorsichtig zu interpretieren: Verschiebungen des Varianzniveaus können im GARCH-Modell eine scheinbar hohe Persistenz erzeugen (Lamoureux und Lastrapes, 1990).
+
+Weitere Grenzen sind die angenommene Normalverteilung und die geringe Zahl von 52 Schätzungen beim Anleihepaar. Eine Student-t-Verteilung ist nach v0.1 zu prüfen (ADR-0009, offene Punkte). Als weitere Erweiterung ist ein Risikofaktor-Ansatz vorgesehen (ADR-0009, offene Punkte), der die Zinsänderungsvolatilität mit der aktuellen Duration verbindet und damit die veränderliche Zinssensitivität der Anleihen berücksichtigt.
+
 ## 4. Validierung der Prognosen
 
 **Kupiec-, Christoffersen- und Conditional-Coverage-Test** (`var_backtest.py`, ADR-0009 E2; Tests: `tests/analysis/test_var_backtest.py`)

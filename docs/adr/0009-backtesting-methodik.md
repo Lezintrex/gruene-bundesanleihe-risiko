@@ -3,7 +3,7 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-30
 - **Bezug:** Issue #46
-- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1)), 2026-12-15 (Issue #47, Mittelwertannahme der Baseline und Zerfallsfaktor von EWMA)
+- **Geändert:** 2026-12-01 (Stichproben und Teststärke für die neuen Reihen, ADR-0010), 2026-12-03 (Issue #117, Status angenommen), 2026-12-03 (Issue #95, Schätzfenster und Schätzrhythmus für GARCH(1,1)), 2026-12-15 (Issue #47, Mittelwertannahme der Baseline und Zerfallsfaktor von EWMA, 2026-12-15 (Issue #48, Risikofaktor-Ansatz als offener Punkt))
 
 ## Kontext
 
@@ -348,6 +348,7 @@ Die Bundesbank-Reihe bietet wegen ihrer deutlich längeren Historie eine wesentl
 - **Alternatives Schätzfenster oder Modell mit veränderlichem Varianzniveau (nach v0.1, kein Issue):** Es kann später geprüft werden, ob ein rollierendes Fenster oder ein Modell mit expliziter Berücksichtigung von Veränderungen des Varianzniveaus die Interpretation der Persistenz verbessert.
 - **Student-t-Verteilung (nach v0.1, kein Issue):** Die Verteilung bleibt zurückgestellt, bis die Schätzung der Freiheitsgrade methodisch festgelegt ist.
 - **Diebold-Mariano-Test (nach v0.1, kein Issue):** Ein formaler Test der Prognosegüte verschiedener Varianzmodelle bleibt offen.
+- **Risikofaktor statt Kursreihe (nach v0.1, kein Issue):** Das Anleihepaar hat eine feste Fälligkeit. Mit sinkender Restlaufzeit sinken Duration und Volatilität, die Varianz der Kursrenditen ist also nicht stationär; GARCH(1,1) unterstellt dagegen eine konstante langfristige Varianz. Die Persistenz nahe eins beim Anleihepaar im lokalen Abgleich vom 30.11.2026 passt dazu, die Bund-Referenz mit konstanter Laufzeit zeigt sie nicht; ein Beleg für die Ursache ist das nicht. Zu prüfen ist, statt der Kursreihe den Risikofaktor zu modellieren: die Volatilität der täglichen Änderung der 5-Jahres-Rendite (Bund-Referenz) mit Baseline, EWMA und GARCH prognostizieren und mit der aktuellen Duration der Anleihe auf einen Verlust skalieren (σ_Rendite,t ≈ D_t · σ_Δy,t), anschließend im bestehenden Backtest mit der direkten Kursmodellierung vergleichen. Später kann der Risikofaktor mit den Svensson-Parametern der Bundesbank auf die Restlaufzeit der Anleihe statt auf fünf Jahre gelegt werden. Vor Beginn ist ein eigenes ADR nötig.
 
 ### Folgeänderungen
 

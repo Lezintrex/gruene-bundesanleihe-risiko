@@ -11,6 +11,10 @@ A model is any object with
   the returns up to the day before ``date``. ``date`` itself is known in advance (it is a
   calendar date, not data); a model can use it to decide when to re-estimate (GARCH, #48).
 
+- ``None`` means "no forecast for this day"; the frame leaves the day out of the result.
+  GARCH returns ``None`` while no converged estimate exists (ADR-0009, amendment of
+  03.12.2026, G4).
+
 The first model is the baseline ``HistoricalVolatility``. EWMA (#47) and GARCH (#48) follow
 the same interface. VaR and ES come from the variance forecast with ``risk.py`` (#12).
 """
@@ -34,7 +38,7 @@ class VolatilityModel(Protocol):
     @property
     def min_history(self) -> int: ...
 
-    def forecast_variance(self, history: pd.Series, date: pd.Timestamp) -> float: ...
+    def forecast_variance(self, history: pd.Series, date: pd.Timestamp) -> float | None: ...
 
 
 @dataclass(frozen=True)
@@ -74,6 +78,8 @@ def walk_forward(
 
     The forecast for the return at position i uses only the returns at positions 0 to i-1.
     The first forecast is at position ``model.min_history``.
+    The first forecast is at position ``model.min_history``. Days for which the model gives
+    ``None`` are left out of the result (no forecast, see the module docstring).
 
     ``start`` and ``end`` restrict the evaluation days t (both inclusive). The history before
     ``start`` is still used for estimation, so a series with a long history can be evaluated
@@ -94,8 +100,7 @@ def walk_forward(
     Raises:
         TypeError: ``returns`` is not a Series with a DatetimeIndex.
         ValueError: Invalid series, not more returns than ``model.min_history``, ``start``
-            after ``end``, no forecast day between ``start`` and ``end``, or a forecast that
-            is not a finite number >= 0.
+            after ``end``, no forecast day between ``start`` and ``end``, a forecast that is neither None nor a finite number >= 0
     """
     _check(returns)
     first = model.min_history
@@ -106,22 +111,27 @@ def walk_forward(
     if start is not None and end is not None and start > end:
         raise ValueError(f"start {start.date()} is after end {end.date()}")
 
-    dates = returns.index[first:]
-    variances = []
-    for position, date in enumerate(dates, start=first):
+    dates, observed, variances = [], [], []
+    for position in range(first, len(returns)):
+        date = returns.index[position]
         variance = model.forecast_variance(returns.iloc[:position], date)
+        if variance is None:
+            continue
         if not (math.isfinite(variance) and variance >= 0):
             raise ValueError(f"model gave the variance {variance} for {date.date()}; must be finite and >= 0")
+        dates.append(date)
+        observed.append(returns.iloc[position])
         variances.append(variance)
 
     result = pd.DataFrame(
-        {"log_return": returns.iloc[first:].to_numpy(), "variance": variances},
+        {"log_return": observed, "variance": variances},
         index=pd.DatetimeIndex(dates, name="date"),
     )
     result["sigma"] = np.sqrt(result["variance"])
     result = result.loc[start:end]
     if result.empty:
-        raise ValueError(f"no forecast day between {start} and {end}; first forecast is for {dates[0].date()}")
+        first_day = f"first forecast is for {dates[0].date()}" if dates else "the model gave no forecast"
+        raise ValueError(f"no forecast day between {start} and {end}; {first_day}")
     return result
 
 
