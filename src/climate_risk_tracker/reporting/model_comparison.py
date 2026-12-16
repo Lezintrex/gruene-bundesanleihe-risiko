@@ -178,15 +178,16 @@ def comparison_figure(forecasts: dict[str, pd.DataFrame], *, title: str, source:
     return fig
 
 
-def interpretation_note(path: Path, cutoff: pd.Timestamp) -> str:
+def interpretation_note(path: Path, cutoff: pd.Timestamp, *, missing: str = "Zum Modellvergleich gibt es noch keine Deutung.") -> str:
     """Line on the separately kept, dated interpretation (``INTERPRETATION_FILE``).
 
     The interpretation is written by hand and holds a line ``Stichtag: DD.MM.YYYY``. The
-    report links it and warns if its cutoff differs from the cutoff of the numbers.
+    report links it and warns if its cutoff differs from the cutoff of the numbers. Also
+    used by the report on the green premium (#104), with its own ``missing`` text.
     """
     link = f"[{path.name}]({path.name})"
     if not path.exists():
-        return "Zum Modellvergleich gibt es noch keine Deutung."
+        return missing
     match = _CUTOFF_LINE.search(path.read_text(encoding="utf-8"))
     if match is None:
         return f"**Achtung:** Die Deutung in {link} nennt keinen Stichtag. Sie ist zu prüfen und zu datieren."

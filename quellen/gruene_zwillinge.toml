@@ -1,0 +1,76 @@
+# Grüne Bundeswertpapiere und ihre konventionellen Zwillinge (ADR-0010, Ergänzung vom 03.12.2026, R2; Issue #104)
+# Grüne Papiere: Deutsche Finanzagentur, Umlaufende Grüne Bundeswertpapiere (Abruf 04.12.2026);
+#   die fällige Bobl/g 2025 aus dem Rahmenwerk für Grüne Bundeswertpapiere 2026, Tabelle 1.
+# Zwillinge: in den Bundesbank-Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“
+#   über gleichen Kupon und gleiche Fälligkeit bestimmt (Prüfung vom 15.12.2026, je grünem Papier genau ein Zwilling).
+# Kupon in Prozent. Beim Einlesen werden Kupon und Fälligkeit beider Papiere gegen die Monatsdateien geprüft.
+
+[[paar]]
+name = "Bobl/g 2025"
+gruen = "DE0001030716"
+zwilling = "DE0001141828"
+kupon = 0.00
+faelligkeit = 2025-10-10
+
+[[paar]]
+name = "Bobl/g 2027"
+gruen = "DE0001030740"
+zwilling = "DE0001141869"
+kupon = 1.30
+faelligkeit = 2027-10-15
+
+[[paar]]
+name = "Bobl/g 2029"
+gruen = "DE000BU35025"
+zwilling = "DE000BU25026"
+kupon = 2.10
+faelligkeit = 2029-04-12
+
+[[paar]]
+name = "Bund/g 2030"
+gruen = "DE0001030708"
+zwilling = "DE0001102507"
+kupon = 0.00
+faelligkeit = 2030-08-15
+
+[[paar]]
+name = "Bund/g 2031"
+gruen = "DE0001030732"
+zwilling = "DE0001102564"
+kupon = 0.00
+faelligkeit = 2031-08-15
+
+[[paar]]
+name = "Bund/g 2033"
+gruen = "DE000BU3Z005"
+zwilling = "DE000BU2Z007"
+kupon = 2.30
+faelligkeit = 2033-02-15
+
+[[paar]]
+name = "Bund/g 2035"
+gruen = "DE000BU3Z047"
+zwilling = "DE000BU2Z049"
+kupon = 2.50
+faelligkeit = 2035-02-15
+
+[[paar]]
+name = "Bund/g 2041"
+gruen = "DE000BU3F007"
+zwilling = "DE000BU2F009"
+kupon = 2.60
+faelligkeit = 2041-05-15
+
+[[paar]]
+name = "Bund/g 2050"
+gruen = "DE0001030724"
+zwilling = "DE0001102481"
+kupon = 0.00
+faelligkeit = 2050-08-15
+
+[[paar]]
+name = "Bund/g 2053"
+gruen = "DE0001030757"
+zwilling = "DE0001102614"
+kupon = 1.80
+faelligkeit = 2053-08-15

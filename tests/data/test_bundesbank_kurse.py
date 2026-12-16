@@ -120,6 +120,8 @@ def test_reads_requested_isins_sorted_by_date_and_isin(tmp_path):
             "price": [89.28, 89.25, 89.26, 89.23],
             "dirty_price": [89.28, 89.25, 89.26, 89.23],
             "yield_pct": [3.046823, 3.05599, 3.055183, 3.064359],
+            "coupon": [0.0, 0.0, 0.0, 0.0],
+            "maturity": pd.to_datetime(["2030-08-15"] * 4),
         }
     )
     pd.testing.assert_frame_equal(result, expected)
@@ -148,7 +150,7 @@ def test_no_requested_isin_gives_empty_frame_with_columns(tmp_path):
     result = read_month_file(path, [GREEN])
 
     assert result.empty
-    assert list(result.columns) == ["date", "isin", "price", "dirty_price", "yield_pct"]
+    assert list(result.columns) == ["date", "isin", "price", "dirty_price", "yield_pct", "coupon", "maturity"]
 
 
 def test_coupon_bond_may_have_accrued_interest(tmp_path):
@@ -214,6 +216,25 @@ def test_rejects_value_that_is_not_a_number(tmp_path, price):
         read_month_file(path, [GREEN])
 
 
+def test_reads_coupon_and_maturity_of_coupon_bond(tmp_path):
+    row = (OTHER, 1.3, "OBL 1.3 10/15/27 186", datetime(2027, 10, 15), "0/11", 19, 98.477, 2.956548, 98.548)
+    path = write_month_file(tmp_path / "m.xlsx", {"02.11.2026": [row]})
+
+    result = read_month_file(path, [OTHER])
+
+    assert result.loc[0, "coupon"] == pytest.approx(1.3)
+    assert result.loc[0, "maturity"] == pd.Timestamp("2027-10-15")
+
+
+@pytest.mark.parametrize("maturity", ["15/08/2030", None, 47710])
+def test_rejects_maturity_that_is_not_a_date(tmp_path, maturity):
+    row = (GREEN, 0, "TEST", maturity, "3/9", 11, 89.28, 3.04, 89.28)
+    path = write_month_file(tmp_path / "m.xlsx", {"02.11.2026": [row]})
+
+    with pytest.raises(BundesbankFormatError, match=f"maturity of {GREEN} is not a date"):
+        read_month_file(path, [GREEN])
+
+
 def test_rejects_zero_coupon_bond_with_accrued_interest(tmp_path):
     path = write_month_file(tmp_path / "m.xlsx", {"02.11.2026": [bond(GREEN, 89.28, 3.04, dirty=89.30)]})
 
@@ -249,6 +270,8 @@ def test_reads_old_layout_with_isin_in_three_cells(tmp_path):
             "price": [103.1, 103.2, 103.0],
             "dirty_price": [103.1, 103.2, 103.0],
             "yield_pct": [-0.45, -0.47, -0.44],
+            "coupon": [0.0, 0.0, 0.0],
+            "maturity": pd.to_datetime(["2030-08-15"] * 3),
         }
     )
     pd.testing.assert_frame_equal(result, expected)
@@ -261,6 +284,15 @@ def test_old_layout_restores_leading_zeros_of_wkn_stored_as_number(tmp_path):
     result = read_month_file(path, ["DE0000123456"])
 
     assert result["isin"].tolist() == ["DE0000123456"]
+
+
+@pytest.mark.parametrize("maturity", ["2030-08-15", "15.08.30", None])
+def test_old_layout_rejects_maturity_that_is_not_a_date(tmp_path, maturity):
+    row = ("DE000", "103070", 8, 0, "TEST", maturity, "3 / 9", 10, 99.0, 0.1, 99.0)
+    path = write_old_month_file(tmp_path / "m.xlsx", {"02.09.2020": [row]})
+
+    with pytest.raises(BundesbankFormatError, match=f"maturity of {GREEN} is not a date"):
+        read_month_file(path, [GREEN])
 
 
 def test_old_layout_accepts_wkn_and_check_digit_as_text(tmp_path):
@@ -521,3 +553,4 @@ def test_load_prices_reads_across_the_change_of_layout(tmp_path):
     assert len(result.prices) == 4
     assert result.gaps.empty
     assert list(result.summary()["days"]) == [2, 2]
+    assert result.prices["maturity"].unique().tolist() == [pd.Timestamp("2030-08-15")]

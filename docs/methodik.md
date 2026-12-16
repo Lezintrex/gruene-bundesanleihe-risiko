@@ -150,3 +150,33 @@ $$
 
 Ein positiver Wert bedeutet, dass das Modell einen geringeren mittleren Verlust als die Baseline erzielt und damit besser abschneidet. Ein negativer Wert bedeutet eine Verschlechterung.
 
+## 6. Grüne Prämie (M3)
+
+**Renditedifferenz grüner Bundeswertpapiere zu ihren Zwillingen** (`green_premium.py`, `green_premium`, `check_pairs`, `premium`; Zuordnung `quellen/gruene_zwillinge.toml`; ADR-0010 E4, Ergänzungen vom 03.12. und 15.12.2026; Tests: `tests/analysis/test_green_premium.py`, `tests/data/test_green_twins.py`)
+
+$$
+\text{Prämie}_t =
+\left(y^{\text{grün}}_t-y^{\text{Zwilling}}_t\right)\cdot 100
+$$
+
+**Zweck**
+
+Die Renditedifferenz misst den Renditeabstand zwischen einer grünen Bundesanleihe und ihrer konventionellen Zwillingsanleihe in Basispunkten. Ein negativer Wert bedeutet, dass die grüne Anleihe eine niedrigere Rendite aufweist; dies wird als grüne Prämie bezeichnet.
+
+Der Vergleich erfolgt zwischen Zwillingen desselben Emittenten mit gleichem Kupon und gleicher Fälligkeit. Damit sind Kredit-, Zins- und Laufzeitrisiko möglichst weitgehend vergleichbar. Renditen werden mit Renditen verglichen, nicht Kurse mit Kursen. Dadurch lässt sich die Differenz auch über Paare mit unterschiedlichen Kupons und Laufzeiten hinweg vergleichen. Außerdem entspricht die Renditedifferenz der in der Literatur verwendeten Messgröße. Der gleiche Kupon geht in beide Renditeberechnungen ein und wird so nicht als eigener Unterschied ausgewertet.
+
+**Annahme**
+
+Beide Renditen beruhen auf den Referenzkursen der Bundesbank um die Mittagszeit desselben Handelstags. Damit beziehen sich die Werte auf denselben Bewertungszeitpunkt und dieselbe Datenquelle. Die Zwillingspaare werden anhand von Kupon und Fälligkeit bestimmt. Ihre Zuordnung erfolgt über die ISINs in `quellen/gruene_zwillinge.toml`; Kupon und Fälligkeit werden beim Einlesen geprüft. Fehlende oder widersprüchliche Zuordnungen führen zu einem Fehler, bei dem das Skript abbricht.
+
+**Ein-Jahres-Grenze**
+
+Ein Beobachtungstag wird aus den Kennzahlen ausgeschlossen, wenn er nach dem Datum liegt, das sich aus der Fälligkeit abzüglich eines Kalenderjahres ergibt. Bei genau einem Jahr Restlaufzeit bleibt der Tag eingeschlossen. Die betroffenen Tage werden weiterhin gezählt, im Report ausgewiesen und im Zeitverlauf grau dargestellt; sie gehen lediglich nicht in die Kennzahlen ein.
+
+Bei sehr kurzen Restlaufzeiten reagiert die berechnete Rendite stärker auf Kursänderungen. Zudem können Geldmarkteffekte und die abnehmende Duration den Vergleich beeinflussen. Die Grenze ist vor der Auswertung einheitlich festgelegt, damit sie nicht nachträglich anhand der Ergebnisse gewählt wird.
+
+**Schwäche**
+
+Auch bei gleichem Emittenten, Kupon und gleicher Fälligkeit können sich die Zwillinge in Liquidität und Emissionsvolumen unterscheiden. Unterschiede in der Nachfrage nach sicheren und liquiden Papieren sowie in der Nutzung als Sicherheit können ebenfalls die Renditedifferenz beeinflussen. Die Prämie ist deshalb kein isoliertes Maß für die Zahlungsbereitschaft für grüne Anleihen.
+
+Laufzeit und Beobachtungszeitraum verändern sich teilweise gleichzeitig. Ein beobachteter Zusammenhang zwischen Restlaufzeit und Prämie lässt sich daher nicht eindeutig als Laufzeiteffekt interpretieren. Außerdem enthält die Quelle bekannte Fehler mit vertauschten Werten zwischen grünem Papier und Zwilling. Diese werden in Issue #138 beim Einlesen anhand einer dokumentierten Fehlerliste korrigiert; bis dahin können einzelne Tageswerte und Extremwerte betroffen sein.

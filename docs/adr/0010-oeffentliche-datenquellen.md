@@ -7,7 +7,7 @@
 - **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
 - **Macht gegenstandslos:** ADR-0007
 - **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
-- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1); 2026-12-15 (Issue #104, Zwillinge, Fälligkeit, Rundungen und Fehler in der Quelle)
 
 ## Kontext
 
@@ -433,6 +433,50 @@ VaR, ES, Backtest und Modellvergleich bleiben bei den drei Reihen aus der Tabell
 - **E4:** Hinweis auf diese Ergänzung.
 - **Offene Punkte:** Paar 2050 als zweite grüne Risikoreihe.
 - **Issues (außerhalb dieses Pull Requests):** #104 wird auf alle Zwillingspaare erweitert; #94, #49 und #52 nennen die Rollen der Reihen.
+
+## Ergänzung vom 15.12.2026 (Issue #104): Umsetzung der grünen Prämie
+
+### Kontext
+
+Die Ergänzung R2 vom 03.12.2026 hatte für die Berechnung der grünen Prämie noch drei Punkte offengelassen: die ISINs der konventionellen Zwillingsanleihen, die Verfügbarkeit der Fälligkeit in den Monatsdateien und die tatsächlich verfügbare Genauigkeit der Renditewerte. Insbesondere stand die Verwendung der Fälligkeit noch unter dem Vorbehalt, dass die jeweilige Monatsdatei sie enthält.
+
+Zur Klärung wurde am 15.12.2026 ein Prüfskript über alle 75 verfügbaren Monatsdateien ausgeführt. Damit wurden die Zuordnung der grünen Anleihen zu ihren Zwillingen, die Verfügbarkeit der Stammdaten und die Genauigkeit der Renditewerte über den gesamten Datenbestand geprüft.
+
+### Befunde
+
+Die Fälligkeit ist in allen Monatsdateien vorhanden und lesbar. Bis einschließlich Juni 2026 liegt sie als Text vor, ab Juli 2026 als Datumswert. Der Wechsel des Zelltyps verhindert die Verwendung nicht.
+
+Die Zwillingspaare lassen sich anhand von gleichem Kupon und gleicher Fälligkeit bestimmen. Die Bezeichnung allein ist dafür nicht ausreichend: „Bund 21 Green“ wird beispielsweise sowohl für das Paar 2031 als auch für das Paar 2050 verwendet. Die festgelegte Zuordnung der Paare wird deshalb über die ISINs dokumentiert.
+
+Kupon und Fälligkeit aller zehn grünen Papiere stimmen mit der Tabelle in R2 überein. Bei keinem der 20 verwendeten Papiere gibt es eine Lücke zwischen der ersten und der letzten Notierung. Die Bobl/g 2025 ist bis einschließlich 07.10.2025 enthalten.
+
+Die Rendite wird im Tabellenblatt mit dem Zellformat 0.00 in Prozent angezeigt. Die Anzeige ist damit auf zwei Nachkommastellen in Prozent beziehungsweise auf ganze Basispunkte gerundet. Die gespeicherten Werte enthalten jedoch meist sechs oder mehr Nachkommastellen. Für die Berechnung steht damit eine höhere Genauigkeit zur Verfügung, als die Tabellenanzeige erkennen lässt.
+
+Bei der Prüfung wurde außerdem ein Fehler in den Quelldaten festgestellt: Am 13.07.2026 sind bei mehreren Anleihepaaren Werte zwischen den Zeilen des grünen Papiers und seines konventionellen Zwillings vertauscht. Ein vergleichbarer Fehler tritt bei der Bobl/g 2025 am 30.04.2025 auf. Betroffen sind jeweils unter anderem die Renditewerte. Der Fehler wirkt sich auch auf die Tagesrenditen des Anleihepaars 2030 aus.
+
+### Entscheidung
+
+Die Zuordnung der grünen Bundeswertpapiere zu ihren konventionellen Zwillingen wird zentral in `quellen/gruene_zwillinge.toml` gepflegt. Die Zwillingspaare werden anhand von Kupon und Fälligkeit bestimmt; die festgelegte Zuordnung wird über die ISINs dokumentiert. Die Bezeichnung eines Wertpapiers ist kein eindeutiger Identifikator.
+
+Beim Einlesen werden die Zuordnungen gegen die Tagesdaten geprüft. Für beide Papiere eines Paars müssen die erwarteten Datensätze vorhanden und eindeutig sein. Kupon und Fälligkeit müssen übereinstimmen. Die Fälligkeit wird unabhängig davon verarbeitet, ob sie in der Quelldatei als Text oder als Datum gespeichert ist. Eine fehlende oder widersprüchliche Zuordnung führt zu einem Fehler; das Skript bricht in diesem Fall ab.
+
+In die Auswertung gehen die gespeicherten Renditewerte ein, nicht die auf ganze Basispunkte gerundete Anzeige. Die Berechnung erfolgt damit mit der verfügbaren Quelldatengenauigkeit.
+
+Ein Beobachtungstag wird aus den Kennzahlen ausgeschlossen, wenn er nach dem Datum liegt, das sich aus der Fälligkeit abzüglich eines Kalenderjahres ergibt. Bei genau einem Jahr Restlaufzeit bleibt der Tag eingeschlossen. Die betroffenen Tage werden weiterhin gezählt, im Report ausgewiesen und im Zeitverlauf grau dargestellt. Sie gehen lediglich nicht in die Kennzahlen ein. Die Grenze wird einheitlich auf alle Paare angewendet.
+
+Der erkannte Quellenfehler wird in Issue #104 dokumentiert, aber nicht durch eine manuelle Änderung der Quelldateien behoben. Die Quelldateien bleiben unverändert. Die Korrektur erfolgt separat in Issue #138 beim Einlesen anhand einer dokumentierten Liste bekannter Fehler. Bis zu dieser Korrektur können einzelne Tageswerte und Extremwerte durch vertauschte Werte zwischen grünem Papier und Zwilling verfälscht sein.
+
+### Konsequenzen
+
+Die zentrale ISIN-Zuordnung macht die Paarbildung reproduzierbar und verhindert, dass gleichlautende oder uneindeutige Bezeichnungen zu falschen Zuordnungen führen. Die Prüfung beim Einlesen erkennt fehlende, doppelte oder in ihren Stammdaten widersprüchliche Paare und bricht bei solchen Fehlern ab. Die Verwendung der gespeicherten Renditewerte vermeidet zusätzliche Rundungsfehler durch die formatierte Tabellenanzeige.
+
+Die Ein-Jahres-Grenze wird ausschließlich bei der Berechnung der Kennzahlen angewendet. Die ausgeschlossenen Tage bleiben im Report und im Zeitverlauf sichtbar. Die Lösung erfordert die Pflege der Zuordnungstabelle und der dokumentierten Fehlerliste. Solange die Korrektur aus Issue #138 noch nicht umgesetzt ist, können insbesondere einzelne Tageswerte und Extremwerte durch vertauschte Werte zwischen grünem Papier und Zwilling verfälscht sein.
+
+### Folgeänderungen
+
+Der in R2 vom 03.12.2026 formulierte Vorbehalt zur Verfügbarkeit der Fälligkeit ist überholt: Die Prüfung über alle 75 Monatsdateien hat bestätigt, dass die Fälligkeit durchgehend vorhanden und lesbar ist.
+
+Die Korrektur der bekannten Quellenfehler bleibt als Folgearbeit in Issue #138 offen.
 
 ## Quellen
 

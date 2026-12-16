@@ -11,6 +11,10 @@ recognised by the position of the header cell "ISIN":
   column B, the ISIN split into three cells (A to C), the coupon in column D without a
   header, and the date of the prices in the header of the price column.
 
+Both layouts have a column "Fälligkeit": a date since July 2026, a text "DD.MM.YYYY" before.
+Coupon and maturity are returned with the prices, so that the green premium can check the
+assignment of green securities to their twins (issue #104).
+
 Prices are the Bundesbank reference prices fixed around midday. The files are public, but
 they are downloaded, not committed (ADR-0010).
 """
@@ -29,8 +33,7 @@ from openpyxl import load_workbook
 
 from climate_risk_tracker.data.bundesbank_download import DEFAULT_TIMEOUT, MonthFile, download_month_files
 
-COLUMNS = ("date", "isin", "price", "dirty_price", "yield_pct")
-
+COLUMNS = ("date", "isin", "price", "dirty_price", "yield_pct", "coupon", "maturity")
 # The twin pair of ADR-0010: green Federal bond 0 % 15.08.2030 and its conventional twin.
 GREEN_BOND = "DE0001030708"
 TWIN_BOND = "DE0001102507"
@@ -43,6 +46,7 @@ _HEADER = {
     "price": "Kurs",
     "yield_pct": "Rendite in %",
     "dirty_price": "Kurs plus Stückzinsen",
+    "maturity": "Fälligkeit",
 }
 _TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{4})\s*$")
 
@@ -50,7 +54,15 @@ _TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{4})\s*$")
 # with "ISIN" in column B, the ISIN split into three cells (A to C: "DE000", the former
 # six-digit WKN, check digit), the coupon in column D without a header, and the date of
 # the prices in the third header row of the price column.
-_OLD_HEADER = {"name": "Bezeichnung", "price": "Kurs vom", "yield_pct": "Rendite in %", "dirty_price": "Kurs plus Stückzinsen"}
+_OLD_HEADER = {
+    "name": "Bezeichnung",
+    "price": "Kurs vom",
+    "yield_pct": "Rendite in %",
+    "dirty_price": "Kurs plus Stückzinsen",
+    "maturity": "Fälligkeit",
+}
+_MATURITY_TEXT = re.compile(r"\d{2}\.\d{2}\.\d{4}")
+# layout until June 2026: maturity as text_OLD_TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{2})\s*$")
 _OLD_TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{2})\s*$")
 _OLD_ISIN_COLUMNS = (0, 1, 2)
 _OLD_ISIN_WIDTHS = (5, 6, 1)
@@ -79,10 +91,10 @@ ZERO_COUPON_TOLERANCE = 1e-9
 class BundesbankFormatError(Exception):
     """The monthly file does not have the expected structure.
 
-    Raised for: a worksheet name that is not a date, a title whose date differs from
+        Raised for: a worksheet name that is not a date, a title whose date differs from
     the worksheet name, a missing header row or column, a value of a requested ISIN that
-    is not a number, a zero-coupon bond whose price differs from the price with accrued
-    interest, or an ISIN that occurs twice on one day.
+    is not a number, a maturity that is not a date, a zero-coupon bond whose price differs
+    from the price with accrued interest, or an ISIN that occurs twice on one day.
     """
 
 
@@ -99,8 +111,9 @@ def read_month_file(path: str | Path, isins: Iterable[str]) -> pd.DataFrame:
 
     Returns:
         DataFrame with columns ``date``, ``isin``, ``price`` (clean price in percent of
-        par), ``dirty_price`` (price plus accrued interest) and ``yield_pct`` (yield in
-        percent), sorted by date and ISIN. Empty if no requested ISIN occurs.
+        par), ``dirty_price`` (price plus accrued interest), ``yield_pct`` (yield in
+        percent), ``coupon`` (in percent) and ``maturity`` (date), sorted by date and ISIN.
+        Empty if no requested ISIN occurs.
 
     Raises:
         ValueError: If no ISIN is given.
@@ -204,6 +217,7 @@ def _read_workbook(path: Path, wanted: set[str]) -> tuple[pd.DataFrame, list[pd.
 
     result = pd.DataFrame(rows, columns=list(COLUMNS))
     result["date"] = pd.to_datetime(result["date"])
+    result["maturity"] = pd.to_datetime(result["maturity"])
     duplicates = result[result.duplicated(["date", "isin"], keep=False)]
     if not duplicates.empty:
         pairs = sorted({(d.date().isoformat(), i) for d, i in zip(duplicates["date"], duplicates["isin"], strict=True)})
@@ -228,11 +242,11 @@ class _Layout:
     first_row: int
     isin_columns: tuple[int, ...]
     isin_widths: tuple[int, ...]
-    columns: dict[str, int]  # coupon, price, dirty_price, yield_pct
+    columns: dict[str, int]  # coupon, price, dirty_price, yield_pct, maturity
 
 
 def _read_sheet(name: str, rows: list[tuple], wanted: set[str]) -> tuple[pd.Timestamp, list[tuple]]:
-    """Day of the worksheet and rows (date, isin, price, dirty_price, yield_pct) of the wanted ISINs."""
+    """Day of the worksheet and rows (date, isin, price, dirty_price, yield_pct, coupon, maturity) of the wanted ISINs."""
     if not _SHEET_NAME.fullmatch(name):
         raise BundesbankFormatError(f"Worksheet {name!r}: name is not a date DD.MM.YYYY")
     layout = _layout(name, rows, pd.to_datetime(name, format="%d.%m.%Y"))
@@ -247,7 +261,8 @@ def _read_sheet(name: str, rows: list[tuple], wanted: set[str]) -> tuple[pd.Time
             raise BundesbankFormatError(
                 f"Worksheet {name!r}: zero-coupon bond {isin} has price {values['price']} but price with accrued interest {values['dirty_price']}"
             )
-        result.append((day, isin, values["price"], values["dirty_price"], values["yield_pct"]))
+        maturity = _maturity(row, layout.columns["maturity"], name, isin)
+        result.append((day, isin, values["price"], values["dirty_price"], values["yield_pct"], values["coupon"], maturity))
     return day, result
 
 
@@ -336,6 +351,18 @@ def _clean_header(cell: object) -> str:
     if cell is None:
         return ""
     return _FOOTNOTE_MARK.sub("", " ".join(str(cell).split())).strip()
+
+
+def _maturity(row: tuple, index: int, name: str, isin: str) -> pd.Timestamp:
+    """Maturity as a date: a date cell since July 2026, a text "DD.MM.YYYY" before."""
+    value = row[index] if len(row) > index else None
+    if isinstance(value, datetime):
+        return pd.Timestamp(value).normalize()
+    if isinstance(value, str) and _MATURITY_TEXT.fullmatch(value.strip()):
+        parsed = _parse_day(value.strip(), "%d.%m.%Y")
+        if parsed is not None:
+            return parsed
+    raise BundesbankFormatError(f"Worksheet {name!r}: maturity of {isin} is not a date: {value!r}")
 
 
 def _number(row: tuple, index: int, name: str, isin: str, field: str) -> float:

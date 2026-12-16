@@ -41,7 +41,7 @@ CSEC und SHSS messen das Volumen grüner Anleihen im Euroraum, kein Klimarisiko.
 
 **Grüne Prämie statt Greenium-Faktor**
 
-Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber vergleichbaren konventionellen Anleihen) beruhen auf Einzelanleihedaten eines kostenpflichtigen Anbieters. Das Zwillingspaar macht eine freie Messung für ein einzelnes Paar möglich: Die Bundesbank veröffentlicht für beide Anleihen täglich die Rendite. Die Differenz wird als Zeitreihe beschrieben (Issue #104), nicht als Faktor modelliert. Über Ursachen sagt sie nichts.
+Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber vergleichbaren konventionellen Anleihen) beruhen auf Einzelanleihedaten eines kostenpflichtigen Anbieters. Die Zwillingspaare machen eine freie Messung möglich: Die Bundesbank veröffentlicht für jedes grüne Bundeswertpapier und seinen konventionellen Zwilling mit gleichem Kupon und gleicher Fälligkeit täglich die Rendite. Die Differenz wird für alle zehn Paare seit 2020 als Zeitreihe beschrieben (Issue #104, ADR-0010, Ergänzung vom 03.12.2026), nicht als Faktor modelliert. Über Ursachen sagt sie nichts.
 
 ## Grenzen
 
@@ -57,7 +57,7 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * Projektgerüst mit Tests, Linting und CI (Ruff, pytest, Prüfung auf Rohdaten im Repo)
 * Clients für die SDMX-Schnittstellen der EZB (`src/climate_risk_tracker/data/ecb_client.py`) und der Bundesbank (`src/climate_risk_tracker/data/bbk_client.py`), mit Unit-Tests und Integrationstests auf Wunsch
 * Konfiguration der Zinsreihen an einer Stelle (`src/climate_risk_tracker/data/series.py`): EZB-Kurve AAA 5 Jahre mit Meldung vorläufiger Werte, Bundesbank-Spot-Rate 5 Jahre
-* Bundesbank-Monatsdateien: Adressliste mit Prüfsummen (`quellen/bundesbank_kurse.toml`), Download und Einleser für das Anleihepaar, beide Dateiaufbauten (`src/climate_risk_tracker/data/bundesbank_download.py`, `src/climate_risk_tracker/data/bundesbank_kurse.py`)
+* Bundesbank-Monatsdateien: Adressliste mit Prüfsummen (`quellen/bundesbank_kurse.toml`), Download und Einleser mit Kurs, Rendite, Kupon und Fälligkeit, beide Dateiaufbauten (`src/climate_risk_tracker/data/bundesbank_download.py`, `src/climate_risk_tracker/data/bundesbank_kurse.py`)
 * Laden aller Quellen mit gemeinsamem Stichtag (`src/climate_risk_tracker/data/sources.py`)
 * Kennzahlen (`src/climate_risk_tracker/analysis/metrics.py`): Log-Renditen, Renditen der Nullkuponanleihe mit konstanter Restlaufzeit, annualisierte Volatilität (gesamt und rollierend) und maximaler Drawdown, mit von Hand gerechneten Tests
 * Monatsendwerte nach der Sieben-Tage-Regel, Monatsrenditen, monatliche Zinsänderungen und gemeinsame Monate für die Regression (`src/climate_risk_tracker/analysis/monthly.py`, ADR-0006)
@@ -73,12 +73,13 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * GARCH(1,1)-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): Schätzung mit `arch` auf wachsendem Fenster ab 500 Renditen, monatliche Neuschätzung mit täglicher Fortschreibung, Mittelwert null; nicht konvergierte Schätzungen und Randlösungen werden gezählt (ADR-0009, Ergänzung vom 03.12.2026)
 * Modellvergleich (`src/climate_risk_tracker/analysis/model_comparison.py`): Baseline, EWMA und GARCH je Reihe auf ihren gemeinsamen Prognosetagen, mit QLIKE und MSE, Normal-VaR- und ES-Backtest je Modell und GARCH-Kennzahlen (ADR-0009, Ergänzung vom 15.12.2026); dargestellt im Backtest-Report mit einem Plot je Reihe (`src/climate_risk_tracker/reporting/model_comparison.py`)
 * Methodik-Dokument (`docs/methodik.md`): Zweck, Annahme und Schwäche jeder umgesetzten Methode
+* Grüne Prämie (`src/climate_risk_tracker/analysis/green_premium.py`, `scripts/reporting/green_premium_report.py`): Renditedifferenz aller zehn grünen Bundeswertpapiere seit 2020 zu ihren Zwillingen in Basispunkten, Zuordnung in `quellen/gruene_zwillinge.toml` und beim Einlesen an Kupon und Fälligkeit geprüft; Report unter `docs/ergebnisse/gruene-praemie/`
 * Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
 * Architekturentscheidungen ADR-0001 bis ADR-0010 und drei Spikes (Zeitreihenauswahl, Klimaindikatoren, Veröffentlichung)
 
 **Geplant**
 
-* M3 Modelle: grüne Prämie (#104), Zinssensitivität (#50)
+* M3 Modelle: Zinssensitivität (#50)
 * Release v0.1: Ergebnisse und Grenzen im README (#52), Methodik-Dokument (#53), Release (#97), Prüfung vor dem Teilen (#54)
 
 ## Projektstruktur
@@ -91,7 +92,7 @@ src/climate_risk_tracker/
 scripts/      dünne Einstiegsskripte, gleich gegliedert (data/, analysis/, reporting/)
   checks/     Prüfung auf gesperrte Dateien (CI und Pre-commit-Hook)
 tests/        Tests mit pytest, gleich gegliedert wie src/
-quellen/      Adressliste der Bundesbank-Monatsdateien
+quellen/      Adressliste der Bundesbank-Monatsdateien, Zuordnung grüner Papiere zu ihren Zwillingen
 docs/       Dokumentation, Architekturentscheidungen (docs/adr/) und veröffentlichte Ergebnisse (docs/ergebnisse/)
 notebooks/  Exploration, keine Logik
 ```
@@ -155,11 +156,25 @@ Das Skript schreibt `backtest_report.md` und die Plots `modellvergleich_*.png` n
 
 [docs/ergebnisse/backtest/backtest_report.md](docs/ergebnisse/backtest/backtest_report.md)
 
+## Report grüne Prämie
+
+Der Report beschreibt die Renditedifferenz jedes grünen Bundeswertpapiers zu seinem konventionellen Zwilling (ADR-0010, Ergänzung vom 03.12.2026, R2). Er liest die Bundesbank-Monatsdateien der Adressliste (fehlende werden geladen) und die Zuordnung `quellen/gruene_zwillinge.toml`.
+
+```bash
+python scripts/reporting/green_premium_report.py
+```
+
+Das Skript prüft zuerst, dass beide Papiere jedes Paars an jedem Tag Kupon und Fälligkeit der Zuordnungsliste haben, und bricht sonst ab. Die Prämie ist die Rendite des grünen Papiers minus die Rendite des Zwillings in Basispunkten, an den Tagen, an denen beide notiert sind; **negativ heißt grüne Prämie**. Tage mit weniger als einem Jahr Restlaufzeit werden gezählt, gehen aber nicht in die Kennzahlen ein. Der Report enthält je Paar Zeitraum, Zahl der Tage, Mittelwert, Median, Minimum, Maximum, Standardabweichung und Anteil der Tage mit grüner Prämie, die nicht enthaltenen Tage, einen Abschnitt zur Rundung der Spalte „Rendite“ und die Grenzen der Auswertung. Die Deutung steht von Hand geschrieben und datiert in `deutung_gruene_praemie.md`; das Skript verlinkt sie und warnt, wenn ihr Stichtag nicht zu den Zahlen passt.
+
+Das Skript schreibt `gruene_praemie_report.md` und die Plots `gruene_praemie_zeitverlauf.png` (ein Feld je Paar) und `gruene_praemie_restlaufzeit.png` (mittlere Prämie je Paar über der mittleren Restlaufzeit) nach `docs/ergebnisse/gruene-praemie/`.
+
+[docs/ergebnisse/gruene-praemie/gruene_praemie_report.md](docs/ergebnisse/gruene-praemie/gruene_praemie_report.md)
+
 ## Daten
 
 Rohdaten werden nicht committet. Die Skripte laden sie reproduzierbar aus öffentlichen Quellen ([ADR-0010](docs/adr/0010-oeffentliche-datenquellen.md)):
 
-* Bundesbank-Monatsdateien über die committete Adressliste `quellen/bundesbank_kurse.toml`, mit einer Prüfsumme je Monat
+* Bundesbank-Monatsdateien über die committete Adressliste `quellen/bundesbank_kurse.toml`, mit einer Prüfsumme je Monat; welche ISINs gelesen werden, legen das Anleihepaar 2030 und die Zwillingsliste `quellen/gruene_zwillinge.toml` fest
 * Bundesbank-Zinsstruktur über den SDMX Web Service der Bundesbank
 * EZB-Reihen über die SDMX-Schnittstelle des ECB Data Portal ([ADR-0004](docs/adr/0004-datenzugriff-auf-die-ezb-api.md))
 
@@ -167,7 +182,7 @@ Ergebnisse mit Quellenangabe dürfen veröffentlicht werden und liegen unter `do
 
 **Datenhaltung**
 
-Im Repo liegen die Adressliste und die Kandidatenliste des ersten Spikes (`kandidaten.csv`), aber keine Rohdaten und keine Zwischendateien (`daten/`, `snapshots/`, `ergebnis/`). Ein Pre-commit-Hook in `.githooks/` bricht Commits ab, die solche Dateien enthalten. Dieselbe Prüfung läuft in der CI (`scripts/checks/pruefe_verbotene_dateien.sh`).
+Im Repo liegen die Adressliste, die Zwillingsliste und die Kandidatenliste des ersten Spikes (`kandidaten.csv`), aber keine Rohdaten und keine Zwischendateien (`daten/`, `snapshots/`, `ergebnis/`). Ein Pre-commit-Hook in `.githooks/` bricht Commits ab, die solche Dateien enthalten. Dieselbe Prüfung läuft in der CI (`scripts/checks/pruefe_verbotene_dateien.sh`).
 
 ## Arbeitsweise
 
