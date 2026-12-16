@@ -69,9 +69,9 @@ Das Skript lädt fehlende Dateien, liest beide Anleihen aus allen Monaten und gi
 
 ### Aufbau der Dateien
 
-Jede Monatsdatei hat ein Arbeitsblatt je Handelstag, benannt nach dem Datum, mit einer Zeile je börsennotiertem Bundeswertpapier. Mit der Datei für Juli 2026 hat die Bundesbank den Aufbau der Blätter umgestellt; der Einleser erkennt beide Fassungen an der Lage der Kopfzelle „ISIN“. Zwei Blätter haben einen vertippten Namen (März 2021, Januar 2026); der Einleser korrigiert nur diese, aufgeführt in `SHEET_NAME_CORRECTIONS`. Einzelheiten stehen in ADR-0010, Ergänzung vom 01.12.2026.
+Jede Monatsdatei hat ein Arbeitsblatt je Handelstag, benannt nach dem Datum, mit einer Zeile je börsennotiertem Bundeswertpapier. Mit der Datei für Juli 2026 hat die Bundesbank den Aufbau der Blätter umgestellt; der Einleser erkennt beide Fassungen an der Lage der Kopfzelle „ISIN“. Zwei Blätter haben einen vertippten Namen (März 2021, Januar 2026); der Einleser korrigiert nur diese, aufgeführt in `SHEET_NAME_CORRECTIONS`. Einzelheiten stehen in ADR-0010, Ergänzung vom 01.12.2026. Im Blatt vom 13.07.2026 sind bei fünf Zwillingspaaren Emissionsvolumen, Kurs, Kurs plus Stückzinsen und Rendite zwischen grünem Papier und Zwilling vertauscht; der Einleser tauscht sie zurück, aufgeführt in `VALUE_SWAPS`, und nur wenn das Blatt genau die vertauschten Volumen zeigt (Issue #138).
 
-Jede andere Abweichung bricht mit `BundesbankFormatError` ab, statt Zeilen still zu verlieren: fehlende ISIN, unerwarteter Kopf, verschiedene Daten in Blattname, Titel und Kursspalte oder bei 0 % Kupon ein Unterschied zwischen „Kurs“ und „Kurs plus Stückzinsen“ (ADR-0010, E1).
+Jede andere Abweichung bricht mit `BundesbankFormatError` ab, statt Zeilen still zu verlieren: fehlende ISIN, unerwarteter Kopf, verschiedene Daten in Blattname, Titel und Kursspalte, bei 0 % Kupon ein Unterschied zwischen „Kurs“ und „Kurs plus Stückzinsen“ (ADR-0010, E1) oder eine gelistete Vertauschung, die das Blatt nicht zeigt.
 
 ## 2. Bundesbank-Zinsstruktur
 

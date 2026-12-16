@@ -1,6 +1,6 @@
 # Backtest-Report: Value at Risk und Expected Shortfall
 
-Erstellt am 15.12.2026. Daten: Deutsche Bundesbank. Tägliche Log-Renditen der Anleihen aus den Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ (DE0001030708 und DE0001102507) und der konstruierten Nullkuponanleihe aus der Spot-Rate 5 Jahre (BBSIS, abgerufen am 15.12.2026), erzeugt mit `scripts/analysis/build_dataset.py`. Alle Reihen enden am Stichtag 30.11.2026 (ADR-0010).
+Erstellt am 16.12.2026. Daten: Deutsche Bundesbank. Tägliche Log-Renditen der Anleihen aus den Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ (DE0001030708 und DE0001102507) und der konstruierten Nullkuponanleihe aus der Spot-Rate 5 Jahre (BBSIS, abgerufen am 16.12.2026), erzeugt mit `scripts/analysis/build_dataset.py`. Alle Reihen enden am Stichtag 30.11.2026 (ADR-0010).
 
 ## Zeiträume
 
@@ -95,12 +95,12 @@ Quelle: Deutsche Bundesbank, eigene Berechnungen. Stichtag 30.11.2026.
 | Bund 5 Jahre (konstruiert) | Zeitraum Anleihepaar | Baseline | -10,8462 | 0,0000 | 0,0472 | 0,0000 |
 | Bund 5 Jahre (konstruiert) | Zeitraum Anleihepaar | EWMA | -10,9168 | +0,0706 | 0,0457 | +0,0016 |
 | Bund 5 Jahre (konstruiert) | Zeitraum Anleihepaar | GARCH | -10,9279 | +0,0818 | 0,0452 | +0,0020 |
-| Grüne Bundesanleihe 2030 | volle Historie | Baseline | -10,6230 | 0,0000 | 0,1509 | 0,0000 |
-| Grüne Bundesanleihe 2030 | volle Historie | EWMA | -10,7200 | +0,0969 | 0,1444 | +0,0064 |
-| Grüne Bundesanleihe 2030 | volle Historie | GARCH | -10,7072 | +0,0842 | 0,1451 | +0,0058 |
-| Zwilling 2030 | volle Historie | Baseline | -10,6222 | 0,0000 | 0,1506 | 0,0000 |
-| Zwilling 2030 | volle Historie | EWMA | -10,7174 | +0,0951 | 0,1443 | +0,0063 |
-| Zwilling 2030 | volle Historie | GARCH | -10,7062 | +0,0840 | 0,1448 | +0,0058 |
+| Grüne Bundesanleihe 2030 | volle Historie | Baseline | -10,6227 | 0,0000 | 0,1509 | 0,0000 |
+| Grüne Bundesanleihe 2030 | volle Historie | EWMA | -10,7195 | +0,0969 | 0,1444 | +0,0064 |
+| Grüne Bundesanleihe 2030 | volle Historie | GARCH | -10,7068 | +0,0841 | 0,1451 | +0,0058 |
+| Zwilling 2030 | volle Historie | Baseline | -10,6226 | 0,0000 | 0,1506 | 0,0000 |
+| Zwilling 2030 | volle Historie | EWMA | -10,7179 | +0,0952 | 0,1443 | +0,0063 |
+| Zwilling 2030 | volle Historie | GARCH | -10,7067 | +0,0840 | 0,1448 | +0,0058 |
 
 Mittelwerte über die gemeinsamen Tage. Verbesserung = Verlust der Baseline − Verlust des Modells; **positiv: Modell besser**. QLIKE ist das Hauptkriterium (ADR-0009, E4); MSE in Prozent⁴ (×10⁸). Quelle: Deutsche Bundesbank, eigene Berechnungen. Stichtag 30.11.2026.
 
@@ -124,7 +124,7 @@ Mittelwerte über die gemeinsamen Tage. Verbesserung = Verlust der Baseline − 
 | Grüne Bundesanleihe 2030 | volle Historie | Baseline | 99 % | 10,9 | 10 | 0,92 % | 0,07 (p = 0,786) | 3,13 (p = 0,077) | 3,20 (p = 0,202) |
 | Grüne Bundesanleihe 2030 | volle Historie | EWMA | 95 % | 54,4 | 47 | 4,32 % | 1,11 (p = 0,292) | 0,44 (p = 0,505) | 1,55 (p = 0,460) |
 | Grüne Bundesanleihe 2030 | volle Historie | EWMA | 99 % | 10,9 | 18 | 1,65 % | **3,93 (p = 0,047)** | 1,07 (p = 0,300) | 5,01 (p = 0,082) |
-| Grüne Bundesanleihe 2030 | volle Historie | GARCH | 95 % | 54,4 | 30 | 2,76 % | **13,66 (p < 0,001)** | 1,28 (p = 0,258) | **14,94 (p < 0,001)** |
+| Grüne Bundesanleihe 2030 | volle Historie | GARCH | 95 % | 54,4 | 31 | 2,85 % | **12,46 (p < 0,001)** | 1,12 (p = 0,290) | **13,58 (p = 0,001)** |
 | Grüne Bundesanleihe 2030 | volle Historie | GARCH | 99 % | 10,9 | 12 | 1,10 % | 0,11 (p = 0,737) | 2,44 (p = 0,118) | 2,55 (p = 0,279) |
 | Zwilling 2030 | volle Historie | Baseline | 95 % | 54,6 | 30 | 2,75 % | **13,85 (p < 0,001)** | 1,29 (p = 0,256) | **15,14 (p < 0,001)** |
 | Zwilling 2030 | volle Historie | Baseline | 99 % | 10,9 | 10 | 0,92 % | 0,08 (p = 0,777) | 3,14 (p = 0,077) | 3,22 (p = 0,200) |
@@ -155,7 +155,7 @@ Normal-VaR mit dem σ des jeweiligen Modells und Mittelwert null. Teststatistik 
 | Grüne Bundesanleihe 2030 | volle Historie | Baseline | 99 % | 10 | 1,15 % | 0,97 % |
 | Grüne Bundesanleihe 2030 | volle Historie | EWMA | 95 % | 47 | 0,64 % | 0,57 % |
 | Grüne Bundesanleihe 2030 | volle Historie | EWMA | 99 % | 18 | 0,78 % | 0,67 % |
-| Grüne Bundesanleihe 2030 | volle Historie | GARCH | 95 % | 30 | 0,77 % | 0,66 % |
+| Grüne Bundesanleihe 2030 | volle Historie | GARCH | 95 % | 31 | 0,75 % | 0,65 % |
 | Grüne Bundesanleihe 2030 | volle Historie | GARCH | 99 % | 12 | 0,93 % | 0,81 % |
 | Zwilling 2030 | volle Historie | Baseline | 95 % | 30 | 0,81 % | 0,69 % |
 | Zwilling 2030 | volle Historie | Baseline | 99 % | 10 | 1,15 % | 0,97 % |

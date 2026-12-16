@@ -13,7 +13,8 @@ recognised by the position of the header cell "ISIN":
 
 Both layouts have a column "Fälligkeit": a date since July 2026, a text "DD.MM.YYYY" before.
 Coupon and maturity are returned with the prices, so that the green premium can check the
-assignment of green securities to their twins (issue #104).
+assignment of green securities to their twins (issue #104). The issue volume is returned
+too; it shows known errors in the source (issue #138, ``VALUE_SWAPS``).
 
 Prices are the Bundesbank reference prices fixed around midday. The files are public, but
 they are downloaded, not committed (ADR-0010).
@@ -33,7 +34,7 @@ from openpyxl import load_workbook
 
 from climate_risk_tracker.data.bundesbank_download import DEFAULT_TIMEOUT, MonthFile, download_month_files
 
-COLUMNS = ("date", "isin", "price", "dirty_price", "yield_pct", "coupon", "maturity")
+COLUMNS = ("date", "isin", "price", "dirty_price", "yield_pct", "coupon", "maturity", "volume")
 # The twin pair of ADR-0010: green Federal bond 0 % 15.08.2030 and its conventional twin.
 GREEN_BOND = "DE0001030708"
 TWIN_BOND = "DE0001102507"
@@ -47,6 +48,7 @@ _HEADER = {
     "yield_pct": "Rendite in %",
     "dirty_price": "Kurs plus Stückzinsen",
     "maturity": "Fälligkeit",
+    "volume": "Emissions- volumen (Mrd. EUR)",
 }
 _TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{4})\s*$")
 
@@ -60,9 +62,9 @@ _OLD_HEADER = {
     "yield_pct": "Rendite in %",
     "dirty_price": "Kurs plus Stückzinsen",
     "maturity": "Fälligkeit",
+    "volume": "Emiss.- volumen",
 }
-_MATURITY_TEXT = re.compile(r"\d{2}\.\d{2}\.\d{4}")
-# layout until June 2026: maturity as text_OLD_TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{2})\s*$")
+_MATURITY_TEXT = re.compile(r"\d{2}\.\d{2}\.\d{4}")  # layout until June 2026: maturity as text
 _OLD_TITLE_DATE = re.compile(r"vom (\d{2}\.\d{2}\.\d{2})\s*$")
 _OLD_ISIN_COLUMNS = (0, 1, 2)
 _OLD_ISIN_WIDTHS = (5, 6, 1)
@@ -84,6 +86,26 @@ SHEET_NAME_CORRECTIONS = {
     ("23.01.2023", "2026-01-23"): "file 2026-01: year mistyped in the worksheet name",
 }
 
+# Known swapped values (issue #138; ADR-0010, amendment of 2026-12-16). In these worksheets
+# issue volume, price, price with accrued interest and yield of two securities are swapped;
+# ISIN, coupon, name and maturity are right. Key: date of the worksheet. Value: tuples
+# (ISIN a, ISIN b, correct volume of a, correct volume of b) in billion EUR, found by the
+# check of all 75 monthly files of 2026-12-16 (volume of a row differs on this day only and
+# matches the usual volume of the other security). The values are swapped back only if the
+# worksheet shows exactly these two volumes swapped; otherwise the reader raises, because
+# the file no longer shows the known error.
+VALUE_SWAPS: dict[str, tuple[tuple[str, str, float, float], ...]] = {
+    "2026-07-13": (
+        ("DE0001030740", "DE0001141869", 10.5, 30.0),  # Bobl/g 2027 and twin
+        ("DE0001030708", "DE0001102507", 11.0, 33.5),  # Bund/g 2030 and twin
+        ("DE0001030732", "DE0001102564", 9.5, 32.0),  # Bund/g 2031 and twin
+        ("DE0001030724", "DE0001102481", 13.5, 45.5),  # Bund/g 2050 and twin
+        ("DE0001030757", "DE0001102614", 13.0, 35.0),  # Bund/g 2053 and twin
+    ),
+}
+_SWAPPED_FIELDS = ("price", "dirty_price", "yield_pct", "volume")
+_VOLUME_TOLERANCE = 1e-9  # billion EUR
+
 # For a zero-coupon bond the clean price must equal the price with accrued interest (ADR-0010, E1).
 ZERO_COUPON_TOLERANCE = 1e-9
 
@@ -91,10 +113,11 @@ ZERO_COUPON_TOLERANCE = 1e-9
 class BundesbankFormatError(Exception):
     """The monthly file does not have the expected structure.
 
-        Raised for: a worksheet name that is not a date, a title whose date differs from
+    Raised for: a worksheet name that is not a date, a title whose date differs from
     the worksheet name, a missing header row or column, a value of a requested ISIN that
     is not a number, a maturity that is not a date, a zero-coupon bond whose price differs
-    from the price with accrued interest, or an ISIN that occurs twice on one day.
+    from the price with accrued interest, an ISIN that occurs twice on one day, or a listed
+    swap of values (``VALUE_SWAPS``) that the worksheet does not show.
     """
 
 
@@ -112,8 +135,9 @@ def read_month_file(path: str | Path, isins: Iterable[str]) -> pd.DataFrame:
     Returns:
         DataFrame with columns ``date``, ``isin``, ``price`` (clean price in percent of
         par), ``dirty_price`` (price plus accrued interest), ``yield_pct`` (yield in
-        percent), ``coupon`` (in percent) and ``maturity`` (date), sorted by date and ISIN.
-        Empty if no requested ISIN occurs.
+        percent), ``coupon`` (in percent), ``maturity`` (date) and ``volume`` (issue volume
+        in billion EUR), sorted by date and ISIN. Known swapped values (``VALUE_SWAPS``)
+        are corrected. Empty if no requested ISIN occurs.
 
     Raises:
         ValueError: If no ISIN is given.
@@ -242,28 +266,55 @@ class _Layout:
     first_row: int
     isin_columns: tuple[int, ...]
     isin_widths: tuple[int, ...]
-    columns: dict[str, int]  # coupon, price, dirty_price, yield_pct, maturity
+    columns: dict[str, int]  # coupon, price, dirty_price, yield_pct, maturity, volume
 
 
 def _read_sheet(name: str, rows: list[tuple], wanted: set[str]) -> tuple[pd.Timestamp, list[tuple]]:
-    """Day of the worksheet and rows (date, isin, price, dirty_price, yield_pct, coupon, maturity) of the wanted ISINs."""
+    """Day of the worksheet and rows (``COLUMNS``) of the wanted ISINs, with known swaps corrected."""
     if not _SHEET_NAME.fullmatch(name):
         raise BundesbankFormatError(f"Worksheet {name!r}: name is not a date DD.MM.YYYY")
     layout = _layout(name, rows, pd.to_datetime(name, format="%d.%m.%Y"))
     day = layout.day
-    result = []
+    swaps = [swap for swap in VALUE_SWAPS.get(day.date().isoformat(), ()) if wanted & set(swap[:2])]
+    needed = wanted | {isin for swap in swaps for isin in swap[:2]}
+
+    entries: list[tuple[str, dict]] = []
     for row in rows[layout.first_row :]:
         isin = _isin([_cell(row, i) for i in layout.isin_columns], layout.isin_widths)
-        if isin is None or isin not in wanted:
+        if isin is None or isin not in needed:
             continue
-        values = {key: _number(row, layout.columns[key], name, isin, key) for key in ("coupon", "price", "dirty_price", "yield_pct")}
+        values = {key: _number(row, layout.columns[key], name, isin, key) for key in ("coupon", "price", "dirty_price", "yield_pct", "volume")}
+        values["maturity"] = _maturity(row, layout.columns["maturity"], name, isin)
+        entries.append((isin, values))
+    for swap in swaps:
+        _swap_back(name, entries, *swap)
+
+    result = []
+    for isin, values in entries:
+        if isin not in wanted:
+            continue
         if values["coupon"] == 0 and abs(values["price"] - values["dirty_price"]) > ZERO_COUPON_TOLERANCE:
             raise BundesbankFormatError(
                 f"Worksheet {name!r}: zero-coupon bond {isin} has price {values['price']} but price with accrued interest {values['dirty_price']}"
             )
-        maturity = _maturity(row, layout.columns["maturity"], name, isin)
-        result.append((day, isin, values["price"], values["dirty_price"], values["yield_pct"], values["coupon"], maturity))
+        result.append((day, isin, *(values[key] for key in COLUMNS[2:])))
     return day, result
+
+
+def _swap_back(name: str, entries: list[tuple[str, dict]], first: str, second: str, first_volume: float, second_volume: float) -> None:
+    """Swap the values of a listed pair back, after checking that the worksheet shows them swapped."""
+    found = {isin: values for isin, values in entries if isin in (first, second)}
+    if len(found) != 2:
+        missing = sorted({first, second} - set(found))
+        raise BundesbankFormatError(f"Worksheet {name!r}: listed swap of {first} and {second}, but {missing} not in the worksheet")
+    shown = (found[first]["volume"], found[second]["volume"])
+    if abs(shown[0] - second_volume) > _VOLUME_TOLERANCE or abs(shown[1] - first_volume) > _VOLUME_TOLERANCE:
+        raise BundesbankFormatError(
+            f"Worksheet {name!r}: listed swap of {first} and {second} not confirmed: volumes {shown[0]:g} and {shown[1]:g}, "
+            f"expected swapped {second_volume:g} and {first_volume:g}"
+        )
+    for field in _SWAPPED_FIELDS:
+        found[first][field], found[second][field] = found[second][field], found[first][field]
 
 
 def _layout(name: str, rows: list[tuple], day: pd.Timestamp) -> _Layout:

@@ -20,7 +20,14 @@ import responses
 from openpyxl import Workbook, load_workbook
 
 from climate_risk_tracker.data.bundesbank_download import MonthFile
-from climate_risk_tracker.data.bundesbank_kurse import SHEET_NAME_CORRECTIONS, TWIN_PAIR, BundesbankFormatError, load_prices, read_month_file
+from climate_risk_tracker.data.bundesbank_kurse import (
+    SHEET_NAME_CORRECTIONS,
+    TWIN_PAIR,
+    VALUE_SWAPS,
+    BundesbankFormatError,
+    load_prices,
+    read_month_file,
+)
 
 GREEN = "DE0001030708"
 TWIN = "DE0001102507"
@@ -39,9 +46,9 @@ HEADER = (
 FOOTNOTES = (("1) Bezeichnung des Wertpapiers.",), ("2) Bundesbank-Referenzpreis.",))
 
 
-def bond(isin: str, price: float, yield_pct: float, *, coupon: float = 0, dirty: float | None = None) -> tuple:
+def bond(isin: str, price: float, yield_pct: float, *, coupon: float = 0, dirty: float | None = None, volume: float = 10) -> tuple:
     """One security row in the layout of the real file."""
-    return (isin, coupon, "TEST", datetime(2030, 8, 15), "3/9", 10, price, yield_pct, price if dirty is None else dirty)
+    return (isin, coupon, "TEST", datetime(2030, 8, 15), "3/9", volume, price, yield_pct, price if dirty is None else dirty)
 
 
 def write_month_file(path: Path, days: dict[str, list[tuple]], *, titles: dict[str, str] | None = None, header: tuple = HEADER) -> Path:
@@ -69,9 +76,9 @@ OLD_HEADER = (
 OLD_FOOTNOTES = (("1) Der hier fettgedruckte sechsstellige Teil der ISIN entspricht der bisherigen Wertpapier-Kenn-Nr.",),)
 
 
-def old_bond(isin: str, price: float, yield_pct: float, *, coupon: float = 0, dirty: float | None = None) -> tuple:
+def old_bond(isin: str, price: float, yield_pct: float, *, coupon: float = 0, dirty: float | None = None, volume: float = 10) -> tuple:
     """One security row in the layout until June 2026: ISIN as "DE000", WKN as a number, check digit."""
-    return ("DE000", int(isin[5:11]), isin[11], coupon, "TEST", "15.08.2030", "3 / 9", 10, price, yield_pct, price if dirty is None else dirty)
+    return ("DE000", int(isin[5:11]), isin[11], coupon, "TEST", "15.08.2030", "3 / 9", volume, price, yield_pct, price if dirty is None else dirty)
 
 
 def write_old_month_file(
@@ -122,6 +129,7 @@ def test_reads_requested_isins_sorted_by_date_and_isin(tmp_path):
             "yield_pct": [3.046823, 3.05599, 3.055183, 3.064359],
             "coupon": [0.0, 0.0, 0.0, 0.0],
             "maturity": pd.to_datetime(["2030-08-15"] * 4),
+            "volume": [10.0, 10.0, 10.0, 10.0],
         }
     )
     pd.testing.assert_frame_equal(result, expected)
@@ -150,7 +158,7 @@ def test_no_requested_isin_gives_empty_frame_with_columns(tmp_path):
     result = read_month_file(path, [GREEN])
 
     assert result.empty
-    assert list(result.columns) == ["date", "isin", "price", "dirty_price", "yield_pct", "coupon", "maturity"]
+    assert list(result.columns) == ["date", "isin", "price", "dirty_price", "yield_pct", "coupon", "maturity", "volume"]
 
 
 def test_coupon_bond_may_have_accrued_interest(tmp_path):
@@ -272,6 +280,7 @@ def test_reads_old_layout_with_isin_in_three_cells(tmp_path):
             "yield_pct": [-0.45, -0.47, -0.44],
             "coupon": [0.0, 0.0, 0.0],
             "maturity": pd.to_datetime(["2030-08-15"] * 3),
+            "volume": [10.0, 10.0, 10.0],
         }
     )
     pd.testing.assert_frame_equal(result, expected)
@@ -554,3 +563,94 @@ def test_load_prices_reads_across_the_change_of_layout(tmp_path):
     assert result.gaps.empty
     assert list(result.summary()["days"]) == [2, 2]
     assert result.prices["maturity"].unique().tolist() == [pd.Timestamp("2030-08-15")]
+
+
+# --- known swapped values (issue #138) ------------------------------------------------------
+
+SWAP_DAY = "13.07.2026"
+
+
+def swapped_sheet() -> list[tuple]:
+    """Sheet 13.07.2026 as published: values of the pair 2030 swapped (real values of the file)."""
+    return [bond(GREEN, 89.65, 2.710724, volume=33.5), bond(TWIN, 89.67, 2.705115, volume=11)]
+
+
+def test_known_swaps_are_the_five_pairs_found_on_13_07_2026():
+    # Check of all 75 monthly files of 2026-12-16 (issue #138): volume differs on this day only.
+    assert list(VALUE_SWAPS) == ["2026-07-13"]
+    assert [swap[:2] for swap in VALUE_SWAPS["2026-07-13"]] == [
+        ("DE0001030740", "DE0001141869"),
+        ("DE0001030708", "DE0001102507"),
+        ("DE0001030732", "DE0001102564"),
+        ("DE0001030724", "DE0001102481"),
+        ("DE0001030757", "DE0001102614"),
+    ]
+
+
+def test_listed_swap_is_corrected(tmp_path):
+    path = write_month_file(tmp_path / "2026-07-excel-data.xlsx", {SWAP_DAY: swapped_sheet()})
+
+    result = read_month_file(path, [GREEN, TWIN]).set_index("isin")
+
+    assert result.loc[GREEN, ["price", "dirty_price", "yield_pct", "volume"]].tolist() == [89.67, 89.67, 2.705115, 11.0]
+    assert result.loc[TWIN, ["price", "dirty_price", "yield_pct", "volume"]].tolist() == [89.65, 89.65, 2.710724, 33.5]
+    assert result.loc[GREEN, "maturity"] == pd.Timestamp("2030-08-15")
+
+
+def test_listed_swap_is_corrected_when_only_one_security_is_requested(tmp_path):
+    path = write_month_file(tmp_path / "2026-07-excel-data.xlsx", {SWAP_DAY: swapped_sheet()})
+
+    result = read_month_file(path, [GREEN])
+
+    assert result["isin"].tolist() == [GREEN]
+    assert result.loc[0, ["price", "yield_pct", "volume"]].tolist() == [89.67, 2.705115, 11.0]
+
+
+def test_listed_swap_that_the_worksheet_does_not_show_raises(tmp_path):
+    # The file shows the right volumes: the known error is no longer there.
+    sheet = [bond(GREEN, 89.67, 2.705115, volume=11), bond(TWIN, 89.65, 2.710724, volume=33.5)]
+    path = write_month_file(tmp_path / "2026-07-excel-data.xlsx", {SWAP_DAY: sheet})
+
+    with pytest.raises(BundesbankFormatError, match=f"listed swap of {GREEN} and {TWIN} not confirmed: volumes 11 and 33.5"):
+        read_month_file(path, [GREEN, TWIN])
+
+
+def test_listed_swap_with_a_missing_partner_raises(tmp_path):
+    path = write_month_file(tmp_path / "2026-07-excel-data.xlsx", {SWAP_DAY: [bond(GREEN, 89.65, 2.710724, volume=33.5)]})
+
+    with pytest.raises(BundesbankFormatError, match=rf"but \['{TWIN}'\] not in the worksheet"):
+        read_month_file(path, [GREEN])
+
+
+def test_unlisted_worksheet_and_unrequested_pairs_stay_unchanged(tmp_path):
+    # Same swapped volumes on 14.07.2026 are not listed and stay as published; on 13.07.2026
+    # a security outside the listed pairs is read as it is.
+    unlisted = "DE000BU22015"
+    days = {SWAP_DAY: [*swapped_sheet(), bond(unlisted, 98.4, 2.9, coupon=1.3, dirty=98.5)], "14.07.2026": swapped_sheet()}
+    path = write_month_file(tmp_path / "2026-07-excel-data.xlsx", days)
+
+    result = read_month_file(path, [GREEN, unlisted])
+
+    on_14 = result[(result["date"] == pd.Timestamp("2026-07-14")) & (result["isin"] == GREEN)]
+    assert on_14[["price", "volume"]].iloc[0].tolist() == [89.65, 33.5]
+    other = result[result["isin"] == unlisted]
+    assert other[["price", "yield_pct", "volume"]].iloc[0].tolist() == [98.4, 2.9, 10.0]
+
+
+def test_swap_correction_works_in_the_layout_until_june_2026(tmp_path, monkeypatch):
+    monkeypatch.setitem(VALUE_SWAPS, "2020-09-02", ((GREEN, TWIN, 11.0, 33.5),))
+    sheet = [old_bond(GREEN, 103.0, -0.44, volume=33.5), old_bond(TWIN, 103.2, -0.47, volume=11)]
+    path = write_old_month_file(tmp_path / "2020-09-excel-data.xlsx", {"02.09.2020": sheet})
+
+    result = read_month_file(path, [GREEN, TWIN]).set_index("isin")
+
+    assert result.loc[GREEN, ["price", "yield_pct", "volume"]].tolist() == [103.2, -0.47, 11.0]
+    assert result.loc[TWIN, ["price", "yield_pct", "volume"]].tolist() == [103.0, -0.44, 33.5]
+
+
+def test_reads_issue_volume_in_both_layouts(tmp_path):
+    new = write_month_file(tmp_path / "2026-11-excel-data.xlsx", {"02.11.2026": [bond(GREEN, 89.28, 3.04, volume=11)]})
+    old = write_old_month_file(tmp_path / "2020-09-excel-data.xlsx", {"02.09.2020": [old_bond(GREEN, 103.2, -0.47, volume=6.5)]})
+
+    assert read_month_file(new, [GREEN])["volume"].tolist() == [11.0]
+    assert read_month_file(old, [GREEN])["volume"].tolist() == [6.5]

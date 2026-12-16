@@ -1,7 +1,7 @@
 # Deutung des Modellvergleichs
 
 Stichtag: 30.11.2026  
-Grundlage: Backtest-Report vom 15.12.2026. Die folgenden Aussagen beziehen sich ausschließlich auf diesen Datenstand. Bei einer Aktualisierung der Daten ist die Deutung erneut zu prüfen.
+Grundlage: Backtest-Report vom 16.12.2026, nach Korrektur vertauschter Werte im Blatt vom 13.07.2026 (#138). Die folgenden Aussagen beziehen sich ausschließlich auf diesen Datenstand. Bei einer Aktualisierung der Daten ist die Deutung erneut zu prüfen.
 
 ## Bund 5 Jahre (konstruiert): Modellvalidierung
 
@@ -25,11 +25,11 @@ Beim Anleihepaar ist die Rangfolge anders als bei der Bund-Referenz: EWMA erziel
 
 Auch auf dem Zeitraum des Anleihepaars liegt GARCH bei der Bund-Referenz vor EWMA: Die QLIKE-Verbesserung beträgt 0,0818 gegenüber 0,0706. Bei 95 % treten dort 46 statt der erwarteten 54,4 Überschreitungen auf; die Quote wird nicht abgelehnt. Die abweichende Rangfolge und die 30 Überschreitungen beim Anleihepaar lassen sich daher nicht allein durch den kürzeren Zeitraum erklären. Sie passen zu den besonderen GARCH-Schätzungen beim Anleihepaar, die häufig nahe an den Randbedingungen liegen.
 
-Grüne Bundesanleihe und Zwilling zeigen sehr ähnliche Ergebnisse. Die QLIKE-Verbesserungen unterscheiden sich nur geringfügig: 0,0969 gegenüber 0,0951 bei EWMA und 0,0842 gegenüber 0,0840 bei GARCH. Auch die MSE-Werte und die VaR-Backtests liegen nahe beieinander. Das passt zur Erwartung aus M2, dass sich die Risikoeigenschaften des eng vergleichbaren Anleihepaars in den betrachteten Kennzahlen ähnlich zeigen. Ein statistischer Test der Unterschiede zwischen den beiden Reihen liegt nicht vor.
+Grüne Bundesanleihe und Zwilling zeigen sehr ähnliche Ergebnisse. Die QLIKE-Verbesserungen unterscheiden sich nur geringfügig: 0,0969 gegenüber 0,0952 bei EWMA und 0,0841 gegenüber 0,0840 bei GARCH. Auch die MSE-Werte und die VaR-Backtests liegen nahe beieinander. Das passt zur Erwartung aus M2, dass sich die Risikoeigenschaften des eng vergleichbaren Anleihepaars in den betrachteten Kennzahlen ähnlich zeigen. Ein statistischer Test der Unterschiede zwischen den beiden Reihen liegt nicht vor.
 
 Die GARCH-Schätzungen beim Anleihepaar weisen eine hohe Persistenz auf. $\alpha+\beta$ liegt bei der grünen Anleihe zwischen 0,994 und 1,000, beim Zwilling zwischen 0,995 und 1,000. In 15 beziehungsweise 16 von 52 Schätzungen liegt eine Randlösung vor. Eine Randlösung wird definiert durch $\alpha<0{,}001$ oder $\alpha+\beta>0{,}999$. Bei der grünen Anleihe wurden 15 Randlösungen erfasst, davon eine nicht konvergierte Schätzung; 14 Randlösungen wurden tatsächlich verwendet. Beim Zwilling waren es 16 Randlösungen. Liegt $\alpha+\beta$ nahe eins, verhält sich GARCH ähnlich wie ein EWMA mit $\lambda\approx\beta$. Das passt dazu, dass GARCH bei QLIKE nur wenig hinter EWMA liegt. Aus der Zahl der Randlösungen allein lässt sich allerdings nicht ableiten, welcher Randfall jeweils vorliegt.
 
-Bei 95 % ist GARCH beim Anleihepaar auffällig konservativ: Beide Reihen weisen nur 30 statt der erwarteten 54,4 Überschreitungen auf; Kupiec lehnt jeweils ab. EWMA liegt mit 47 Überschreitungen bei der grünen Anleihe und 49 beim Zwilling nahe an der Erwartung. Die Baseline weist ebenfalls jeweils 30 Überschreitungen auf. Das GARCH-Ergebnis passt zur hohen Persistenz der Schätzungen, durch die die prognostizierte Volatilität nach einem Schock länger erhöht bleiben kann.
+Bei 95 % ist GARCH beim Anleihepaar auffällig konservativ: Die grüne Anleihe weist nur 31, der Zwilling nur 30 statt der erwarteten 54,4 Überschreitungen auf; Kupiec lehnt jeweils ab. EWMA liegt mit 47 Überschreitungen bei der grünen Anleihe und 49 beim Zwilling nahe an der Erwartung. Die Baseline weist bei beiden Reihen ebenfalls 30 Überschreitungen auf. Das GARCH-Ergebnis passt zur hohen Persistenz der Schätzungen, durch die die prognostizierte Volatilität nach einem Schock länger erhöht bleiben kann.
 
 Bei 99 % wird der GARCH-VaR für die grüne Anleihe in keiner Testdimension abgelehnt (Kupiec p = 0,737; Unabhängigkeit p = 0,118; Conditional Coverage p = 0,279). Auch beim Zwilling wird keine Testdimension abgelehnt. Das ist kein Beleg für eine gute Kalibrierung: Bei einer um die Hälfte erhöhten Überschreitungsrate beträgt die Teststärke für das Anleihepaar nur 0,37 beziehungsweise 0,38.
 

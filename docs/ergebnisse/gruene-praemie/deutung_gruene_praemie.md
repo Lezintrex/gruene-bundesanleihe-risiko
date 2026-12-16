@@ -2,9 +2,11 @@
 
 Stichtag: 30.11.2026
 
+Überarbeitet am 16.12.2026 nach Korrektur vertauschter Werte im Blatt vom 13.07.2026 (#138).
+
 ## Vorzeichen und Größenordnung
 
-Die grüne Prämie ist an fast allen Beobachtungstagen negativ (99,4 bis 100 %). Die grüne Bundesanleihe weist damit überwiegend eine niedrigere Rendite auf als ihr konventioneller Zwilling. Das entspricht dem üblichen Verständnis einer grünen Prämie.
+Die grüne Prämie ist an fast allen Beobachtungstagen negativ (99,5 bis 100 %). Die grüne Bundesanleihe weist damit überwiegend eine niedrigere Rendite auf als ihr konventioneller Zwilling. Das entspricht dem üblichen Verständnis einer grünen Prämie.
 
 Die durchschnittlichen Prämien liegen je nach Anleihepaar zwischen −0,62 und −5,84 Basispunkten. Die Mediane bewegen sich zwischen −0,49 und −5,63 Basispunkten. Die Unterschiede sind damit überwiegend klein, aber bei einzelnen Paaren über längere Zeiträume deutlich ausgeprägt.
 
@@ -22,11 +24,11 @@ Bei den längeren Bundesanleihen fällt die Prämie im Durchschnitt geringer aus
 
 Bei der Bund/g 2030 nimmt die durchschnittliche Prämie von −5,52 Basispunkten 2021 auf −2,22 Basispunkte 2022 ab. 2023 liegt sie mit −2,19 auf ähnlichem Niveau. 2024 beträgt sie −1,20 Basispunkte. In den Jahren 2025 und 2026 liegt sie mit −0,75 beziehungsweise −0,78 Basispunkten auf einem nochmals geringeren Niveau.
 
-Auch bei der Bund/g 2031 wird die Prämie im Zeitverlauf kleiner: von −3,67 Basispunkten 2021 über −1,72 im Jahr 2022 und −1,15 im Jahr 2023 auf −0,75 im Jahr 2024. 2025 liegt sie bei −0,79, 2026 bei −0,58 Basispunkten.
+Auch bei der Bund/g 2031 wird die Prämie im Zeitverlauf kleiner: von −3,67 Basispunkten 2021 über −1,72 im Jahr 2022 und −1,15 im Jahr 2023 auf −0,75 im Jahr 2024. 2025 liegt sie bei −0,79, 2026 bei −0,59 Basispunkten.
 
-Bei der Bund/g 2050 zeigt sich ein ähnlicher Rückgang von −3,98 Basispunkten 2021 auf −1,94 im Jahr 2022 und −1,74 im Jahr 2023. 2024 und 2025 liegen die Jahresmittelwerte bei −1,19 beziehungsweise −1,21 Basispunkten. 2026 steigt die Prämie wieder auf −1,75 Basispunkte.
+Bei der Bund/g 2050 zeigt sich ein ähnlicher Rückgang von −3,98 Basispunkten 2021 auf −1,94 im Jahr 2022 und −1,74 im Jahr 2023. 2024 und 2025 liegen die Jahresmittelwerte bei −1,19 beziehungsweise −1,21 Basispunkten. 2026 steigt die Prämie wieder auf −1,77 Basispunkte.
 
-Bei den 2025 und 2026 noch aktiven Anleihepaaren bewegen sich die Jahresmittelwerte überwiegend zwischen −0,40 und −1,75 Basispunkten. Die längeren Laufzeiten 2050 und 2053 weisen teilweise etwas stärkere negative Prämien auf. Daraus lässt sich jedoch kein eindeutiger Laufzeiteffekt ableiten: Laufzeit, Beobachtungszeitraum, Emissionsvolumen und Marktbedingungen verändern sich gleichzeitig. Zudem ist die Zahl der Anleihepaare begrenzt.
+Bei den 2025 und 2026 noch aktiven Anleihepaaren bewegen sich die Jahresmittelwerte überwiegend zwischen −0,40 und −1,77 Basispunkten. Die längeren Laufzeiten 2050 und 2053 weisen teilweise etwas stärkere negative Prämien auf. Daraus lässt sich jedoch kein eindeutiger Laufzeiteffekt ableiten: Laufzeit, Beobachtungszeitraum, Emissionsvolumen und Marktbedingungen verändern sich gleichzeitig. Zudem ist die Zahl der Anleihepaare begrenzt.
 
 ## Vergleich mit der Literatur
 
@@ -40,9 +42,9 @@ Die Abweichungen können unter anderem mit unterschiedlichen Datenquellen zusamm
 
 Die Renditedifferenz misst nicht ausschließlich die Zahlungsbereitschaft für das grüne Label. Auch Liquidität, Emissionsvolumen, die Nachfrage nach sicheren und liquiden Papieren sowie die Nutzung als Sicherheit können die Renditen beeinflussen. Die Ergebnisse sind deshalb als beobachtete Renditeunterschiede zwischen den Zwillingsanleihen zu interpretieren.
 
-Bei der Prüfung der Quelldaten wurde festgestellt, dass am 13.07.2026 bei mehreren Anleihepaaren Werte zwischen grünem Papier und konventionellem Zwilling vertauscht sind. Betroffen sind unter anderem Rendite- und Kurswerte. Dadurch können einzelne Tageswerte und Extremwerte verfälscht sein. Die Korrektur erfolgt separat in Issue #138 beim Einlesen anhand einer dokumentierten Fehlerliste; die Quelldateien bleiben unverändert.
+Bei der Prüfung der Quelldaten wurde festgestellt, dass am 13.07.2026 bei fünf Anleihepaaren (2027, 2030, 2031, 2050 und 2053) Emissionsvolumen, Kurs und Rendite zwischen grünem Papier und konventionellem Zwilling vertauscht sind. Seit Issue #138 werden diese Werte beim Einlesen anhand einer dokumentierten Fehlerliste zurückgetauscht; die Quelldateien bleiben unverändert. Die Kennzahlen in dieser Deutung beruhen auf den korrigierten Werten. Durch die Korrektur haben sich vor allem die Maxima der fünf Paare geändert; bei 2050 und 2053 ist die Prämie nun an jedem ausgewerteten Tag negativ.
 
-Ein vergleichbarer Fehler tritt bei der Bobl/g 2025 am 30.04.2025 auf. Dieser Tag liegt unterhalb der Ein-Jahres-Grenze und geht daher nicht in die Kennzahlen ein.
+Bei der Bobl/g 2025 am 30.04.2025 lag dagegen kein Fehler vor: Volumen und Renditen passen zu den Kursen. Die schwankende Differenz an diesen Tagen entsteht durch die Kursrundung kurz vor der Fälligkeit. Diese Tage liegen unterhalb der Ein-Jahres-Grenze und gehen nicht in die Kennzahlen ein.
 
 Die Ergebnisse sind außerdem durch die unterschiedlich langen Beobachtungszeiträume der Anleihepaare eingeschränkt. Insbesondere bei den Paaren 2035 und 2041 ist die Zahl der verfügbaren Beobachtungen kleiner. Mittelwerte verschiedener Paare sind deshalb nicht ohne Berücksichtigung ihrer jeweiligen Beobachtungszeiträume vergleichbar.
 

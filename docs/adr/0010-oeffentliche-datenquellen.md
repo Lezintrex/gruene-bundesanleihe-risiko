@@ -7,7 +7,7 @@
 - **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
 - **Macht gegenstandslos:** ADR-0007
 - **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
-- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1); 2026-12-15 (Issue #104, Zwillinge, Fälligkeit, Rundungen und Fehler in der Quelle)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1); 2026-12-15 (Issue #104, Zwillinge, Fälligkeit, Rundungen und Fehler in der Quelle); 2026-12-16 (Issue #138, vertauschte Werte in der Quelle)
 
 ## Kontext
 
@@ -271,7 +271,7 @@ Als bevorzugte Planung wird ein Release Mitte Januar 2027 vorgeschlagen. Damit b
 - **Spot-Rate ohne Rundung (nach v0.1, kein Issue):** Es kann geprüft werden, ob die Bund-Referenz aus den täglich veröffentlichten Svensson-Parametern statt aus der gerundeten Spot-Rate berechnet werden soll (Ergänzung vom 02.12.2026).
 - **Paar 2050 als zweite grüne Risikoreihe (nach v0.1, kein Issue):** Am 04.12.2026 nach Abschluss von M2 entschieden: nicht in Version 0.1 (Issue #127). Siehe Ergänzung vom 03.12.2026 (Issue #124), R3.
 - **Snapshots für Bundesbank-Reihen (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Snapshot-Strategie aus ADR-0008 auch auf die Bundesbank-Reihen angewendet werden soll.
-- **Vertauschte Werte in einzelnen Blättern (Issue #138):** Im Blatt vom 13.07.2026 und bei der Bobl/g 2025 am 30.04.2025 sind Volumen, Kurs und Rendite zwischen grünem Papier und Zwilling vertauscht. Korrektur beim Einlesen, siehe Ergänzung vom 15.12.2026.
+- **Vertauschte Werte in einzelnen Blättern (Issue #138):** Erledigt. Im Blatt vom 13.07.2026 sind bei fünf Zwillingspaaren Volumen, Kurs und Rendite vertauscht; der Einleser korrigiert sie über `VALUE_SWAPS`. Die Bobl/g 2025 am 30.04.2025 ist keine Vertauschung. Siehe Ergänzung vom 16.12.2026.
 
 ## Folgeänderungen in diesem Pull Request
 
@@ -478,6 +478,39 @@ Die Ein-Jahres-Grenze wird ausschließlich bei der Berechnung der Kennzahlen ang
 Der in R2 vom 03.12.2026 formulierte Vorbehalt zur Verfügbarkeit der Fälligkeit ist überholt: Die Prüfung über alle 75 Monatsdateien hat bestätigt, dass die Fälligkeit durchgehend vorhanden und lesbar ist.
 
 Die Korrektur der bekannten Quellenfehler bleibt als Folgearbeit in Issue #138 offen.
+
+## Ergänzung vom 16.12.2026 (Issue #138): Vertauschte Werte in der Quelle
+
+### Kontext
+
+Bei der Auswertung der grünen Prämie (Issue #104) fiel auf, dass mehrere Paare ihr Maximum am selben Tag, dem 13.07.2026, erreichen und die Prämie an diesem Tag mit fast gleichem Betrag das Vorzeichen wechselt. Die Ergänzung vom 15.12.2026 hat den Fehler benannt und die Korrektur an dieses Issue verwiesen. Sie nannte außerdem die Bobl/g 2025 am 30.04.2025 als vergleichbaren Fall; diese Angabe stammte aus einer Suche über die Prämie und war nicht am Volumen geprüft.
+
+### Befunde
+
+Am 16.12.2026 wurden alle 75 Monatsdateien mit allen 139 ISINs geprüft. Kriterium: Das Emissionsvolumen einer Zeile weicht an genau einem Handelstag vom Vortag ab, am Folgetag gilt wieder das Volumen des Vortags, und das abweichende Volumen entspricht dem üblichen Volumen einer anderen ISIN im selben Blatt. Eine echte Aufstockung bleibt dagegen bestehen und wird nicht gemeldet.
+
+- **Fünf Vertauschungen, alle im Blatt vom 13.07.2026 (Datei 2026-07):** Bobl/g 2027, Bund/g 2030, 2031, 2050 und 2053, jeweils mit ihrem Zwilling. Vertauscht sind Emissionsvolumen, Kurs, Kurs plus Stückzinsen und Rendite; ISIN, Kupon, Bezeichnung und Fälligkeit stehen richtig. Bei allen fünf Paaren kippt das Vorzeichen der Differenz von Kurs, Kurs plus Stückzinsen und Rendite nur an diesem Tag.
+- **Richtigstellung zur Ergänzung vom 15.12.2026:** Bei der Bobl/g 2025 am 30.04.2025 liegt keine Vertauschung vor. Das Volumen ist unverändert (8,5 und 27,5 Mrd. EUR), und an jedem Tag passt die Rendite zum Kurs. Die schwankende Prämie entsteht durch die Kursrundung bei rund fünf Monaten Restlaufzeit: Ein Kursunterschied von 0,005 entspricht dort etwa einem Basispunkt Rendite. Der Tag liegt unterhalb der Ein-Jahres-Grenze und geht nicht in die Kennzahlen ein.
+- **Nebenbefund:** Bei DE000BU25018 steht am 23.10.2023 ein Volumen von 22 statt 26 Mrd. EUR, ohne Partner. Kurs und Rendite sind davon nicht betroffen.
+
+### Entscheidung
+
+- Der Einleser liest das Emissionsvolumen in beiden Dateiaufbauten mit (Spalte `volume`, Mrd. EUR).
+- Bekannte Vertauschungen stehen in der Liste `VALUE_SWAPS` im Einleser: je Blatt die beiden ISINs mit ihren richtigen Volumen. Der Einleser tauscht Emissionsvolumen, Kurs, Kurs plus Stückzinsen und Rendite nur zurück, wenn das Blatt genau diese Volumen vertauscht zeigt. Zeigt es etwas anderes oder fehlt ein Partner, bricht er mit einem Fehler ab. Wird nur eine ISIN eines gelisteten Paars angefragt, liest er den Partner trotzdem.
+- Die Quelldateien bleiben unverändert. Die Prüfsummen der Adressliste gelten weiter.
+- Der Einleser erkennt Vertauschungen nicht selbst. Eine automatische Korrektur würde Daten ohne Prüfung verändern und könnte echte Marktbewegungen oder Aufstockungen falsch behandeln. Die Suche bleibt ein einmaliges Prüfskript; gefundene Fälle werden nach Sichtprüfung in die Liste aufgenommen, wie bei `SHEET_NAME_CORRECTIONS`.
+- Der Nebenbefund bei DE000BU25018 wird nicht korrigiert. Das Volumen wird nicht ausgewertet, und weitere Plausibilitätsprüfungen der Quelle sind nicht Teil dieses Issues.
+
+### Konsequenzen
+
+- Betroffen sind die Tagesrenditen des Anleihepaars 2030 am 13. und 14.07.2026. Baseline-Report und der M2-Teil des Backtest-Reports bleiben in allen Kennzahlen unverändert. Im Modellvergleich ändern sich QLIKE-Werte in der vierten Nachkommastelle sowie der VaR-Backtest von GARCH bei 95 % für die grüne Anleihe (30 statt jetzt 31 Überschreitungen); keine Testentscheidung ändert sich.
+- Bei der grünen Prämie ändern sich vor allem die Maxima der fünf Paare. Bei 2050 und 2053 ist die Prämie nach der Korrektur an jedem ausgewerteten Tag negativ.
+- Die Liste muss gepflegt werden. Kommt ein neuer Monat hinzu, wird das Prüfskript erneut ausgeführt. Ändert die Bundesbank eine Datei, fällt das an der Prüfsumme auf.
+
+### Folgeänderungen
+
+- **Ergänzung vom 15.12.2026:** Die dort als offen genannte Korrektur ist mit dieser Ergänzung umgesetzt. Die Angabe zur Bobl/g 2025 ist oben richtiggestellt.
+- **Offene Punkte:** Eintrag zu Issue #138 auf erledigt gesetzt.
 
 ## Quellen
 
