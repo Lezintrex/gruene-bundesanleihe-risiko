@@ -271,6 +271,7 @@ Als bevorzugte Planung wird ein Release Mitte Januar 2027 vorgeschlagen. Damit b
 - **Spot-Rate ohne Rundung (nach v0.1, kein Issue):** Es kann geprüft werden, ob die Bund-Referenz aus den täglich veröffentlichten Svensson-Parametern statt aus der gerundeten Spot-Rate berechnet werden soll (Ergänzung vom 02.12.2026).
 - **Paar 2050 als zweite grüne Risikoreihe (nach v0.1, kein Issue):** Am 04.12.2026 nach Abschluss von M2 entschieden: nicht in Version 0.1 (Issue #127). Siehe Ergänzung vom 03.12.2026 (Issue #124), R3.
 - **Snapshots für Bundesbank-Reihen (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Snapshot-Strategie aus ADR-0008 auch auf die Bundesbank-Reihen angewendet werden soll.
+- **Vertauschte Werte in einzelnen Blättern (Issue #138):** Im Blatt vom 13.07.2026 und bei der Bobl/g 2025 am 30.04.2025 sind Volumen, Kurs und Rendite zwischen grünem Papier und Zwilling vertauscht. Korrektur beim Einlesen, siehe Ergänzung vom 15.12.2026.
 
 ## Folgeänderungen in diesem Pull Request
 
@@ -468,7 +469,7 @@ Der erkannte Quellenfehler wird in Issue #104 dokumentiert, aber nicht durch ein
 
 ### Konsequenzen
 
-Die zentrale ISIN-Zuordnung macht die Paarbildung reproduzierbar und verhindert, dass gleichlautende oder uneindeutige Bezeichnungen zu falschen Zuordnungen führen. Die Prüfung beim Einlesen erkennt fehlende, doppelte oder in ihren Stammdaten widersprüchliche Paare und bricht bei solchen Fehlern ab. Die Verwendung der gespeicherten Renditewerte vermeidet zusätzliche Rundungsfehler durch die formatierte Tabellenanzeige.
+Die zentrale ISIN-Zuordnung macht die Paarbildung reproduzierbar und verhindert, dass gleichlautende oder uneindeutige Bezeichnungen zu falschen Zuordnungen führen. Die Prüfung beim Einlesen erkennt fehlende, doppelte oder in ihren Stammdaten widersprüchliche Paare und bricht bei solchen Fehlern ab. Der Vorbehalt zur Fälligkeit ist überholt, siehe Ergänzung vom 15.12.2026. Die Verwendung der gespeicherten Renditewerte vermeidet zusätzliche Rundungsfehler durch die formatierte Tabellenanzeige.
 
 Die Ein-Jahres-Grenze wird ausschließlich bei der Berechnung der Kennzahlen angewendet. Die ausgeschlossenen Tage bleiben im Report und im Zeitverlauf sichtbar. Die Lösung erfordert die Pflege der Zuordnungstabelle und der dokumentierten Fehlerliste. Solange die Korrektur aus Issue #138 noch nicht umgesetzt ist, können insbesondere einzelne Tageswerte und Extremwerte durch vertauschte Werte zwischen grünem Papier und Zwilling verfälscht sein.
 

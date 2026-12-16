@@ -64,4 +64,4 @@ Die Zellen der Spalte „Rendite“ sind in den Monatsdateien mit zwei Nachkomma
 
 ## Deutung
 
-Zur grünen Prämie gibt es noch keine Deutung.
+Deutung zum Stichtag 30.11.2026: [deutung_gruene_praemie.md](deutung_gruene_praemie.md)
