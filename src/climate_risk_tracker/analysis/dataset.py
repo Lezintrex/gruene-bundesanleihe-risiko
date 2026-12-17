@@ -18,7 +18,7 @@ It is not the publication time of an observation.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import NamedTuple
 
@@ -249,18 +249,65 @@ def read_daily_returns(directory: Path) -> tuple[DailyReturns, pd.Timestamp]:
         FileNotFoundError: A file is missing; run ``scripts/analysis/build_dataset.py`` first.
         ValueError: The data state has no cut-off date or no data state for a series.
     """
-    state = json.loads((directory / STATE_FILE).read_text(encoding="utf-8"))
-    if "cutoff" not in state:
-        raise ValueError(f"{directory / STATE_FILE}: no cut-off date")
-    missing = [name for name in DAILY_FILES if name not in state.get("as_of", {})]
-    if missing:
-        raise ValueError(f"{directory / STATE_FILE}: no data state for {', '.join(missing)}")
+    state = _read_state(directory, DAILY_FILES)
     returns = {}
     for name, file_name in DAILY_FILES.items():
         frame = pd.read_csv(directory / file_name, index_col="date", parse_dates=True)
         returns[name] = frame["log_return"].rename(name)
     as_of = {name: pd.Timestamp(state["as_of"][name]) for name in DAILY_FILES}
     return DailyReturns(returns, as_of), pd.Timestamp(state["cutoff"])
+
+
+def read_regression_dataset(directory: Path) -> tuple[RegressionDataset, pd.Timestamp]:
+    """Read the regression dataset and its data state written by ``write_datasets``.
+
+    The months come from the CSV file. Limiting series and gaps come from the data state,
+    because the file holds only the common months.
+
+    Args:
+        directory: Folder with the files, e.g. ``ergebnis/datensatz/``.
+
+    Returns:
+        ``RegressionDataset`` and the cut-off date.
+
+    Raises:
+        FileNotFoundError: A file is missing; run ``scripts/analysis/build_dataset.py`` first.
+        ValueError: The data state has no cut-off date, no data state for the bond or the
+            yield, or its months do not fit the file.
+    """
+    state = _read_state(directory, (GREEN, YIELD))
+    data = pd.read_csv(directory / REGRESSION_FILE, index_col="month_end", parse_dates=True)
+    months = pd.DatetimeIndex(data.index)
+    info = state.get("regression", {})
+    fits = (
+        not months.empty
+        and len(months) == info.get("months")
+        and months[0] == pd.Timestamp(info.get("start"))
+        and months[-1] == pd.Timestamp(info.get("end"))
+    )
+    if not fits:
+        raise ValueError(f"{directory / REGRESSION_FILE}: months do not fit the data state in {STATE_FILE}")
+    common = CommonMonths(
+        months=months,
+        start=months[0],
+        end=months[-1],
+        start_limited_by=tuple(info["start_limited_by"]),
+        end_limited_by=tuple(info["end_limited_by"]),
+        gaps=pd.DatetimeIndex(pd.to_datetime(info["gaps"])),
+    )
+    as_of = {name: pd.Timestamp(state["as_of"][name]) for name in (GREEN, YIELD)}
+    return RegressionDataset(data, common, as_of), pd.Timestamp(state["cutoff"])
+
+
+def _read_state(directory: Path, names: Iterable[str]) -> dict:
+    """Data state written by ``write_datasets``, checked for the cut-off date and the series ``names``."""
+    state = json.loads((directory / STATE_FILE).read_text(encoding="utf-8"))
+    if "cutoff" not in state:
+        raise ValueError(f"{directory / STATE_FILE}: no cut-off date")
+    missing = [name for name in names if name not in state.get("as_of", {})]
+    if missing:
+        raise ValueError(f"{directory / STATE_FILE}: no data state for {', '.join(missing)}")
+    return state
 
 
 def _local_date(timestamp: pd.Timestamp) -> pd.Timestamp:

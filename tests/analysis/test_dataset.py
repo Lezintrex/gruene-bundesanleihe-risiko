@@ -18,6 +18,7 @@ from climate_risk_tracker.analysis.dataset import (
     build_datasets,
     daily_returns,
     read_daily_returns,
+    read_regression_dataset,
     regression_dataset,
     summary,
     write_datasets,
@@ -227,3 +228,60 @@ def test_read_daily_returns_needs_the_cutoff(datasets, tmp_path):
     write_datasets(*datasets, tmp_path)  # without cutoff
     with pytest.raises(ValueError, match="cut-off"):
         read_daily_returns(tmp_path)
+
+
+def test_read_regression_dataset_gives_back_what_was_written(datasets, tmp_path):
+    write_datasets(*datasets, tmp_path, cutoff=pd.Timestamp("2024-03-31"))
+    regression, cutoff = read_regression_dataset(tmp_path)
+    written = datasets[0]
+    assert cutoff == pd.Timestamp("2024-03-31")
+    pd.testing.assert_frame_equal(regression.data, written.data, check_freq=False)
+    assert list(regression.common.months) == list(written.common.months)
+    assert (regression.common.start, regression.common.end) == (written.common.start, written.common.end)
+    assert regression.common.start_limited_by == (GREEN, YIELD)
+    assert regression.common.end_limited_by == (GREEN, YIELD)
+    assert regression.common.gaps.empty
+    assert regression.as_of == written.as_of
+
+
+def test_read_regression_dataset_takes_gaps_from_the_data_state(tmp_path):
+    # No yield at the end of March: no change for March and April, so the common months
+    # are February and May, and March and April are gaps.
+    green = series({"2024-01-31": 100, "2024-02-29": 110, "2024-03-28": 121, "2024-04-30": 133.1, "2024-05-31": 146.41})
+    zins = series({"2024-01-31": 2.5, "2024-02-29": 2.6, "2024-04-30": 2.8, "2024-05-31": 2.9})
+    regression = regression_dataset(green, zins, as_of_green=AS_OF, as_of_yield=AS_OF)
+    daily = daily_returns(GREEN_DAILY, TWIN_DAILY, BUND_DAILY, as_of_prices=AS_OF, as_of_bund=AS_OF)
+    write_datasets(regression, daily, tmp_path, cutoff=pd.Timestamp("2024-05-31"))
+
+    result, _ = read_regression_dataset(tmp_path)
+    assert list(result.common.months) == [pd.Timestamp("2024-02-29"), pd.Timestamp("2024-05-31")]
+    assert list(result.common.gaps) == [pd.Timestamp("2024-03-31"), pd.Timestamp("2024-04-30")]
+
+
+def test_read_regression_dataset_without_files(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        read_regression_dataset(tmp_path)
+
+
+def test_read_regression_dataset_needs_the_cutoff(datasets, tmp_path):
+    write_datasets(*datasets, tmp_path)  # without cutoff
+    with pytest.raises(ValueError, match="cut-off"):
+        read_regression_dataset(tmp_path)
+
+
+def test_read_regression_dataset_needs_the_data_state_of_the_yield(datasets, tmp_path):
+    write_datasets(*datasets, tmp_path, cutoff=pd.Timestamp("2024-03-31"))
+    state = json.loads((tmp_path / STATE_FILE).read_text(encoding="utf-8"))
+    del state["as_of"][YIELD]
+    (tmp_path / STATE_FILE).write_text(json.dumps(state), encoding="utf-8")
+    with pytest.raises(ValueError, match=f"no data state for {YIELD}"):
+        read_regression_dataset(tmp_path)
+
+
+def test_read_regression_dataset_rejects_a_file_that_does_not_fit_the_data_state(datasets, tmp_path):
+    write_datasets(*datasets, tmp_path, cutoff=pd.Timestamp("2024-03-31"))
+    path = tmp_path / REGRESSION_FILE
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")  # last month removed
+    with pytest.raises(ValueError, match="do not fit"):
+        read_regression_dataset(tmp_path)

@@ -180,3 +180,55 @@ Bei sehr kurzen Restlaufzeiten reagiert die berechnete Rendite stärker auf Kurs
 Auch bei gleichem Emittenten, Kupon und gleicher Fälligkeit können sich die Zwillinge in Liquidität und Emissionsvolumen unterscheiden. Unterschiede in der Nachfrage nach sicheren und liquiden Papieren sowie in der Nutzung als Sicherheit können ebenfalls die Renditedifferenz beeinflussen. Die Prämie ist deshalb kein isoliertes Maß für die Zahlungsbereitschaft für grüne Anleihen.
 
 Laufzeit und Beobachtungszeitraum verändern sich teilweise gleichzeitig. Ein beobachteter Zusammenhang zwischen Restlaufzeit und Prämie lässt sich daher nicht eindeutig als Laufzeiteffekt interpretieren. Außerdem enthält die Quelle bekannte Fehler mit vertauschten Werten zwischen grünem Papier und Zwilling. Diese werden in Issue #138 beim Einlesen anhand einer dokumentierten Fehlerliste korrigiert; bis dahin können einzelne Tageswerte und Extremwerte betroffen sein.
+
+## 7. Zinssensitivität (M3)
+
+**Empirische Zinssensitivität einer Bundesanleihe gegenüber der Fünfjahresrate** (`interest_sensitivity.py`, `fit`, `remaining_maturity_years`, `compare_with_duration`; ADR-0010 E3, ADR-0008 E1; Tests: `tests/analysis/test_interest_sensitivity.py`)
+
+$$
+r_m = a + b \cdot \Delta y_m + e_m
+$$
+
+Dabei bezeichnet $r_m$ die monatliche Log-Rendite der Anleihe und $\Delta y_m$ die Veränderung der Fünfjahresrate in Prozentpunkten. Die Steigung $b$ gibt an, um wie viel sich die monatliche Log-Rendite im Mittel verändert, wenn die Fünfjahresrate um einen Prozentpunkt steigt.
+
+**Zweck**
+
+Die Regression misst die empirische Zinssensitivität der Anleihe. Aus der Steigung folgt die implizite Duration $-100\cdot b$ in Jahren. Ein negativer Wert von $b$ bedeutet, dass steigende Zinsen mit fallenden Anleihekursen einhergehen. Die Analyse dient der Erklärung historischer Renditen, nicht der Prognose.
+
+**Begründung des Vergleichs mit −D/100**
+
+Für einen Nullkupon mit stetiger Verzinsung gilt:
+
+$$
+\ln(P)=-T\cdot y
+$$
+
+Bei einer kleinen Zinsänderung folgt näherungsweise:
+
+$$
+\Delta\ln(P)\approx -T\cdot\Delta y
+$$
+
+Für einen Nullkupon entspricht die Duration der Restlaufzeit $T$. Da $T$ im Untersuchungszeitraum sinkt, wird ihr Mittelwert $D$ als Vergleichswert verwendet. Da die Zinsänderung in Prozentpunkten gemessen wird, ergibt sich als theoretischer Vergleichswert $-D/100$. Die empirische Steigung $b$ wird mit diesem Wert verglichen.
+
+**Restlaufzeit**
+
+Die Restlaufzeit wird jeweils zum Monatsende des Vormonats bestimmt. Sie entspricht damit der Restlaufzeit zu Beginn des Monats, für den die Anleiherendite berechnet wird.
+
+**Standardfehler und Inferenz**
+
+HC1-Standardfehler sind der Hauptausweis. Sie berücksichtigen eine mögliche Heteroskedastizität der Residuen, die unter anderem durch die im Zeitverlauf sinkende Restlaufzeit und Duration entstehen kann. Klassische Standardfehler werden ergänzend zum Vergleich ausgewiesen.
+
+Die 95-%-Konfidenzintervalle werden mit dem Normalquantil 1,96 berechnet. Bei 72 Freiheitsgraden beträgt das entsprechende t-Quantil rund 1,99. Newey-West-Standardfehler werden nicht verwendet: Die beobachtete Autokorrelation erster Ordnung ist mit −0,16 bei 74 Monaten gering; der grobe Orientierungsbereich liegt bei ±0,23. Eine zusätzliche Wahl der Lag-Länge würde eine weitere Modellierungsentscheidung erfordern.
+
+**Implementierung und Tests**
+
+Die lineare Regression wird mit NumPy in geschlossener Form berechnet. Dafür ist keine zusätzliche Bibliotheksabhängigkeit erforderlich. Die Formeln werden anhand eines von Hand berechneten Beispiels getestet. Zusätzlich wurde die Implementierung einmalig lokal mit `statsmodels` abgeglichen; `statsmodels` ist keine Projektabhängigkeit.
+
+**Annahme**
+
+Die Rendite der Anleihe reagiert näherungsweise so, als würde sich die Fünfjahresrate parallel zur für die Anleihe relevanten Zinskurve bewegen. Die Regression verwendet damit einen einzelnen Zinsfaktor mit fester Laufzeit als Näherung für die tatsächlichen Kurvenbewegungen.
+
+**Schwächen**
+
+Die Fünfjahresrate bildet die Zinsbewegung einer Anleihe mit im Untersuchungszeitraum etwa zehn bis vier Jahren Restlaufzeit nur näherungsweise ab. Zudem beruht die EZB-Kurve auf AAA-Staatsanleihen des Euroraums und nicht allein auf Bundeswertpapieren. Die Regression schätzt eine einzige Steigung über einen Zeitraum, in dem sich die Restlaufzeit und damit die Duration verändern. Die Stichprobe umfasst 74 Monatsbeobachtungen. Eine zeitlich veränderliche oder durationsgewichtete Zinssensitivität wird in dieser Analyse nicht geschätzt.

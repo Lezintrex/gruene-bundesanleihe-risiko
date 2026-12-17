@@ -74,12 +74,12 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * Modellvergleich (`src/climate_risk_tracker/analysis/model_comparison.py`): Baseline, EWMA und GARCH je Reihe auf ihren gemeinsamen Prognosetagen, mit QLIKE und MSE, Normal-VaR- und ES-Backtest je Modell und GARCH-Kennzahlen (ADR-0009, Ergänzung vom 15.12.2026); dargestellt im Backtest-Report mit einem Plot je Reihe (`src/climate_risk_tracker/reporting/model_comparison.py`)
 * Methodik-Dokument (`docs/methodik.md`): Zweck, Annahme und Schwäche jeder umgesetzten Methode
 * Grüne Prämie (`src/climate_risk_tracker/analysis/green_premium.py`, `scripts/reporting/green_premium_report.py`): Renditedifferenz aller zehn grünen Bundeswertpapiere seit 2020 zu ihren Zwillingen in Basispunkten, Zuordnung in `quellen/gruene_zwillinge.toml` und beim Einlesen an Kupon und Fälligkeit geprüft; Report unter `docs/ergebnisse/gruene-praemie/`
+* Zinssensitivität (`src/climate_risk_tracker/analysis/interest_sensitivity.py`, `scripts/reporting/interest_sensitivity_report.py`): Regression der Monatsrenditen der grünen Bundesanleihe 2030 auf die Zinsänderung der EZB-Kurve AAA 5 Jahre mit heteroskedastie-robustem Standardfehler (HC1), Vergleich der Steigung mit −Duration/100; Report unter `docs/ergebnisse/zinssensitivitaet/` (ADR-0010, E3)
 * Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
 * Architekturentscheidungen ADR-0001 bis ADR-0010 und drei Spikes (Zeitreihenauswahl, Klimaindikatoren, Veröffentlichung)
 
 **Geplant**
 
-* M3 Modelle: Zinssensitivität (#50)
 * Release v0.1: Ergebnisse und Grenzen im README (#52), Methodik-Dokument (#53), Release (#97), Prüfung vor dem Teilen (#54)
 
 ## Projektstruktur
@@ -169,6 +169,20 @@ Das Skript prüft zuerst, dass beide Papiere jedes Paars an jedem Tag Kupon und 
 Das Skript schreibt `gruene_praemie_report.md` und die Plots `gruene_praemie_zeitverlauf.png` (ein Feld je Paar) und `gruene_praemie_restlaufzeit.png` (mittlere Prämie je Paar über der mittleren Restlaufzeit) nach `docs/ergebnisse/gruene-praemie/`.
 
 [docs/ergebnisse/gruene-praemie/gruene_praemie_report.md](docs/ergebnisse/gruene-praemie/gruene_praemie_report.md)
+
+## Report Zinssensitivität
+
+Der Report beschreibt, wie stark die Monatsrenditen der grünen Bundesanleihe 2030 mit den Zinsänderungen der EZB-Zinsstrukturkurve AAA (5 Jahre) zusammenhängen. Er ist eine Erklärungsanalyse, keine Prognose ([ADR-0010](docs/adr/0010-oeffentliche-datenquellen.md), E3). Er liest den Regressionsdatensatz aus `ergebnis/datensatz/` und die Fälligkeit aus `quellen/gruene_zwillinge.toml` und braucht kein Netz; vorher muss `scripts/analysis/build_dataset.py` gelaufen sein (Abschnitt „Datensätze erzeugen“).
+
+```bash
+python scripts/reporting/interest_sensitivity_report.py
+```
+
+Das Skript schätzt r_m = a + b · Δy_m mit kleinsten Quadraten, ohne Verzögerung zwischen Zinsänderung und Rendite (ADR-0008, E1). Ausgewiesen werden die Steigung b (Log-Rendite je Prozentpunkt) mit heteroskedastie-robustem Standardfehler (HC1) und zum Vergleich dem klassischen, das 95-%-Intervall, R², die Zahl der Monate und die Autokorrelation der Residuen. Die Steigung wird mit −D/100 verglichen, D ist die mittlere Restlaufzeit zu Beginn der Renditemonate; bei einer Nullkuponanleihe entspricht sie der Duration. Der Vergleich unterstellt, dass sich die Rendite der Anleihe wie die Fünfjahresrate bewegt; der Report nennt diese und die übrigen Grenzen. Die Deutung steht von Hand geschrieben und datiert in `deutung_zinssensitivitaet.md`.
+
+Das Skript schreibt `zinssensitivitaet_report.md` und das Streudiagramm `zinssensitivitaet_streuung.png` (Punkte nach Restlaufzeit eingefärbt) nach `docs/ergebnisse/zinssensitivitaet/`.
+
+[docs/ergebnisse/zinssensitivitaet/zinssensitivitaet_report.md](docs/ergebnisse/zinssensitivitaet/zinssensitivitaet_report.md)
 
 ## Daten
 

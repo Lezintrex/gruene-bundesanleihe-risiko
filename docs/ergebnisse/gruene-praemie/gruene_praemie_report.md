@@ -1,6 +1,6 @@
 # Grüne Prämie: Renditedifferenz grüner Bundeswertpapiere zu ihren Zwillingen
 
-Erstellt am 16.12.2026. Daten: Deutsche Bundesbank, Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“, Spalte „Rendite“. Zuordnung der Zwillinge: `quellen/gruene_zwillinge.toml`, geprüft an Kupon und Fälligkeit in den Monatsdateien. Stichtag 30.11.2026 (ADR-0010).
+Erstellt am 17.12.2026. Daten: Deutsche Bundesbank, Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“, Spalte „Rendite“. Zuordnung der Zwillinge: `quellen/gruene_zwillinge.toml`, geprüft an Kupon und Fälligkeit in den Monatsdateien. Stichtag 30.11.2026 (ADR-0010).
 
 Prämie = Rendite des grünen Papiers − Rendite des konventionellen Zwillings, in Basispunkten, an den Tagen, an denen beide notiert sind. **Negativ: grüne Prämie**, das grüne Papier rentiert niedriger. Die Auswertung ist beschreibend (ADR-0010, Ergänzung vom 03.12.2026, R2).
 
