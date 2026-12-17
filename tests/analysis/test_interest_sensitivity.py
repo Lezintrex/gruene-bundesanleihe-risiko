@@ -6,9 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from climate_risk_tracker.analysis.dataset import CHANGE_COLUMN, RETURN_COLUMN
 from climate_risk_tracker.analysis.interest_sensitivity import (
-    CHANGE,
-    RETURN,
     Z_95,
     _lag_one_correlation,
     compare_with_duration,
@@ -20,7 +19,7 @@ MONTHS = pd.DatetimeIndex(["2024-01-31", "2024-02-29", "2024-03-31", "2024-04-30
 
 
 def frame(returns, changes, index=MONTHS) -> pd.DataFrame:
-    data = pd.DataFrame({RETURN: returns, CHANGE: changes}, index=pd.DatetimeIndex(index))
+    data = pd.DataFrame({RETURN_COLUMN: returns, CHANGE_COLUMN: changes}, index=pd.DatetimeIndex(index))
     data.index.name = "month_end"
     return data
 
@@ -78,7 +77,7 @@ def test_fit_estimates_a_known_slope_with_noise_within_its_interval():
 @pytest.mark.parametrize(
     ("data", "message"),
     [
-        (HAND.drop(columns=CHANGE), "missing columns"),
+        (HAND.drop(columns=CHANGE_COLUMN), "missing columns"),
         (frame([3.0, 1.0, np.nan, -2.0], [-1.0, 0.0, 1.0, 2.0]), "finite"),
         (frame([3.0, 1.0], [-1.0, 0.0], MONTHS[:2]), "at least 3"),
         (frame([3.0, 1.0, 0.0, -2.0], [0.5, 0.5, 0.5, 0.5]), "does not vary"),

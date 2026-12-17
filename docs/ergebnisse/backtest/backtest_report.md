@@ -1,6 +1,6 @@
 # Backtest-Report: Value at Risk und Expected Shortfall
 
-Erstellt am 16.12.2026. Daten: Deutsche Bundesbank. Tägliche Log-Renditen der Anleihen aus den Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ (DE0001030708 und DE0001102507) und der konstruierten Nullkuponanleihe aus der Spot-Rate 5 Jahre (BBSIS, abgerufen am 16.12.2026), erzeugt mit `scripts/analysis/build_dataset.py`. Alle Reihen enden am Stichtag 30.11.2026 (ADR-0010).
+Erstellt am 17.12.2026. Daten: Deutsche Bundesbank. Tägliche Log-Renditen der Anleihen aus den Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ (DE0001030708 und DE0001102507) und der konstruierten Nullkuponanleihe aus der Spot-Rate 5 Jahre (BBSIS, abgerufen am 17.12.2026), erzeugt mit `scripts/analysis/build_dataset.py`. Alle Reihen enden am Stichtag 30.11.2026 (ADR-0010).
 
 ## Zeiträume
 

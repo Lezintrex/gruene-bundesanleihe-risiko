@@ -13,9 +13,7 @@ variance forecasts, against the absolute daily return, the square root of the pr
 
 from __future__ import annotations
 
-import re
 from collections.abc import Sequence
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -23,14 +21,16 @@ from matplotlib.dates import DateFormatter, YearLocator
 from matplotlib.figure import Figure
 
 from climate_risk_tracker.analysis.model_comparison import ComparisonTables
-from climate_risk_tracker.reporting.backtest import PERIOD_LABELS, _de, _level, format_number, format_test, format_whole
-from climate_risk_tracker.reporting.report import GRID, LEGEND_STRIP, SERIES_COLORS, SOURCE_STRIP, TEXT_PRIMARY, TEXT_SECONDARY, format_percent
+from climate_risk_tracker.reporting.backtest import PERIOD_LABELS, format_test
+from climate_risk_tracker.reporting.figures import LEGEND_STRIP, SERIES_COLORS, TEXT_SECONDARY, frame_figure, style_axes
+from climate_risk_tracker.reporting.formatting import format_date, format_level, format_number, format_percent, format_signed, format_whole
 
 MSE_SCALE = 1e8
 """MSE in percent^4: returns in percent (times 100), squared twice."""
 
 INTERPRETATION_FILE = "deutung_modellvergleich.md"
 """Hand-written, dated interpretation next to the report; never overwritten by the script."""
+MISSING_INTERPRETATION = "Zum Modellvergleich gibt es noch keine Deutung."
 
 NOTES = (
     "**Mittelwertannahme:** Die Baseline zieht den Fenstermittelwert ab, EWMA und GARCH rechnen mit Mittelwert null. Der "
@@ -42,14 +42,13 @@ NOTES = (
     "Historie mit 0,96 (ADR-0009, Ergänzung vom 03.12.2026).",
 )
 """Notes shown inside the section, so that the reading notes of the M2 report stay unchanged."""
-_CUTOFF_LINE = re.compile(r"^Stichtag:\s*(\d{2})\.(\d{2})\.(\d{4})\s*$", re.MULTILINE)
 
 
 def periods_table(losses: pd.DataFrame) -> str:
     """One line per series and period: first and last common day and number of days."""
     lines = ["| Reihe | Zeitraum | Von | Bis | Gemeinsame Tage |", "|---|---|---|---|---:|"]
     for row in losses.drop_duplicates(["series", "period"]).itertuples(index=False):
-        lines.append(f"| {row.series} | {PERIOD_LABELS[row.period]} | {_de(row.start)} | {_de(row.end)} | {format_whole(row.days)} |")
+        lines.append(f"| {row.series} | {PERIOD_LABELS[row.period]} | {format_date(row.start)} | {format_date(row.end)} | {format_whole(row.days)} |")
     return "\n".join(lines)
 
 
@@ -62,8 +61,8 @@ def loss_table(losses: pd.DataFrame) -> str:
     for row in losses.itertuples(index=False):
         lines.append(
             f"| {row.series} | {PERIOD_LABELS[row.period]} | {row.model} | {format_number(row.qlike, 4)} "
-            f"| {_signed(row.qlike_improvement, 4)} | {format_number(row.mse * MSE_SCALE, 4)} "
-            f"| {_signed(row.mse_improvement * MSE_SCALE, 4)} |"
+            f"| {format_signed(row.qlike_improvement, 4)} | {format_number(row.mse * MSE_SCALE, 4)} "
+            f"| {format_signed(row.mse_improvement * MSE_SCALE, 4)} |"
         )
     return "\n".join(lines)
 
@@ -77,7 +76,7 @@ def var_table(var: pd.DataFrame) -> str:
             row.series,
             PERIOD_LABELS[row.period],
             row.model,
-            _level(row.level),
+            format_level(row.level),
             format_number(row.expected, 1),
             format_whole(row.observed),
             format_percent(row.rate),
@@ -98,7 +97,7 @@ def es_table(var: pd.DataFrame) -> str:
     for row in var.itertuples(index=False):
         loss = "–" if row.es_days == 0 else format_percent(row.mean_loss)
         es = "–" if row.es_days == 0 else format_percent(row.mean_es)
-        cells = (row.series, PERIOD_LABELS[row.period], row.model, _level(row.level), format_whole(row.es_days), loss, es)
+        cells = (row.series, PERIOD_LABELS[row.period], row.model, format_level(row.level), format_whole(row.es_days), loss, es)
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
@@ -112,7 +111,7 @@ def garch_table(garch: pd.DataFrame) -> str:
     for row in garch.itertuples(index=False):
         span = f"{format_number(row.persistence_min, 3)} bis {format_number(row.persistence_max, 3)}"
         lines.append(
-            f"| {row.series} | {_de(row.first_forecast)} | {format_whole(row.estimates)} | {format_whole(row.not_converged)} "
+            f"| {row.series} | {format_date(row.first_forecast)} | {format_whole(row.estimates)} | {format_whole(row.not_converged)} "
             f"| {format_whole(row.boundary)} ({format_whole(row.boundary_used)}) | {span} | {format_whole(row.days_without_forecast)} |"
         )
     return "\n".join(lines)
@@ -160,45 +159,10 @@ def comparison_figure(forecasts: dict[str, pd.DataFrame], *, title: str, source:
     ax.yaxis.set_major_formatter(lambda y, _: format_number(y, 1))
     ax.xaxis.set_major_locator(YearLocator())
     ax.xaxis.set_major_formatter(DateFormatter("%Y"))
-    ax.tick_params(axis="both", labelsize=8, colors=TEXT_SECONDARY, length=0)
-    ax.grid(axis="y", color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
+    style_axes(ax)
     ax.set_ylim(bottom=0)
-    for side in ("top", "right", "left", "bottom"):
-        ax.spines[side].set_visible(False)
-
-    source_strip = SOURCE_STRIP if source is not None else 0.0
-    legend_strip = 2 * LEGEND_STRIP
-    fig.get_layout_engine().set(rect=(0, source_strip + legend_strip, 1, 1 - source_strip - legend_strip))
-    handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="center", bbox_to_anchor=(0.5, source_strip + legend_strip / 2), ncols=2, frameon=False, fontsize=8)
-    fig.suptitle(title, x=0.01, ha="left", fontsize=12, color=TEXT_PRIMARY)
-    if source is not None:
-        fig.text(0.01, source_strip / 2, source, ha="left", va="center", fontsize=8, color=TEXT_SECONDARY)
+    frame_figure(fig, title, source, *ax.get_legend_handles_labels(), legend_strip=2 * LEGEND_STRIP)
     return fig
-
-
-def interpretation_note(path: Path, cutoff: pd.Timestamp, *, missing: str = "Zum Modellvergleich gibt es noch keine Deutung.") -> str:
-    """Line on the separately kept, dated interpretation (``INTERPRETATION_FILE``).
-
-    The interpretation is written by hand and holds a line ``Stichtag: DD.MM.YYYY``. The
-    report links it and warns if its cutoff differs from the cutoff of the numbers. Also
-    used by the report on the green premium (#104), with its own ``missing`` text.
-    """
-    link = f"[{path.name}]({path.name})"
-    if not path.exists():
-        return missing
-    match = _CUTOFF_LINE.search(path.read_text(encoding="utf-8"))
-    if match is None:
-        return f"**Achtung:** Die Deutung in {link} nennt keinen Stichtag. Sie ist zu prüfen und zu datieren."
-    day, month, year = (int(part) for part in match.groups())
-    written_for = pd.Timestamp(year=year, month=month, day=day)
-    if written_for.normalize() != pd.Timestamp(cutoff).normalize():
-        return (
-            f"**Achtung:** Die Deutung in {link} bezieht sich auf den Stichtag {_de(written_for)}, die Zahlen dieses Reports auf "
-            f"den {_de(cutoff)}. Sie ist zu prüfen und neu zu datieren."
-        )
-    return f"Deutung zum Stichtag {_de(cutoff)}: {link}"
 
 
 def render_comparison_section(
@@ -215,7 +179,7 @@ def render_comparison_section(
         tables: Result of ``analysis.model_comparison.comparison_tables``.
         source: Source line shown below every table.
         images: (alt text, file name) of the plots, in the order to show.
-        interpretation: Line from ``interpretation_note``.
+        interpretation: Line from ``interpretation.interpretation_note``.
         without_garch: Reason why GARCH is missing, or None if it ran.
     """
     scope = (
@@ -278,10 +242,3 @@ def render_comparison_section(
         interpretation,
     ]
     return "\n".join(lines)
-
-
-def _signed(value: float, decimals: int) -> str:
-    """German number with explicit sign for improvements; exactly zero without sign."""
-    if value == 0:
-        return format_number(0.0, decimals)
-    return ("+" if value > 0 else "-") + format_number(abs(value), decimals)

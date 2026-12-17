@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 TRADING_DAYS_PER_YEAR = 252
+DAYS_PER_YEAR = 365.25  # calendar days per year, for remaining maturities in years
 
 
 class MaxDrawdown(NamedTuple):
@@ -141,30 +142,6 @@ def volatility(returns: pd.Series, *, periods_per_year: int = TRADING_DAYS_PER_Y
     """
     _check(returns, "returns")
     return float(returns.std(ddof=1) * np.sqrt(periods_per_year))
-
-
-def rolling_volatility(returns: pd.Series, window: int, *, periods_per_year: int = TRADING_DAYS_PER_YEAR) -> pd.Series:
-    """Annualised volatility over a rolling window of ``window`` returns.
-
-    Dates before the first full window are NaN; partial windows are not estimated.
-
-    Args:
-        returns: Daily log returns indexed by date.
-        window: Number of returns per window, at least 2. No default: the window length
-            is a methodological choice of the caller (ADR-0001: 250 for the baseline model).
-        periods_per_year: Observations per year for annualisation.
-
-    Returns:
-        Series with the same index as ``returns``.
-
-    Raises:
-        TypeError: ``returns`` is not a numeric Series with a DatetimeIndex.
-        ValueError: Invalid series (see ``volatility``), or ``window`` < 2 or longer than the series.
-    """
-    _check(returns, "returns")
-    if not 2 <= window <= len(returns):
-        raise ValueError(f"window must be between 2 and the series length {len(returns)}, got {window}")
-    return returns.rolling(window, min_periods=window).std(ddof=1) * np.sqrt(periods_per_year)
 
 
 def max_drawdown(values: pd.Series) -> MaxDrawdown:

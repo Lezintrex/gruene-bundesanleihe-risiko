@@ -4,7 +4,6 @@ The end-to-end test writes short artificial return series in the format of build
 into a temporary folder and runs the script on it, without network.
 """
 
-import importlib.util
 import json
 import math
 from datetime import date
@@ -19,7 +18,6 @@ from climate_risk_tracker.analysis.var_evaluation import backtest_tables
 from climate_risk_tracker.reporting.backtest import (
     NOT_COMPUTABLE,
     es_table,
-    format_number,
     format_test,
     periods_table,
     render_backtest_report,
@@ -27,7 +25,7 @@ from climate_risk_tracker.reporting.backtest import (
     var_table,
 )
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "reporting" / "backtest_report.py"
+SCRIPT = "reporting/backtest_report.py"
 
 
 def random_returns(n: int, seed: int) -> pd.Series:
@@ -39,13 +37,6 @@ def random_returns(n: int, seed: int) -> pd.Series:
 def tables():
     series = {"Referenz": random_returns(700, 1), "Paar": random_returns(520, 2)}
     return backtest_tables(series, reference="Referenz", pair="Paar")
-
-
-# --- formatting --------------------------------------------------------------------------
-
-
-def test_format_number_is_german():
-    assert format_number(4.1308, 2) == "4,13"
 
 
 @pytest.mark.parametrize(
@@ -106,13 +97,6 @@ def test_report_sections_and_notes(tables):
 # --- end to end ---------------------------------------------------------------------------
 
 
-def load_script():
-    spec = importlib.util.spec_from_file_location("backtest_report_script", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def write_dataset(directory: Path, *, green: int = 520) -> None:
     """Short artificial series in the format of build_dataset.py, all ending on the same day."""
     for (name, n), seed in zip({BUND: 700, GREEN: green, TWIN: 524}.items(), (1, 2, 3), strict=True):
@@ -121,11 +105,11 @@ def write_dataset(directory: Path, *, green: int = 520) -> None:
     (directory / STATE_FILE).write_text(json.dumps(state), encoding="utf-8")
 
 
-def test_script_writes_report_from_dataset(tmp_path, capsys):
+def test_script_writes_report_from_dataset(tmp_path, capsys, load_script):
     dataset, target = tmp_path / "datensatz", tmp_path / "backtest"
     dataset.mkdir()
     write_dataset(dataset)
-    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    assert load_script(SCRIPT).main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
 
     report = (target / "backtest_report.md").read_text(encoding="utf-8")
     lines = report.splitlines()
@@ -148,31 +132,31 @@ def test_script_writes_report_from_dataset(tmp_path, capsys):
     assert "Gemeinsame Tage Grüne Bundesanleihe 2030 (full):" in output
 
 
-def test_script_links_the_dated_interpretation_and_keeps_it(tmp_path):
+def test_script_links_the_dated_interpretation_and_keeps_it(tmp_path, load_script):
     dataset, target = tmp_path / "datensatz", tmp_path / "backtest"
     dataset.mkdir()
     target.mkdir()
     write_dataset(dataset)
     interpretation = target / "deutung_modellvergleich.md"
     interpretation.write_text("# Deutung\n\nStichtag: 30.11.2024\n\nEigener Text.\n", encoding="utf-8")
-    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    assert load_script(SCRIPT).main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
     report = (target / "backtest_report.md").read_text(encoding="utf-8")
     assert "Deutung zum Stichtag 30.11.2024: [deutung_modellvergleich.md](deutung_modellvergleich.md)" in report
     assert interpretation.read_text(encoding="utf-8").endswith("Eigener Text.\n")  # never written by the script
 
 
-def test_script_compares_without_garch_for_short_series(tmp_path, capsys):
+def test_script_compares_without_garch_for_short_series(tmp_path, capsys, load_script):
     dataset, target = tmp_path / "datensatz", tmp_path / "backtest"
     dataset.mkdir()
     write_dataset(dataset, green=500)
-    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    assert load_script(SCRIPT).main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
     report = (target / "backtest_report.md").read_text(encoding="utf-8")
     assert "GARCH fehlt (die kürzeste Reihe hat 500 Renditen, GARCH braucht mehr als 500)" in report
     assert "### GARCH-Schätzungen" not in report
     assert "Modellvergleich ohne GARCH:" in capsys.readouterr().out
 
 
-def test_script_without_dataset_explains_what_to_run(tmp_path, capsys):
-    assert load_script().main(["--datensatz", str(tmp_path / "fehlt"), "--ausgabe", str(tmp_path / "out")]) == 1
+def test_script_without_dataset_explains_what_to_run(tmp_path, capsys, load_script):
+    assert load_script(SCRIPT).main(["--datensatz", str(tmp_path / "fehlt"), "--ausgabe", str(tmp_path / "out")]) == 1
     assert "build_dataset.py" in capsys.readouterr().err
     assert not (tmp_path / "out").exists()

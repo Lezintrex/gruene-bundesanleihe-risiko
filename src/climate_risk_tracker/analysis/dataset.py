@@ -40,6 +40,8 @@ TWIN = "Zwilling 2030"
 BUND = "Bund 5 Jahre"
 YIELD = "Zins"
 BUND_MATURITY_YEARS = 5
+RETURN_COLUMN = "green_log_return"  # regression dataset: monthly log return of the green bond
+CHANGE_COLUMN = "yield_change_pp"  # regression dataset: monthly yield change in percentage points
 
 ISIN_NAMES = {GREEN_BOND: GREEN, TWIN_BOND: TWIN}
 SOURCE_TEXT = {
@@ -106,7 +108,7 @@ def regression_dataset(
     green_returns = monthly_log_returns(month_end_values(green, as_of=_local_date(as_of[GREEN])))
     yield_changes = monthly_changes(month_end_values(ecb_yield, as_of=_local_date(as_of[YIELD])))
     common = common_months({GREEN: green_returns, YIELD: yield_changes})
-    data = pd.DataFrame({"green_log_return": green_returns.loc[common.months], "yield_change_pp": yield_changes.loc[common.months]})
+    data = pd.DataFrame({RETURN_COLUMN: green_returns.loc[common.months], CHANGE_COLUMN: yield_changes.loc[common.months]})
     data.index.name = "month_end"
     return RegressionDataset(data, common, as_of)
 

@@ -19,37 +19,34 @@ class EcbSeries:
     dataflow: str
     key: str
     start: str
-    description: str
-    unit: str
 
 
 # The start covers the first month end of the green Federal bond 2030 (September 2020), so
 # the regression has a yield change from October 2020 on (issue #101, ADR-0010 E3).
+# Term structure, spot rate 5 years, AAA government bonds euro area (Svensson); percent p. a.,
+# continuously compounded. Interest-rate factor of the regression.
 YIELD_5Y_AAA = EcbSeries(
     name="zins_5y_aaa",
     dataflow="YC",
     key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y",
     start="2020-09-01",
-    description="Zinsstrukturkurve, Spot-Rate 5 Jahre, AAA-Staatsanleihen Euroraum (Svensson); Zinsfaktor der Regression",
-    unit="Prozent p. a.",
 )
 
 # Context series (ADR-0005, issue #51); only described, not used as regression factors.
+# Outstanding green debt securities of non-financial corporations (S11), euro area; million EUR.
 CSEC_GREEN_S11 = EcbSeries(
     name="csec_gruen_s11",
     dataflow="CSEC",
     key="M.N.U2.W0.S11.S1.N.L.LE.F3.T._Z.EUR._T.F.V.N.G_XX",
     start="2020-12",
-    description="Bestand grüner Schuldverschreibungen nichtfinanzieller Unternehmen (S11), Euroraum; Kontextgröße",
-    unit="Millionen EUR",
 )
+# Green debt securities held by investment funds in the euro area (S124), issuers worldwide;
+# million EUR.
 SHSS_GREEN_S124 = EcbSeries(
     name="shss_gruen_s124",
     dataflow="SHSS",
     key="Q.N.U2.W0.S124.S1.N.A.LE.F3.T._Z.XDC._T.F.V.N.G_XX",
     start="2021-Q1",
-    description="Von Investmentfonds im Euroraum (S124) gehaltene grüne Schuldtitel, Emittenten weltweit; Kontextgröße",
-    unit="Millionen EUR",
 )
 
 # Every ECB series of the project, e.g. for snapshots (issue #43). Bundesbank series are not
@@ -63,21 +60,17 @@ class BbkSeries:
     flow: str
     key: str
     start: str
-    description: str
-    unit: str
     source: str = "Quelle: Deutsche Bundesbank"
 
 
 # Interest-rate reference with a long history (ADR-0010, E2): spot rate of the Bundesbank term
-# structure for listed Federal securities, 5 years, daily. The first value is on 07.08.1997.
-# The rate is annually compounded (ADR-0010, amendment of issue #99).
+# structure for listed Federal securities (Svensson), 5 years, daily. The first value is on
+# 07.08.1997. Percent p. a., annually compounded (ADR-0010, amendment of issue #99).
 BUND_SPOT_5Y = BbkSeries(
     name="bund_spot_5y",
     flow="BBSIS",
     key="D.I.ZST.ZI.EUR.S1311.B.A604.R05XX.R.A.A._Z._Z.A",
     start="1997-08-07",
-    description="Zinsstruktur börsennotierter Bundeswertpapiere (Svensson), Spot-Rate 5 Jahre; Zinsreferenz",
-    unit="Prozent p. a., jährliche Verzinsung",
 )
 
 

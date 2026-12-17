@@ -59,7 +59,7 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * Konfiguration der Zinsreihen an einer Stelle (`src/climate_risk_tracker/data/series.py`): EZB-Kurve AAA 5 Jahre mit Meldung vorläufiger Werte, Bundesbank-Spot-Rate 5 Jahre
 * Bundesbank-Monatsdateien: Adressliste mit Prüfsummen (`quellen/bundesbank_kurse.toml`), Download und Einleser mit Kurs, Rendite, Kupon und Fälligkeit, beide Dateiaufbauten (`src/climate_risk_tracker/data/bundesbank_download.py`, `src/climate_risk_tracker/data/bundesbank_kurse.py`)
 * Laden aller Quellen mit gemeinsamem Stichtag (`src/climate_risk_tracker/data/sources.py`)
-* Kennzahlen (`src/climate_risk_tracker/analysis/metrics.py`): Log-Renditen, Renditen der Nullkuponanleihe mit konstanter Restlaufzeit, annualisierte Volatilität (gesamt und rollierend) und maximaler Drawdown, mit von Hand gerechneten Tests
+* Kennzahlen (`src/climate_risk_tracker/analysis/metrics.py`): Log-Renditen, Renditen der Nullkuponanleihe mit konstanter Restlaufzeit, annualisierte Volatilität und maximaler Drawdown, mit von Hand gerechneten Tests
 * Monatsendwerte nach der Sieben-Tage-Regel, Monatsrenditen, monatliche Zinsänderungen und gemeinsame Monate für die Regression (`src/climate_risk_tracker/analysis/monthly.py`, ADR-0006)
 * Dataset-Builder (`src/climate_risk_tracker/analysis/dataset.py`, `scripts/analysis/build_dataset.py`): Regressionsdatensatz und tägliche Log-Renditen der drei Reihen, mit Datenstand (ADR-0008)
 * Prüfung täglicher Reihen (`src/climate_risk_tracker/data/validation.py`): Strukturfehler, Lücken, Sprünge und unveränderte Werte als Bericht, ohne die Daten zu ändern

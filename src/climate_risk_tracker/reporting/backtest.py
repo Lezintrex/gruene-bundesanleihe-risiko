@@ -14,21 +14,11 @@ import pandas as pd
 from climate_risk_tracker.analysis.baseline import PERIOD_FULL
 from climate_risk_tracker.analysis.var_backtest import SIGNIFICANCE
 from climate_risk_tracker.analysis.var_evaluation import METHOD_HISTORICAL, METHOD_NORMAL, PERIOD_PAIR
-from climate_risk_tracker.reporting.report import format_percent
+from climate_risk_tracker.reporting.formatting import format_date, format_level, format_number, format_percent, format_whole
 
 PERIOD_LABELS = {PERIOD_FULL: "volle Historie", PERIOD_PAIR: "Zeitraum Anleihepaar"}
 METHOD_LABELS = {METHOD_NORMAL: "Normalverteilung", METHOD_HISTORICAL: "historische Simulation"}
 NOT_COMPUTABLE = "nicht berechenbar"
-
-
-def format_number(value: float, decimals: int) -> str:
-    """German decimal number: 4.1308 with 2 decimals -> ``"4,13"``."""
-    return f"{value:.{decimals}f}".replace(".", ",")
-
-
-def format_whole(number: int) -> str:
-    """Whole number with a dot as thousands separator: 7191 -> ``"7.191"``."""
-    return f"{number:,}".replace(",", ".")
 
 
 def format_test(lr: float | None, p_value: float | None) -> str:
@@ -45,7 +35,7 @@ def periods_table(table: pd.DataFrame) -> str:
     lines = ["| Reihe | Zeitraum | Von | Bis | Backtest-Tage |", "|---|---|---|---|---:|"]
     periods = table.drop_duplicates(["series", "period"])
     for row in periods.itertuples(index=False):
-        lines.append(f"| {row.series} | {PERIOD_LABELS[row.period]} | {_de(row.start)} | {_de(row.end)} | {format_whole(row.days)} |")
+        lines.append(f"| {row.series} | {PERIOD_LABELS[row.period]} | {format_date(row.start)} | {format_date(row.end)} | {format_whole(row.days)} |")
     return "\n".join(lines)
 
 
@@ -58,7 +48,7 @@ def var_table(table: pd.DataFrame) -> str:
             row.series,
             PERIOD_LABELS[row.period],
             METHOD_LABELS[row.method],
-            _level(row.level),
+            format_level(row.level),
             format_number(row.expected, 1),
             format_whole(row.observed),
             format_percent(row.rate),
@@ -80,7 +70,7 @@ def es_table(table: pd.DataFrame) -> str:
         loss = "–" if row.es_days == 0 else format_percent(row.mean_loss)
         es = "–" if row.es_days == 0 else format_percent(row.mean_es)
         lines.append(
-            f"| {row.series} | {PERIOD_LABELS[row.period]} | {METHOD_LABELS[row.method]} | {_level(row.level)} "
+            f"| {row.series} | {PERIOD_LABELS[row.period]} | {METHOD_LABELS[row.method]} | {format_level(row.level)} "
             f"| {format_whole(row.es_days)} | {loss} | {es} |"
         )
     return "\n".join(lines)
@@ -90,7 +80,9 @@ def traffic_light_table(lights: pd.DataFrame) -> str:
     """One line per series and method: exceedances of the 99 % VaR in the last 250 days and zone."""
     lines = ["| Reihe | Methode | Von | Bis | Überschreitungen | Zone |", "|---|---|---|---|---:|---|"]
     for row in lights.itertuples(index=False):
-        lines.append(f"| {row.series} | {METHOD_LABELS[row.method]} | {_de(row.start)} | {_de(row.end)} | {row.exceedances} | {row.zone} |")
+        lines.append(
+            f"| {row.series} | {METHOD_LABELS[row.method]} | {format_date(row.start)} | {format_date(row.end)} | {row.exceedances} | {row.zone} |"
+        )
     return "\n".join(lines)
 
 
@@ -124,7 +116,7 @@ def render_backtest_report(
     lines = [
         "# Backtest-Report: Value at Risk und Expected Shortfall",
         "",
-        f"Erstellt am {_de(created)}. {data_note}",
+        f"Erstellt am {format_date(created)}. {data_note}",
         "",
         "## Zeiträume",
         "",
@@ -167,11 +159,3 @@ def render_backtest_report(
     ]
     lines += [f"- {note}" for note in reading_notes]
     return "\n".join(lines) + "\n"
-
-
-def _level(level: float) -> str:
-    return f"{level * 100:.0f} %"
-
-
-def _de(day: pd.Timestamp | date) -> str:
-    return f"{day.day:02d}.{day.month:02d}.{day.year}"

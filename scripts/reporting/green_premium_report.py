@@ -35,7 +35,7 @@ from climate_risk_tracker.reporting.green_premium import (
     render_green_premium_report,
     time_figure,
 )
-from climate_risk_tracker.reporting.model_comparison import interpretation_note
+from climate_risk_tracker.reporting.interpretation import interpretation_note
 
 ERRORS = (ManifestError, DownloadError, BundesbankFormatError, PairListError, PairMismatchError, ValueError)
 

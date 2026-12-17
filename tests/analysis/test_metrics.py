@@ -15,7 +15,6 @@ from climate_risk_tracker.analysis.metrics import (
     MaxDrawdown,
     log_returns,
     max_drawdown,
-    rolling_volatility,
     volatility,
     zero_coupon_index,
     zero_coupon_returns,
@@ -172,36 +171,6 @@ def test_volatility_of_constant_returns_is_zero():
     assert volatility(series(0.01, 0.01, 0.01)) == pytest.approx(0.0, abs=1e-15)
 
 
-# --- rolling_volatility --------------------------------------------------------------
-
-
-def test_rolling_volatility_by_hand():
-    # Returns 0.02, 0.00, -0.02, 0.00, window 3:
-    # day 0 and 1: window not full -> NaN
-    # day 2: 0.02, 0.00, -0.02 -> 0.02 (see test_volatility_by_hand_mean_zero)
-    # day 3: 0.00, -0.02, 0.00 -> mean -0.02/3;
-    #        squared deviations (0.02/3)^2 + (0.04/3)^2 + (0.02/3)^2 = 0.0024/9;
-    #        sample variance 0.0024/9 / 2 = 0.0004/3; standard deviation 0.02 / sqrt(3)
-    result = rolling_volatility(series(0.02, 0.00, -0.02, 0.00), 3, periods_per_year=1)
-    expected = pd.Series([np.nan, np.nan, 0.02, 0.02 / math.sqrt(3)], index=[day(i) for i in range(4)])
-    pd.testing.assert_series_equal(result, expected, check_freq=False, check_names=False)
-
-
-def test_rolling_volatility_annualises_with_sqrt_252():
-    result = rolling_volatility(series(0.02, 0.00, -0.02), 3)
-    assert result.iloc[-1] == pytest.approx(0.02 * math.sqrt(252))
-
-
-def test_rolling_volatility_with_window_equal_to_length_matches_volatility():
-    returns = series(0.013, -0.004, 0.021, -0.017, 0.002)
-    assert rolling_volatility(returns, 5).iloc[-1] == pytest.approx(volatility(returns))
-
-
-def test_rolling_volatility_keeps_the_index():
-    returns = series(0.02, 0.00, -0.02, 0.00)
-    assert rolling_volatility(returns, 2).index.equals(returns.index)
-
-
 # --- max_drawdown --------------------------------------------------------------------
 
 
@@ -252,7 +221,6 @@ def test_max_drawdown_uses_values_not_summed_returns():
 FUNCTIONS = {
     "log_returns": log_returns,
     "volatility": volatility,
-    "rolling_volatility": lambda s: rolling_volatility(s, 2),
     "max_drawdown": max_drawdown,
     "zero_coupon_returns": lambda s: zero_coupon_returns(s, maturity_years=5),
     "zero_coupon_index": lambda s: zero_coupon_index(s, maturity_years=5),
@@ -331,17 +299,6 @@ def test_volatility_accepts_negative_returns():
     assert volatility(series(-0.01, -0.03), periods_per_year=1) == pytest.approx(0.01 * math.sqrt(2))
 
 
-@pytest.mark.parametrize("window", [0, 1])
-def test_rolling_volatility_rejects_window_below_two(window):
-    with pytest.raises(ValueError, match="window"):
-        rolling_volatility(series(0.01, 0.02, 0.03), window)
-
-
-def test_rolling_volatility_rejects_window_longer_than_series():
-    with pytest.raises(ValueError, match="window"):
-        rolling_volatility(series(0.01, 0.02, 0.03), 4)
-
-
 def test_functions_do_not_change_their_input():
     values = series(100, 120, 90, 110)
     copy = values.copy()
@@ -350,7 +307,6 @@ def test_functions_do_not_change_their_input():
     returns = series(0.02, 0.00, -0.02)
     returns_copy = returns.copy()
     volatility(returns)
-    rolling_volatility(returns, 2)
     yields = series(2.0, 2.1, 1.9)
     yields_copy = yields.copy()
     zero_coupon_returns(yields, maturity_years=5)

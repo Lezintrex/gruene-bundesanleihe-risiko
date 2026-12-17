@@ -17,8 +17,7 @@ forecast h_t > 0; a gap or a missing value is an error, not a day to skip.
 Extensibility: a loss function has the signature ``loss(returns, variance) -> pd.Series``.
 ``compare`` checks and aligns the inputs once and passes the loss two series with the same
 dates, finite returns and finite variances > 0. A new loss can therefore be passed to
-``compare`` without changing it. ``LOSSES`` lists the losses used in the project, the main
-criterion first.
+``compare`` without changing it.
 """
 
 from __future__ import annotations
@@ -85,9 +84,6 @@ def mse(returns: pd.Series, variance: pd.Series) -> pd.Series:
     """
     r, h = _align(returns, variance, "variance")
     return (r**2 - h) ** 2
-
-
-LOSSES: dict[str, LossFunction] = {"QLIKE": qlike, "MSE": mse}
 
 
 def compare(returns: pd.Series, model: pd.Series, baseline: pd.Series, loss: LossFunction = qlike) -> LossComparison:

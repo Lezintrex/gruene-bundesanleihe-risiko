@@ -57,17 +57,6 @@ def test_exceedances_reject_missing_values(bad):
         exceedances(pd.Series([0.01, 0.02], index=index), pd.Series([0.01, bad], index=index))
 
 
-# --- p-values ---------------------------------------------------------------------------
-
-
-def test_rejected_below_significance_only():
-    # Rejected if p < 0.05; p = 0.05 exactly is not rejected
-    assert SIGNIFICANCE == 0.05
-    assert LikelihoodRatio(3.9, 0.0499).rejected is True
-    assert LikelihoodRatio(3.8, 0.05).rejected is False
-    assert LikelihoodRatio(None, None).rejected is None
-
-
 # --- kupiec -------------------------------------------------------------------------------
 
 
@@ -83,7 +72,7 @@ def test_kupiec_without_exceedances():
     result = kupiec(hits_at(100), 0.95)
     assert result.lr == pytest.approx(10.258659, abs=1e-6)
     assert result.p_value == pytest.approx(0.0013604, abs=1e-7)
-    assert result.rejected is True
+    assert result.p_value < SIGNIFICANCE
 
 
 def test_kupiec_ten_of_hundred():
@@ -92,7 +81,7 @@ def test_kupiec_ten_of_hundred():
     result = kupiec(hits_at(100, *range(0, 100, 10)), 0.95)
     assert result.lr == pytest.approx(4.130844, abs=1e-6)
     assert result.p_value == pytest.approx(0.042108, abs=1e-6)
-    assert result.rejected is True
+    assert result.p_value < SIGNIFICANCE
 
 
 def test_kupiec_all_days_exceedances():
@@ -137,16 +126,16 @@ def test_christoffersen_clustered_exceedances_are_rejected():
     # Kupiec does not reject the rate; independence clearly rejects the clustering
     hits = hits_at(250, 100, 101, 102, 103, 104)
     independence, conditional = christoffersen(hits, 0.99)
-    assert kupiec(hits, 0.99).rejected is False
-    assert independence.rejected is True
-    assert conditional.rejected is True
+    assert kupiec(hits, 0.99).p_value >= SIGNIFICANCE
+    assert independence.p_value < SIGNIFICANCE
+    assert conditional.p_value < SIGNIFICANCE
 
 
 def test_christoffersen_spread_exceedances_are_not_rejected():
     # Five exceedances 50 days apart: n11 = 0 -> 0 * ln 0 = 0 in the unrestricted term
     independence, _ = christoffersen(hits_at(250, 25, 75, 125, 175, 225), 0.99)
     assert independence.lr is not None
-    assert independence.rejected is False
+    assert independence.p_value >= SIGNIFICANCE
 
 
 @pytest.mark.parametrize(
@@ -158,7 +147,7 @@ def test_christoffersen_not_computable(hits):
     independence, conditional = christoffersen(hits, 0.99)
     assert independence == LikelihoodRatio(None, None)
     assert conditional == LikelihoodRatio(None, None)
-    assert independence.rejected is None
+    assert independence.p_value is None
 
 
 def test_christoffersen_needs_two_days():

@@ -19,7 +19,7 @@ from climate_risk_tracker.data.series import (
     load_yield_5y_aaa,
 )
 
-TEST_SERIES = EcbSeries("test", "FM", "D.U2.EUR.TEST", "2024-01-01", "Testreihe", "Prozent")
+TEST_SERIES = EcbSeries("test", "FM", "D.U2.EUR.TEST", "2024-01-01")
 
 
 def frame(*rows: tuple[str, float, object]) -> pd.DataFrame:

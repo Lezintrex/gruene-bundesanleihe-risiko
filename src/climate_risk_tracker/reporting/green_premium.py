@@ -18,8 +18,8 @@ from matplotlib.figure import Figure
 from matplotlib.text import Annotation
 
 from climate_risk_tracker.analysis.green_premium import GreenPremium
-from climate_risk_tracker.reporting.backtest import _de, format_number, format_whole
-from climate_risk_tracker.reporting.report import GRID, LEGEND_STRIP, SERIES_COLORS, SOURCE_STRIP, TEXT_PRIMARY, TEXT_SECONDARY
+from climate_risk_tracker.reporting.figures import LEGEND_STRIP, SERIES_COLORS, TEXT_PRIMARY, TEXT_SECONDARY, frame_figure, style_axes
+from climate_risk_tracker.reporting.formatting import format_date, format_number, format_signed, format_tick, format_whole
 
 REPORT_FILE = "gruene_praemie_report.md"
 INTERPRETATION_FILE = "deutung_gruene_praemie.md"
@@ -62,20 +62,20 @@ def statistics_table(statistics: pd.DataFrame) -> str:
     lines = ["| " + " | ".join(header) + " |", "|---|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in statistics.itertuples(index=False):
         if row.days == 0:
-            cells = (row.pair, _coupon(row.coupon), _de(row.maturity), "–", "–", "0", *(["–"] * 7))
+            cells = (row.pair, _coupon(row.coupon), format_date(row.maturity), "–", "–", "0", *(["–"] * 7))
         else:
             cells = (
                 row.pair,
                 _coupon(row.coupon),
-                _de(row.maturity),
-                _de(row.first),
-                _de(row.last),
+                format_date(row.maturity),
+                format_date(row.first),
+                format_date(row.last),
                 format_whole(row.days),
-                _bp(row.mean_bp),
-                _bp(row.median_bp),
-                _bp(row.min_bp),
-                _bp(row.max_bp),
-                "–" if math.isnan(row.std_bp) else format_number(row.std_bp, 2),
+                format_signed(row.mean_bp, 2),
+                format_signed(row.median_bp, 2),
+                format_signed(row.min_bp, 2),
+                format_signed(row.max_bp, 2),
+                format_number(row.std_bp, 2),
                 f"{format_number(row.share_negative * 100, 1)} %",
                 format_number(row.mean_remaining_years, 1),
             )
@@ -148,7 +148,8 @@ def time_figure(daily: dict[str, pd.DataFrame], *, title: str, source: str | Non
         if not excluded.empty:
             ax.plot(excluded.index, excluded["premium_bp"], color=TEXT_SECONDARY, linewidth=0.9, alpha=0.6, label="Restlaufzeit unter einem Jahr")
         ax.set_title(name, fontsize=9, color=TEXT_PRIMARY, loc="left")
-        _style(ax)
+        style_axes(ax)
+        ax.yaxis.set_major_formatter(lambda y, _: format_tick(y, 1))
         ax.xaxis.set_major_locator(YearLocator())
         ax.xaxis.set_major_formatter(DateFormatter("%Y"))
     for ax in axes[len(daily) :]:
@@ -166,7 +167,7 @@ def time_figure(daily: dict[str, pd.DataFrame], *, title: str, source: str | Non
         axes[0].plot([], [], color=TEXT_SECONDARY, linewidth=0.9, alpha=0.6)[0],
     ]
     labels = ["in den Kennzahlen", "Restlaufzeit unter einem Jahr (nicht in den Kennzahlen)"]
-    _frame(fig, title, source, handles, labels, legend_strip=LEGEND_STRIP * 4 / rows)
+    frame_figure(fig, title, source, handles, labels, legend_strip=LEGEND_STRIP * 4 / rows)
     return fig
 
 
@@ -198,9 +199,10 @@ def maturity_figure(statistics: pd.DataFrame, *, title: str, source: str | None 
     ax.set_xlabel("Mittlere Restlaufzeit über die einbezogenen Tage (Jahre)", fontsize=9, color=TEXT_SECONDARY)
     ax.set_ylabel("Mittlere Prämie (Basispunkte)", fontsize=9, color=TEXT_SECONDARY)
     ax.set_xlim(left=0)
-    _style(ax)
+    style_axes(ax)
+    ax.yaxis.set_major_formatter(lambda y, _: format_tick(y, 1))
     ax.xaxis.set_major_formatter(lambda x, _: format_number(x, 0))
-    _frame(fig, title, source, [], [], legend_strip=0.0)
+    frame_figure(fig, title, source, [], [])
     _place_labels(fig, labels)
     return fig
 
@@ -222,16 +224,16 @@ def render_green_premium_report(
         cutoff: Cut-off date of the monthly files.
         source: Source line shown below every table.
         images: (alt text, file name) of the two plots: time, then maturity.
-        interpretation: Line from ``model_comparison.interpretation_note``.
+        interpretation: Line from ``interpretation.interpretation_note``.
     """
     statistics = result.statistics
     time_image, maturity_image = images
     lines = [
         "# Grüne Prämie: Renditedifferenz grüner Bundeswertpapiere zu ihren Zwillingen",
         "",
-        f"Erstellt am {_de(created)}. Daten: Deutsche Bundesbank, Monatsdateien „Kurse und Renditen börsennotierter "
+        f"Erstellt am {format_date(created)}. Daten: Deutsche Bundesbank, Monatsdateien „Kurse und Renditen börsennotierter "
         "Bundeswertpapiere“, Spalte „Rendite“. Zuordnung der Zwillinge: `quellen/gruene_zwillinge.toml`, geprüft an Kupon und "
-        f"Fälligkeit in den Monatsdateien. Stichtag {_de(cutoff)} (ADR-0010).",
+        f"Fälligkeit in den Monatsdateien. Stichtag {format_date(cutoff)} (ADR-0010).",
         "",
         "Prämie = Rendite des grünen Papiers − Rendite des konventionellen Zwillings, in Basispunkten, an den Tagen, an denen "
         "beide notiert sind. **Negativ: grüne Prämie**, das grüne Papier rentiert niedriger. Die Auswertung ist beschreibend "
@@ -300,41 +302,5 @@ def _place_labels(fig: Figure, labels: list[Annotation]) -> None:
         placed.append(box)
 
 
-def _bp(value: float) -> str:
-    """Basis points with two decimals and the sign of the premium; exactly zero without sign."""
-    if value == 0:
-        return format_number(0.0, 2)
-    return ("+" if value > 0 else "-") + format_number(abs(value), 2)
-
-
-def _tick(value: float) -> str:
-    """Axis label: whole numbers without decimals, else one decimal; never "-0"."""
-    rounded = round(value, 1)
-    if rounded == 0:
-        return "0"
-    return format_number(rounded, 0 if rounded == round(rounded) else 1)
-
-
 def _coupon(coupon: float) -> str:
     return f"{format_number(coupon, 2)} %"
-
-
-def _style(ax) -> None:
-    ax.tick_params(axis="both", labelsize=8, colors=TEXT_SECONDARY, length=0)
-    ax.grid(axis="y", color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-    ax.yaxis.set_major_formatter(lambda y, _: _tick(y))
-    for side in ("top", "right", "left", "bottom"):
-        ax.spines[side].set_visible(False)
-
-
-def _frame(fig: Figure, title: str, source: str | None, handles: list, labels: list[str], *, legend_strip: float) -> None:
-    """Title, optional legend strip and source line, as in the other report figures."""
-    source_strip = SOURCE_STRIP if source is not None else 0.0
-    legend_strip = legend_strip if handles else 0.0
-    fig.get_layout_engine().set(rect=(0, source_strip + legend_strip, 1, 1 - source_strip - legend_strip))
-    if handles:
-        fig.legend(handles, labels, loc="center", bbox_to_anchor=(0.5, source_strip + legend_strip / 2), ncols=2, frameon=False, fontsize=8)
-    fig.suptitle(title, x=0.01, ha="left", fontsize=12, color=TEXT_PRIMARY)
-    if source is not None:
-        fig.text(0.01, source_strip / 2, source, ha="left", va="center", fontsize=8, color=TEXT_SECONDARY)

@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from climate_risk_tracker.analysis.losses import LOSSES, LossComparison, compare, mse, qlike
+from climate_risk_tracker.analysis.losses import LossComparison, compare, mse, qlike
 
 DAYS = pd.bdate_range("2024-01-01", periods=6)
 
@@ -66,11 +66,6 @@ def test_leading_missing_forecasts_are_skipped():
     returns = series([0.01] * 4)
     variance = series([np.nan, np.nan, 1e-4, 1e-4])
     assert qlike(returns, variance).index.equals(DAYS[2:4])
-
-
-def test_losses_lists_qlike_first():
-    assert list(LOSSES) == ["QLIKE", "MSE"]
-    assert LOSSES["QLIKE"] is qlike and LOSSES["MSE"] is mse
 
 
 # --- invalid forecasts and returns --------------------------------------------------

@@ -26,7 +26,13 @@ from climate_risk_tracker.analysis.model_comparison import MODEL_GARCH, MODELS, 
 from climate_risk_tracker.analysis.var_evaluation import PERIOD_PAIR, backtest_tables
 from climate_risk_tracker.analysis.volatility_models import GARCH_MIN_HISTORY
 from climate_risk_tracker.reporting.backtest import render_backtest_report
-from climate_risk_tracker.reporting.model_comparison import INTERPRETATION_FILE, comparison_figure, interpretation_note, render_comparison_section
+from climate_risk_tracker.reporting.interpretation import interpretation_note
+from climate_risk_tracker.reporting.model_comparison import (
+    INTERPRETATION_FILE,
+    MISSING_INTERPRETATION,
+    comparison_figure,
+    render_comparison_section,
+)
 
 BUND_LABEL = f"{BUND} (konstruiert)"
 REPORT_NAME = "backtest_report.md"
@@ -58,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         comparison,
         source=source,
         images=images,
-        interpretation=interpretation_note(args.ausgabe / INTERPRETATION_FILE, cutoff),
+        interpretation=interpretation_note(args.ausgabe / INTERPRETATION_FILE, cutoff, missing=MISSING_INTERPRETATION),
         without_garch=without_garch,
     )
     report = render_backtest_report(

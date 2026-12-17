@@ -32,7 +32,7 @@ from climate_risk_tracker.reporting.interest_sensitivity import (
     render_interest_sensitivity_report,
     scatter_figure,
 )
-from climate_risk_tracker.reporting.model_comparison import interpretation_note
+from climate_risk_tracker.reporting.interpretation import interpretation_note
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -19,11 +19,11 @@ from climate_risk_tracker.analysis.volatility_models import EWMAVolatility, Garc
 from climate_risk_tracker.reporting.backtest import render_backtest_report
 from climate_risk_tracker.reporting.model_comparison import (
     INTERPRETATION_FILE,
+    MISSING_INTERPRETATION,
     MSE_SCALE,
     comparison_figure,
     es_table,
     garch_table,
-    interpretation_note,
     loss_table,
     periods_table,
     render_comparison_section,
@@ -99,31 +99,8 @@ def test_garch_table(tables):
     assert "| 0 (0) | 0,900 bis 0,900 | 0 |" in lines[3]
 
 
-# --- Interpretation -------------------------------------------------------------------
-
-
-def test_interpretation_missing(tmp_path):
-    assert interpretation_note(tmp_path / INTERPRETATION_FILE, pd.Timestamp("2026-11-30")) == "Zum Modellvergleich gibt es noch keine Deutung."
-
-
-def test_interpretation_for_the_same_cutoff(tmp_path):
-    path = tmp_path / INTERPRETATION_FILE
-    path.write_text("# Deutung\n\nStichtag: 30.11.2026\n\nText.\n", encoding="utf-8")
-    note = interpretation_note(path, pd.Timestamp("2026-11-30"))
-    assert note == f"Deutung zum Stichtag 30.11.2026: [{INTERPRETATION_FILE}]({INTERPRETATION_FILE})"
-
-
-def test_interpretation_for_another_cutoff_warns(tmp_path):
-    path = tmp_path / INTERPRETATION_FILE
-    path.write_text("Stichtag: 31.10.2026\n", encoding="utf-8")
-    note = interpretation_note(path, pd.Timestamp("2026-11-30"))
-    assert note.startswith("**Achtung:**") and "31.10.2026" in note and "30.11.2026" in note
-
-
-def test_interpretation_without_cutoff_warns(tmp_path):
-    path = tmp_path / INTERPRETATION_FILE
-    path.write_text("Nur Text.\n", encoding="utf-8")
-    assert "nennt keinen Stichtag" in interpretation_note(path, pd.Timestamp("2026-11-30"))
+def test_missing_interpretation_names_the_model_comparison():
+    assert MISSING_INTERPRETATION == "Zum Modellvergleich gibt es noch keine Deutung."
 
 
 # --- Section and report ---------------------------------------------------------------

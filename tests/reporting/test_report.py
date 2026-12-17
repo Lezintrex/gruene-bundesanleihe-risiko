@@ -14,10 +14,10 @@ import pytest
 
 from climate_risk_tracker.analysis.baseline import SeriesInput, baseline_table
 from climate_risk_tracker.data.validation import validate_daily
+from climate_risk_tracker.reporting.figures import SERIES_COLORS
+from climate_risk_tracker.reporting.formatting import format_percent
 from climate_risk_tracker.reporting.report import (
-    SERIES_COLORS,
     baseline_figure,
-    format_percent,
     markdown_table,
     render_report,
     write_report,
@@ -39,17 +39,6 @@ NOTE = "Daten: erfunden."
 @pytest.fixture
 def table() -> pd.DataFrame:
     return baseline_table([GREEN, SECOND])
-
-
-# --- small helpers -----------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("fraction", "text"),
-    [(0.0612, "6,12 %"), (-0.2, "-20,00 %"), (0.0, "0,00 %"), (1.23456, "123,46 %")],
-)
-def test_format_percent_is_german(fraction, text):
-    assert format_percent(fraction) == text
 
 
 # --- markdown_table ----------------------------------------------------------------

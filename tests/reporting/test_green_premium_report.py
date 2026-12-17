@@ -6,7 +6,6 @@ into a temporary folder and runs the script on them, without network.
 """
 
 import hashlib
-import importlib.util
 from datetime import date, datetime
 from pathlib import Path
 
@@ -25,7 +24,6 @@ from climate_risk_tracker.reporting.green_premium import (
     PLOT_TIME,
     REPORT_FILE,
     ROUNDING_NOTE,
-    _tick,
     coverage_table,
     limits,
     maturity_figure,
@@ -33,9 +31,9 @@ from climate_risk_tracker.reporting.green_premium import (
     statistics_table,
     time_figure,
 )
-from climate_risk_tracker.reporting.model_comparison import interpretation_note
+from climate_risk_tracker.reporting.interpretation import interpretation_note
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "reporting" / "green_premium_report.py"
+SCRIPT = "reporting/green_premium_report.py"
 
 BOBL = GreenPair("Bobl/g 2025", "DE0001030716", "DE0001141828", 0.0, date(2025, 10, 10))
 BUND = GreenPair("Bund/g 2030", "DE0001030708", "DE0001102507", 0.0, date(2030, 8, 15))
@@ -257,7 +255,7 @@ def write_month(path: Path, days: dict[str, list[tuple[str, float, datetime, flo
     return path
 
 
-def run_script(tmp_path: Path, pair_lines: str) -> tuple[int, Path]:
+def run_script(load_script, tmp_path: Path, pair_lines: str) -> tuple[int, Path]:
     daten = tmp_path / "daten"
     daten.mkdir()
     bund = datetime(2030, 8, 15)
@@ -276,18 +274,15 @@ def run_script(tmp_path: Path, pair_lines: str) -> tuple[int, Path]:
     pairs.write_text(pair_lines, encoding="utf-8")
     output = tmp_path / "ausgabe"
 
-    spec = importlib.util.spec_from_file_location("green_premium_report_script", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    code = module.main(["--quellen", str(manifest), "--paare", str(pairs), "--daten", str(daten), "--ausgabe", str(output)])
+    code = load_script(SCRIPT).main(["--quellen", str(manifest), "--paare", str(pairs), "--daten", str(daten), "--ausgabe", str(output)])
     return code, output
 
 
 PAIR_2030 = '[[paar]]\nname = "Bund/g 2030"\ngruen = "DE0001030708"\nzwilling = "DE0001102507"\nkupon = 0.0\nfaelligkeit = 2030-08-15\n'
 
 
-def test_script_writes_report_and_plots(tmp_path):
-    code, output = run_script(tmp_path, PAIR_2030)
+def test_script_writes_report_and_plots(tmp_path, load_script):
+    code, output = run_script(load_script, tmp_path, PAIR_2030)
 
     assert code == 0
     report = (output / REPORT_FILE).read_text(encoding="utf-8")
@@ -299,13 +294,13 @@ def test_script_writes_report_and_plots(tmp_path):
     assert (output / PLOT_MATURITY).stat().st_size > 0
 
 
-def test_script_links_dated_interpretation_and_keeps_it(tmp_path):
+def test_script_links_dated_interpretation_and_keeps_it(tmp_path, load_script):
     output = tmp_path / "ausgabe"
     output.mkdir()
     text = "# Deutung\n\nStichtag: 30.11.2026\n\nEin Satz.\n"
     (output / INTERPRETATION_FILE).write_text(text, encoding="utf-8")
 
-    code, output = run_script(tmp_path, PAIR_2030)
+    code, output = run_script(load_script, tmp_path, PAIR_2030)
 
     assert code == 0
     report = (output / REPORT_FILE).read_text(encoding="utf-8")
@@ -313,16 +308,11 @@ def test_script_links_dated_interpretation_and_keeps_it(tmp_path):
     assert (output / INTERPRETATION_FILE).read_text(encoding="utf-8") == text
 
 
-def test_script_stops_on_wrong_assignment(tmp_path, capsys):
+def test_script_stops_on_wrong_assignment(tmp_path, capsys, load_script):
     wrong = PAIR_2030.replace("2030-08-15", "2031-08-15")
 
-    code, output = run_script(tmp_path, wrong)
+    code, output = run_script(load_script, tmp_path, wrong)
 
     assert code == 1
     assert "PairMismatchError" in capsys.readouterr().err
     assert not (output / REPORT_FILE).exists()
-
-
-@pytest.mark.parametrize(("value", "label"), [(-2.0, "-2"), (-0.5, "-0,5"), (-1e-12, "0"), (2.5, "2,5"), (0.0, "0")])
-def test_axis_labels_drop_needless_decimals_and_minus_zero(value, label):
-    assert _tick(value) == label

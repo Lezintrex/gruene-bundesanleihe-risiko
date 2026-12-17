@@ -42,11 +42,6 @@ class LikelihoodRatio(NamedTuple):
     lr: float | None
     p_value: float | None
 
-    @property
-    def rejected(self) -> bool | None:
-        """True if p < ``SIGNIFICANCE``, None if the test cannot be computed."""
-        return None if self.p_value is None else self.p_value < SIGNIFICANCE
-
 
 class VarBacktest(NamedTuple):
     """Result of ``var_backtest`` for one series, method and level.

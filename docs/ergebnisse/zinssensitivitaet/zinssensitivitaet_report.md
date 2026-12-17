@@ -58,4 +58,4 @@ Ein Punkt je Monat, eingefärbt nach Restlaufzeit (dunkel: lang). Beide Geraden 
 
 ## Deutung
 
-Zur Zinssensitivität gibt es noch keine Deutung.
+Deutung zum Stichtag 30.11.2026: [deutung_zinssensitivitaet.md](deutung_zinssensitivitaet.md)

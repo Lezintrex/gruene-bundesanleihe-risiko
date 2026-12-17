@@ -6,7 +6,6 @@ test writes a small synthetic dataset with ``write_datasets`` and runs the scrip
 without network; the maturity comes from the committed pair list.
 """
 
-import importlib.util
 import math
 from datetime import date
 from pathlib import Path
@@ -16,15 +15,23 @@ import pandas as pd
 import pytest
 from matplotlib.figure import Figure
 
-from climate_risk_tracker.analysis.dataset import GREEN, SOURCE_TEXT, YIELD, daily_returns, regression_dataset, write_datasets
-from climate_risk_tracker.analysis.interest_sensitivity import CHANGE, RETURN, compare_with_duration, fit
+from climate_risk_tracker.analysis.dataset import (
+    CHANGE_COLUMN,
+    GREEN,
+    RETURN_COLUMN,
+    SOURCE_TEXT,
+    YIELD,
+    daily_returns,
+    regression_dataset,
+    write_datasets,
+)
+from climate_risk_tracker.analysis.interest_sensitivity import compare_with_duration, fit
 from climate_risk_tracker.analysis.monthly import CommonMonths
 from climate_risk_tracker.reporting.interest_sensitivity import (
     INTERPRETATION_FILE,
     MISSING_INTERPRETATION,
     PLOT_FILE,
     REPORT_FILE,
-    _num,
     duration_table,
     limits,
     render_interest_sensitivity_report,
@@ -32,9 +39,9 @@ from climate_risk_tracker.reporting.interest_sensitivity import (
     scatter_figure,
 )
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "reporting" / "interest_sensitivity_report.py"
+SCRIPT = "reporting/interest_sensitivity_report.py"
 MONTHS = pd.DatetimeIndex(["2024-01-31", "2024-02-29", "2024-03-31", "2024-04-30"])
-HAND = pd.DataFrame({RETURN: [3.0, 1.0, 0.0, -2.0], CHANGE: [-1.0, 0.0, 1.0, 2.0]}, index=MONTHS)
+HAND = pd.DataFrame({RETURN_COLUMN: [3.0, 1.0, 0.0, -2.0], CHANGE_COLUMN: [-1.0, 0.0, 1.0, 2.0]}, index=MONTHS)
 REMAINING = pd.Series([100.0, 200.0, 140.0, 200.0], index=MONTHS)  # D = 160, so -D/100 = -1.6 = b
 
 
@@ -42,13 +49,6 @@ REMAINING = pd.Series([100.0, 200.0, 140.0, 200.0], index=MONTHS)  # D = 160, so
 def hand():
     result = fit(HAND)
     return result, compare_with_duration(result, REMAINING)
-
-
-def load_script():
-    spec = importlib.util.spec_from_file_location("interest_sensitivity_report_script", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 # --- tables ---------------------------------------------------------------------------
@@ -79,12 +79,6 @@ def test_duration_table_compares_slope_and_duration(hand):
 def test_duration_table_says_no_when_the_comparison_lies_outside(hand):
     comparison = compare_with_duration(hand[0], pd.Series(100.0, index=MONTHS))
     assert "| −D/100 im 95-%-Intervall von b | nein |" in duration_table(comparison)
-
-
-def test_numbers_never_show_minus_zero_and_nan_as_dash():
-    assert _num(-0.00001, 4) == "0,0000"
-    assert _num(-0.07, 4) == "-0,0700"
-    assert _num(float("nan"), 2) == "–"
 
 
 def test_limits_name_the_assumption_and_the_sample(hand):
@@ -185,10 +179,10 @@ def write_dataset(directory: Path, months: int = 12) -> None:
     write_datasets(regression, daily, directory, cutoff=pd.Timestamp("2024-12-31"))
 
 
-def test_script_writes_report_and_plot(tmp_path, capsys):
+def test_script_writes_report_and_plot(tmp_path, capsys, load_script):
     dataset, target = tmp_path / "datensatz", tmp_path / "zinssensitivitaet"
     write_dataset(dataset)
-    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    assert load_script(SCRIPT).main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
 
     report = (target / REPORT_FILE).read_text(encoding="utf-8")
     assert (target / PLOT_FILE).stat().st_size > 0
@@ -201,33 +195,33 @@ def test_script_writes_report_and_plot(tmp_path, capsys):
     assert "Autokorrelation der Residuen" in output
 
 
-def test_script_slope_is_close_to_minus_duration_for_a_zero_coupon_price(tmp_path, capsys):
+def test_script_slope_is_close_to_minus_duration_for_a_zero_coupon_price(tmp_path, capsys, load_script):
     # The price follows ln P = -T * y exactly, so b is close to -D/100 (T falls only slightly within a year).
     dataset, target = tmp_path / "datensatz", tmp_path / "zinssensitivitaet"
     write_dataset(dataset)
-    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    assert load_script(SCRIPT).main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
     assert "| −D/100 im 95-%-Intervall von b | ja |" in (target / REPORT_FILE).read_text(encoding="utf-8")
 
 
-def test_script_links_the_dated_interpretation_and_keeps_it(tmp_path):
+def test_script_links_the_dated_interpretation_and_keeps_it(tmp_path, load_script):
     dataset, target = tmp_path / "datensatz", tmp_path / "zinssensitivitaet"
     write_dataset(dataset)
     target.mkdir()
     interpretation = target / INTERPRETATION_FILE
     interpretation.write_text("# Deutung\n\nStichtag: 31.12.2024\n\nEigener Text.\n", encoding="utf-8")
-    assert load_script().main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
+    assert load_script(SCRIPT).main(["--datensatz", str(dataset), "--ausgabe", str(target)]) == 0
     report = (target / REPORT_FILE).read_text(encoding="utf-8")
     assert f"Deutung zum Stichtag 31.12.2024: [{INTERPRETATION_FILE}]({INTERPRETATION_FILE})" in report
     assert interpretation.read_text(encoding="utf-8").endswith("Eigener Text.\n")  # never written by the script
 
 
-def test_script_without_dataset_explains_what_to_run(tmp_path, capsys):
-    assert load_script().main(["--datensatz", str(tmp_path / "fehlt"), "--ausgabe", str(tmp_path / "out")]) == 1
+def test_script_without_dataset_explains_what_to_run(tmp_path, capsys, load_script):
+    assert load_script(SCRIPT).main(["--datensatz", str(tmp_path / "fehlt"), "--ausgabe", str(tmp_path / "out")]) == 1
     assert "build_dataset.py" in capsys.readouterr().err
     assert not (tmp_path / "out").exists()
 
 
-def test_script_without_the_bond_in_the_pair_list(tmp_path, capsys):
+def test_script_without_the_bond_in_the_pair_list(tmp_path, capsys, load_script):
     dataset = tmp_path / "datensatz"
     write_dataset(dataset)
     pairs = tmp_path / "paare.toml"
@@ -235,6 +229,6 @@ def test_script_without_the_bond_in_the_pair_list(tmp_path, capsys):
         '[[paar]]\nname = "Bobl/g 2025"\ngruen = "DE0001030716"\nzwilling = "DE0001141828"\nkupon = 0.00\nfaelligkeit = 2025-10-10\n',
         encoding="utf-8",
     )
-    code = load_script().main(["--datensatz", str(dataset), "--paare", str(pairs), "--ausgabe", str(tmp_path / "out")])
+    code = load_script(SCRIPT).main(["--datensatz", str(dataset), "--paare", str(pairs), "--ausgabe", str(tmp_path / "out")])
     assert code == 1
     assert "Keine Fälligkeit für DE0001030708" in capsys.readouterr().err

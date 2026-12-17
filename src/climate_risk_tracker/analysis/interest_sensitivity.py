@@ -29,10 +29,9 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-from climate_risk_tracker.analysis.green_premium import DAYS_PER_YEAR
+from climate_risk_tracker.analysis.dataset import CHANGE_COLUMN, RETURN_COLUMN
+from climate_risk_tracker.analysis.metrics import DAYS_PER_YEAR
 
-RETURN = "green_log_return"
-CHANGE = "yield_change_pp"
 MIN_MONTHS = 3  # two parameters need at least one degree of freedom for the standard errors
 Z_95 = 1.959963984540054  # standard normal quantile for a two-sided 95 % interval
 
@@ -102,11 +101,11 @@ def fit(data: pd.DataFrame) -> RegressionResult:
         ValueError: A column is missing, a value is not finite, fewer than ``MIN_MONTHS``
             months, or the yield change does not vary.
     """
-    missing = [c for c in (RETURN, CHANGE) if c not in data.columns]
+    missing = [c for c in (RETURN_COLUMN, CHANGE_COLUMN) if c not in data.columns]
     if missing:
         raise ValueError(f"missing columns: {missing}")
-    y = data[RETURN].to_numpy(dtype="float64")
-    x = data[CHANGE].to_numpy(dtype="float64")
+    y = data[RETURN_COLUMN].to_numpy(dtype="float64")
+    x = data[CHANGE_COLUMN].to_numpy(dtype="float64")
     if not (np.isfinite(y).all() and np.isfinite(x).all()):
         raise ValueError("returns and yield changes must be finite")
     n = len(y)

@@ -1,6 +1,6 @@
 # Baseline-Report
 
-Erstellt am 16.12.2026. Daten: Deutsche Bundesbank. Anleihekurse aus den Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ (09/2020 bis 11/2026, Adressliste mit Prüfsummen); Spot-Rate 5 Jahre aus der Zinsstruktur börsennotierter Bundeswertpapiere (BBSIS), abgerufen am 16.12.2026. Alle Reihen enden am Stichtag 30.11.2026 (ADR-0010).
+Erstellt am 17.12.2026. Daten: Deutsche Bundesbank. Anleihekurse aus den Monatsdateien „Kurse und Renditen börsennotierter Bundeswertpapiere“ (09/2020 bis 11/2026, Adressliste mit Prüfsummen); Spot-Rate 5 Jahre aus der Zinsstruktur börsennotierter Bundeswertpapiere (BBSIS), abgerufen am 17.12.2026. Alle Reihen enden am Stichtag 30.11.2026 (ADR-0010).
 
 ## Kennzahlen
 

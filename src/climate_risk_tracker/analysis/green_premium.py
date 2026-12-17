@@ -27,12 +27,12 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from climate_risk_tracker.analysis.metrics import DAYS_PER_YEAR
 from climate_risk_tracker.data.bundesbank_kurse import BundesbankPrices
 from climate_risk_tracker.data.green_twins import GreenPair
 
 BASIS_POINTS = 100.0  # percentage points to basis points
 MIN_REMAINING = pd.DateOffset(years=1)
-DAYS_PER_YEAR = 365.25  # remaining maturity in years, for the plot over maturity
 COUPON_TOLERANCE = 1e-9  # percent
 
 DAILY_COLUMNS = ["green_yield_pct", "twin_yield_pct", "premium_bp", "remaining_years", "included"]

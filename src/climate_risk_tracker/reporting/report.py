@@ -19,19 +19,10 @@ from matplotlib.ticker import MaxNLocator
 
 from climate_risk_tracker.analysis.baseline import PERIOD_COMMON, PERIOD_FULL
 from climate_risk_tracker.data.validation import Severity
+from climate_risk_tracker.reporting.figures import SERIES_COLORS, TEXT_PRIMARY, TEXT_SECONDARY, frame_figure, style_axes
+from climate_risk_tracker.reporting.formatting import format_date, format_percent
 
 PERIOD_LABELS = {PERIOD_FULL: "volle Historie", PERIOD_COMMON: "gemeinsamer Zeitraum"}
-
-# Categorical colours in fixed order (slot 1 blue, slot 2 orange, slot 3 aqua), assigned by
-# series position, never by value. The three pass the colour-vision checks of the palette
-# for any pair; orange and aqua lie below 3:1 contrast on white, so every bar carries its
-# value as a label. Text and grid in neutral inks, never in a series colour.
-SERIES_COLORS = ("#257de0", "#f47230", "#00b894")
-TEXT_PRIMARY = "#191919"
-TEXT_SECONDARY = "#666666"
-GRID = "#e5e5e5"
-LEGEND_STRIP = 0.07  # share of the figure height for the legend
-SOURCE_STRIP = 0.04  # share of the figure height for the source line
 
 _TABLE_HEADER = (
     "Reihe",
@@ -45,11 +36,6 @@ _TABLE_HEADER = (
     "Tiefpunkt",
     "Erholt am",
 )
-
-
-def format_percent(fraction: float) -> str:
-    """German percent with two decimals: -0.1234 -> ``"-12,34 %"``."""
-    return f"{fraction * 100:.2f} %".replace(".", ",")
 
 
 def markdown_table(table: pd.DataFrame) -> str:
@@ -108,7 +94,7 @@ def baseline_figure(
         raise ValueError(f"at most {len(SERIES_COLORS)} series can be plotted, got {len(series)}")
     periods = [PERIOD_FULL, PERIOD_COMMON]
     common = table[table["period"] == PERIOD_COMMON].iloc[0]
-    group_labels = ["volle Historie\n(je Reihe eigener Beginn)", f"gemeinsamer Zeitraum\n{_de(common.start)} bis {_de(common.end)}"]
+    group_labels = ["volle Historie\n(je Reihe eigener Beginn)", f"gemeinsamer Zeitraum\n{format_date(common.start)} bis {format_date(common.end)}"]
 
     fig = Figure(figsize=(10, 4.8), dpi=150, layout="constrained")
     axes = fig.subplots(1, 2)
@@ -132,28 +118,10 @@ def baseline_figure(
         ax.axhline(0, color=TEXT_SECONDARY, linewidth=0.8)
         ax.yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 5, 10]))  # whole percent steps
         ax.yaxis.set_major_formatter(lambda y, _: f"{y * 100:.0f} %")
-        ax.tick_params(axis="y", labelsize=8, colors=TEXT_SECONDARY, length=0)
-        ax.tick_params(axis="x", length=0)
-        ax.grid(axis="y", color=GRID, linewidth=0.8)
-        ax.set_axisbelow(True)
-        for side in ("top", "right", "left", "bottom"):
-            ax.spines[side].set_visible(False)
+        style_axes(ax)
         ax.margins(y=0.15)
 
-    # Legend and source line sit in fixed strips at the bottom; the layout only uses the rest.
-    source_strip = SOURCE_STRIP if source is not None else 0.0
-    fig.get_layout_engine().set(rect=(0, source_strip + LEGEND_STRIP, 1, 1 - source_strip - LEGEND_STRIP))
-    fig.legend(
-        *axes[0].get_legend_handles_labels(),
-        loc="center",
-        bbox_to_anchor=(0.5, source_strip + LEGEND_STRIP / 2),
-        ncols=len(series),
-        frameon=False,
-        fontsize=9,
-    )
-    fig.suptitle(title, x=0.01, ha="left", fontsize=12, color=TEXT_PRIMARY)
-    if source is not None:
-        fig.text(0.01, source_strip / 2, source, ha="left", va="center", fontsize=8, color=TEXT_SECONDARY)
+    frame_figure(fig, title, source, *axes[0].get_legend_handles_labels(), ncols=len(series), fontsize=9)
     return fig
 
 
@@ -192,7 +160,7 @@ def render_report(
     lines = [
         "# Baseline-Report",
         "",
-        f"Erstellt am {_de(created)}. {data_note}",
+        f"Erstellt am {format_date(created)}. {data_note}",
         "",
         "## Kennzahlen",
         "",
@@ -209,7 +177,7 @@ def render_report(
         "- **Volatilität p. a.:** Standardabweichung der täglichen Log-Renditen (Stichprobe), mal Wurzel aus 252.",
         "- **Max. Drawdown:** größter Verlust vom bisherigen Höchststand bis zum Tiefpunkt, berechnet auf den Werten.",
         "- **Volle Historie:** jede Reihe ab ihrem ersten Wert. Die Zeiträume sind verschieden, die Zahlen deshalb nicht direkt vergleichbar.",
-        f"- **Gemeinsamer Zeitraum:** {_de(common.start)} bis {_de(common.end)}, für alle Reihen gleich.",
+        f"- **Gemeinsamer Zeitraum:** {format_date(common.start)} bis {format_date(common.end)}, für alle Reihen gleich.",
     ]
     lines += [f"- {note}" for note in reading_notes]
     if findings is not None or notes:
@@ -243,7 +211,3 @@ _NUMERIC = {"Renditen", "Volatilität p. a.", "Max. Drawdown"}
 
 def _iso(timestamp: pd.Timestamp) -> str:
     return timestamp.date().isoformat()
-
-
-def _de(day: pd.Timestamp | date) -> str:
-    return f"{day.day:02d}.{day.month:02d}.{day.year}"
