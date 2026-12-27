@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "climate-risk-tracker"
-version = "0.0.1"
+version = "0.1.0"
 description = "Markt- und Zinsrisiko einer grünen Bundesanleihe im Vergleich zu ihrem konventionellen Zwilling, auf Basis öffentlicher Daten von Bundesbank und EZB"
 readme = "README.md"
 license = "MIT"
