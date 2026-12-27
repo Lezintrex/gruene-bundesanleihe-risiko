@@ -72,7 +72,7 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * EWMA-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): exponentiell gewichtete Varianz der letzten 250 Renditen mit λ = 0,94 und Mittelwert null, im Walk-forward-Rahmen mit denselben Prognosetagen wie die Baseline (ADR-0009)
 * GARCH(1,1)-Volatilitätsmodell (`src/climate_risk_tracker/analysis/volatility_models.py`): Schätzung mit `arch` auf wachsendem Fenster ab 500 Renditen, monatliche Neuschätzung mit täglicher Fortschreibung, Mittelwert null; nicht konvergierte Schätzungen und Randlösungen werden gezählt (ADR-0009, Ergänzung vom 03.12.2026)
 * Modellvergleich (`src/climate_risk_tracker/analysis/model_comparison.py`): Baseline, EWMA und GARCH je Reihe auf ihren gemeinsamen Prognosetagen, mit QLIKE und MSE, Normal-VaR- und ES-Backtest je Modell und GARCH-Kennzahlen (ADR-0009, Ergänzung vom 15.12.2026); dargestellt im Backtest-Report mit einem Plot je Reihe (`src/climate_risk_tracker/reporting/model_comparison.py`)
-* Methodik-Dokument (`docs/methodik.md`): Zweck, Annahme und Schwäche jeder umgesetzten Methode
+* Methodik-Dokument (`docs/methodik.md`): Was, Warum, Alternative und Grenzen jeder umgesetzten Methode
 * Grüne Prämie (`src/climate_risk_tracker/analysis/green_premium.py`, `scripts/reporting/green_premium_report.py`): Renditedifferenz aller zehn grünen Bundeswertpapiere seit 2020 zu ihren Zwillingen in Basispunkten, Zuordnung in `quellen/gruene_zwillinge.toml` und beim Einlesen an Kupon und Fälligkeit geprüft; Report unter `docs/ergebnisse/gruene-praemie/`
 * Zinssensitivität (`src/climate_risk_tracker/analysis/interest_sensitivity.py`, `scripts/reporting/interest_sensitivity_report.py`): Regression der Monatsrenditen der grünen Bundesanleihe 2030 auf die Zinsänderung der EZB-Kurve AAA 5 Jahre mit heteroskedastie-robustem Standardfehler (HC1), Vergleich der Steigung mit −Duration/100; Report unter `docs/ergebnisse/zinssensitivitaet/` (ADR-0010, E3)
 * Revisionsprotokoll für die EZB-Reihen (`src/climate_risk_tracker/data/snapshot.py`, `scripts/data/snapshot_ecb.py`): lokale Snapshots mit Status und Vergleich mit dem vorherigen Abruf (ADR-0008, [docs/datenbeschaffung.md](docs/datenbeschaffung.md#revisionsprotokoll))
@@ -200,7 +200,7 @@ Im Repo liegen die Adressliste, die Zwillingsliste und die Kandidatenliste des e
 
 ## Arbeitsweise
 
-Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfungen (Linting und Tests). Regeln und der Umgang mit KI-Unterstützung stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Wichtige Entscheidungen stehen als ADRs in [docs/adr/](docs/adr/). Jede Methode ist in eigenen Worten in [docs/methodik.md](docs/methodik.md) erklärt: Zweck, Annahme und bekannte Schwäche.
+Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfungen (Linting und Tests). Regeln und der Umgang mit KI-Unterstützung stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Wichtige Entscheidungen stehen als ADRs in [docs/adr/](docs/adr/). Jede Methode ist in eigenen Worten in [docs/methodik.md](docs/methodik.md) erklärt: Was, Warum, Alternative und Grenzen
 
 ## Architekturentscheidungen
 
