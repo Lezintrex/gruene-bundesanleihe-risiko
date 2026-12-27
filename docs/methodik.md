@@ -1,4 +1,4 @@
-# Methodik des climate-risk-trackers
+# Methodik
 
 ## 1. Datenbasis und Renditeberechnung
 

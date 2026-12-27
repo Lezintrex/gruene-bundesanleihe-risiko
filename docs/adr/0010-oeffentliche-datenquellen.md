@@ -7,7 +7,7 @@
 - **Ersetzt teilweise:** ADR-0005 (Reihenauswahl)
 - **Macht gegenstandslos:** ADR-0007
 - **Ergänzt:** ADR-0009 (Stichproben und Teststärke)
-- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1); 2026-12-15 (Issue #104, Zwillinge, Fälligkeit, Rundungen und Fehler in der Quelle); 2026-12-16 (Issue #138, vertauschte Werte in der Quelle)
+- **Geändert:** 2026-12-01 (Issue #100, Adressen und Aufbau der Monatsdateien); 2026-12-01 (Issue #99, Verzinsungskonvention der Spot-Raten); 2026-12-02 (Issue #101, Rundung, Stichtag und tatsächliche Stichproben); 2026-12-03 (Issue #117, Status angenommen); 2026-12-03 (Issue #124, Rollen der Reihen und grüne Prämie über alle Zwillingspaare); 2026-12-04 (Issue #127, Paar 2050 nicht in Version 0.1); 2026-12-15 (Issue #104, Zwillinge, Fälligkeit, Rundungen und Fehler in der Quelle); 2026-12-16 (Issue #138, vertauschte Werte in der Quelle); 2026-12-27 (Issue #54, Git-Historie entschieden in ADR-0011)
 
 ## Kontext
 
@@ -267,7 +267,7 @@ Als bevorzugte Planung wird ein Release Mitte Januar 2027 vorgeschlagen. Damit b
 - **Verzinsungskonvention der Bundesbank-Spot-Raten (Issue #99):** Erledigt, jährliche Verzinsung, siehe Ergänzung vom 01.12.2026 (Issue #99).
 - **Beginn der XLSX-Monatsdateien (Issue #100):** Erledigt, siehe Ergänzung vom 01.12.2026.
 - **Durationsbereinigte Auswertung (nach v0.1, kein Issue):** Es kann geprüft werden, ob eine zusätzliche durationsbereinigte Auswertung die Vergleichbarkeit der grünen Anleiherenditen über die Zeit verbessert.
-- **Git-Historie (Issue #54):** Es ist zu entscheiden, ob die Historie bereinigt veröffentlicht, ein neues Repository erstellt oder das Repository nur mit eingeladenen Personen geteilt wird.
+- **Git-Historie (Issue #54):** Erledigt, siehe [ADR-0011](0011-veroeffentlichung-und-git-historie.md).
 - **Spot-Rate ohne Rundung (nach v0.1, kein Issue):** Es kann geprüft werden, ob die Bund-Referenz aus den täglich veröffentlichten Svensson-Parametern statt aus der gerundeten Spot-Rate berechnet werden soll (Ergänzung vom 02.12.2026).
 - **Paar 2050 als zweite grüne Risikoreihe (nach v0.1, kein Issue):** Am 04.12.2026 nach Abschluss von M2 entschieden: nicht in Version 0.1 (Issue #127). Siehe Ergänzung vom 03.12.2026 (Issue #124), R3.
 - **Snapshots für Bundesbank-Reihen (nach v0.1, kein Issue):** Es ist zu prüfen, ob die Snapshot-Strategie aus ADR-0008 auch auf die Bundesbank-Reihen angewendet werden soll.

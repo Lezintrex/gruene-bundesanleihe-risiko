@@ -1,4 +1,4 @@
-# climate-risk-tracker
+# gruene-bundesanleihe-risiko
 
 Dieses Projekt ist ein Showcase für meine Bewerbung. Es soll meine strukturierte Arbeitsweise, mein Code-Verständnis und meinen Umgang mit generativer KI zeigen.
 
@@ -10,7 +10,7 @@ Dieses Projekt ist ein Showcase für meine Bewerbung. Es soll meine strukturiert
 
 **Ergebnis:** Die grüne Bundesanleihe 2030 und ihr Zwilling weisen nahezu dasselbe Risiko auf (Volatilität 5,89 % gegenüber 5,88 %, Drawdown ebenfalls fast gleich); EWMA und GARCH verbessern die Varianzprognose gegenüber der Baseline bei allen Reihen, wobei das bessere Modell von der Reihe abhängt – ohne statistischen Signifikanztest –, während alle Modelle den Expected Shortfall unterschätzen. Grüne Bundesanleihen rentieren an fast allen Beobachtungstagen geringfügig niedriger als ihre Zwillinge, der Abstand nimmt bei den Paaren 2030, 2031 und 2050 im Zeitverlauf ab; zugleich erklärt die Änderung der Fünfjahresrate 90 % der Streuung der Monatsrenditen: Die implizite Duration von 6,62 Jahren liegt nahe an der mittleren Restlaufzeit von 6,83 Jahren, während die grüne Prämie beim Paar 2030 nur rund 0,15 % des Kurswerts ausmacht, verglichen mit einem Kursverlust von rund 6,4 % bei einem Zinsanstieg um einen Prozentpunkt.
 
-Gemessen werden Markt- und Zinsrisiko sowie die grüne Prämie, kein Klimarisiko. Die EZB-Reihen CSEC und SHSS messen das Volumen grüner Anleihen und werden in v0.1 nicht ausgewertet (Issue #51). Der Repo-Name stammt aus der ersten Projektidee und passt deshalb nicht mehr zum Inhalt; er wird vor der Veröffentlichung geändert (Issue #54).
+Gemessen werden Markt- und Zinsrisiko sowie die grüne Prämie, kein Klimarisiko. Die EZB-Reihen CSEC und SHSS messen das Volumen grüner Anleihen und werden in v0.1 nicht ausgewertet (Issue #51). Das Repository hieß bis zur Veröffentlichung „climate-risk-tracker“; der Paketname `climate_risk_tracker` stammt aus dieser Zeit. Die öffentliche Historie beginnt mit dem Stand vom 03.12.2026. Issues, Pull Requests und die frühere Historie liegen in einem privaten Archiv und können auf Anfrage eingesehen werden; Issue- und PR-Nummern in Doku und Commit-Nachrichten beziehen sich auf dieses Archiv ([ADR-0011](docs/adr/0011-veroeffentlichung-und-git-historie.md)).
 
 ## Kernergebnisse
 
@@ -77,11 +77,10 @@ Die einschlägigen Studien zum Greenium (Renditeabschlag grüner gegenüber verg
 * **Validierung:** Kupiec-, Christoffersen- und Conditional-Coverage-Test, Basel-Ampel, QLIKE und MSE auf gemeinsamen Prognosetagen
 * **Grüne Prämie:** Renditedifferenz aller zehn grünen Bundeswertpapiere seit 2020 zu ihren Zwillingen
 * **Zinssensitivität:** Regression der Monatsrenditen auf die Fünfjahresrate mit HC1-Standardfehler und Vergleich mit der Duration
-* **Projekt:** Tests, Linting und CI, ADR-0001 bis ADR-0010, drei Spikes, Methodik-Dokument
+* **Projekt:** Tests, Linting und CI, ADR-0001 bis ADR-0011, drei Spikes, Methodik-Dokument
 
 **Geplant**
 
-* Release v0.1 (#97) und Prüfung vor dem Teilen mit neuem Repo-Namen (#54)
 * Nach v0.1: deskriptive Gegenüberstellung mit CSEC und SHSS (#51); offene Punkte aus ADR-0009 (Diebold-Mariano-Test, Student-t-Verteilung, Sensitivität von λ) und eine durationsgewichtete Zinsregression
 
 ## Reproduzieren
@@ -153,6 +152,7 @@ Entwicklung über Issues, Branches und Pull Requests mit automatischen Prüfunge
 * [ADR-0008: Veröffentlichungszeitpunkte, Revisionen und historische Datenstände](docs/adr/0008-veroeffentlichungszeitpunkte-revisionen-datenstaende.md)
 * [ADR-0009: Backtesting von VaR-, ES- und Volatilitätsprognosen](docs/adr/0009-backtesting-methodik.md)
 * [ADR-0010: Öffentliche Datenquellen statt iShares-Exporten](docs/adr/0010-oeffentliche-datenquellen.md)
+* [ADR-0011: Veröffentlichung und Git-Historie](docs/adr/0011-veroeffentlichung-und-git-historie.md)
 
 ## Lizenz
 
