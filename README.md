@@ -4,11 +4,16 @@ Dieses Projekt ist ein Showcase für meine Bewerbung. Es soll meine strukturiert
 
 ## Auf einen Blick
 
-**Frage:** Wie unterscheiden sich Markt- und Zinsrisiko der grünen Bundesanleihe 2030 von ihrem konventionellen Zwilling und einer Bundesanleihe-Referenz? Lässt sich über mehrere Zwillingspaare hinweg eine Renditeabschlag grüner Bundesanleihen beobachten?
+**Frage:** Wie unterscheiden sich Markt- und Zinsrisiko der grünen Bundesanleihe 2030 von ihrem konventionellen Zwilling und einer Bundesanleihe-Referenz? Lässt sich über mehrere Zwillingspaare hinweg einen Renditeabschlag grüner Bundesanleihen beobachten?
 
 **Methode:** Auswertung öffentlicher Bundesbank- und EZB-Daten. Vergleich einer historischen Volatilitäts-Baseline mit EWMA und GARCH(1,1) im Walk-forward-Backtest unter Verwendung ausschließlich bis zum Vortag verfügbarer Daten. Validierung mit VaR- und ES-Backtests sowie QLIKE und MSE.
 
-**Ergebnis:** Die grüne Bundesanleihe 2030 und ihr Zwilling weisen nahezu dasselbe Risiko auf (Volatilität 5,89 % gegenüber 5,88 %, Drawdown ebenfalls fast gleich); EWMA und GARCH verbessern die Varianzprognose gegenüber der Baseline bei allen Reihen, wobei das bessere Modell von der Reihe abhängt – ohne statistischen Signifikanztest –, während alle Modelle den Expected Shortfall unterschätzen. Grüne Bundesanleihen rentieren an fast allen Beobachtungstagen geringfügig niedriger als ihre Zwillinge, der Abstand nimmt bei den Paaren 2030, 2031 und 2050 im Zeitverlauf ab; zugleich erklärt die Änderung der Fünfjahresrate 90 % der Streuung der Monatsrenditen: Die implizite Duration von 6,62 Jahren liegt nahe an der mittleren Restlaufzeit von 6,83 Jahren, während die grüne Prämie beim Paar 2030 nur rund 0,15 % des Kurswerts ausmacht, verglichen mit einem Kursverlust von rund 6,4 % bei einem Zinsanstieg um einen Prozentpunkt.
+**Ergebnis:**
+
+* **Risiko:** Die grüne Bundesanleihe 2030 und ihr Zwilling weisen nahezu dasselbe Risiko auf (Volatilität 5,89 % gegenüber 5,88 %, Drawdown ebenfalls fast gleich).
+* **Modelle:** EWMA und GARCH verbessern die Varianzprognose gegenüber der Baseline bei allen Reihen. Welches Modell besser ist, hängt von der Reihe ab; ein statistischer Signifikanztest fehlt. Alle Modelle unterschätzen den Expected Shortfall.
+* **Grüne Prämie:** Grüne Bundesanleihen rentieren an fast allen Beobachtungstagen geringfügig niedriger als ihre Zwillinge. Bei den Paaren 2030, 2031 und 2050 nimmt der Abstand im Zeitverlauf ab.
+* **Zinsrisiko:** Die Änderung der Fünfjahresrate erklärt 90 % der Streuung der Monatsrenditen; die implizite Duration von 6,62 Jahren liegt nahe an der mittleren Restlaufzeit von 6,83 Jahren. Die grüne Prämie macht beim Paar 2030 nur rund 0,15 % des Kurswerts aus, ein Zinsanstieg um einen Prozentpunkt dagegen rund 6,4 % Kursverlust.
 
 Gemessen werden Markt- und Zinsrisiko sowie die grüne Prämie, kein Klimarisiko. Die EZB-Reihen CSEC und SHSS messen das Volumen grüner Anleihen und werden in v0.1 nicht ausgewertet (Issue #51). Das Repository hieß bis zur Veröffentlichung „climate-risk-tracker“; der Paketname `climate_risk_tracker` stammt aus dieser Zeit. Die öffentliche Historie beginnt mit dem Stand vom 03.12.2026. Issues, Pull Requests und die frühere Historie liegen in einem privaten Archiv und können auf Anfrage eingesehen werden; Issue- und PR-Nummern in Doku und Commit-Nachrichten beziehen sich auf dieses Archiv ([ADR-0011](docs/adr/0011-veroeffentlichung-und-git-historie.md)).
 
