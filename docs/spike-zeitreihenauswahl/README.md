@@ -1,8 +1,7 @@
 # Spike: Auswahl der Zeitreihen
 
 Werkzeuge und Quellenstand für den Spike "Auswahl der Zeitreihen". Das Ergebnis steht in
-[ADR-0003]
-`/climate-risk-tracker/docs/adr/0003-auswahl-der-zeitreihen.md` in diesem Ordner. Der Code hier ist Wegwerfcode für den Spike, kein Produktcode.
+[ADR-0003](../adr/0003-auswahl-der-zeitreihen.md). Der Code hier ist Wegwerfcode für den Spike, kein Produktcode.
 
 ## Inhalt
 | Datei | Zweck |
@@ -30,7 +29,7 @@ pip install -r requirements.txt
    Ausgabe: Kennzahlen je Kandidat, gemeinsamer Zeitraum, Liste der nicht geladenen Reihen.
    Dateien entstehen in `ergebnis/` und `snapshots/` (lokal, nicht im Repo).
 3. Am Folgetag wiederholen: `max_abw_vs_vorher` zeigt dann Revisionen der ECB-Reihen.
-4. Ergebnisse in `/climate-risk-tracker/docs/adr/0003-auswahl-der-zeitreihen.md` eintragen.
+4. Ergebnisse in [ADR-0003](../adr/0003-auswahl-der-zeitreihen.md) eintragen.
 
 ## Kennzahlen im Skript
 | Spalte | Bedeutung |
